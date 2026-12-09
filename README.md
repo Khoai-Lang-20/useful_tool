@@ -42,7 +42,7 @@ Mở `index.html` bằng trình duyệt là dùng được. Giữ các file tron
 
 ## 💱 Nguồn tỷ giá
 
-MoneyShift dùng [ExchangeRate-API](https://www.exchangerate-api.com) (bản Open Access, không cần khóa). Dữ liệu cập nhật khoảng một lần mỗi ngày và là tỷ giá tham khảo. Cần giữ dòng ghi nguồn "Rates By Exchange Rate API" trong công cụ.
+MoneyShift dùng [ExchangeRate-API](https://www.exchangerate-api.com) (bản Open Access, không cần khóa). Dữ liệu cập nhật khoảng một lần mỗi ngày và là tỷ giá tham khảo.
 
 ## 📄 Giấy phép
 
