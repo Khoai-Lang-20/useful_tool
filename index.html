@@ -30,6 +30,9 @@ a.tool:hover{transform:translateY(-2px);border-color:var(--accent)}
 h1{font-size:2.5rem}
 .grid{grid-template-columns:1fr 1fr}
 }
+.foot{margin-top:32px;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.7}
+.foot a{color:var(--accent);text-decoration:none}.foot a:hover{text-decoration:underline}
+.foot small{opacity:.8}
 </style>
 </head>
 <body>
@@ -37,8 +40,10 @@ h1{font-size:2.5rem}
   <h1 id="title"></h1>
   <p class="sub" id="sub"></p>
   <div class="grid" id="grid"></div>
+  <footer class="foot" id="foot"></footer>
 </div>
 
+<script src="info.js"></script>
 <script>
 /* ===== THÊM CÔNG CỤ MỚI: chỉ cần thêm 1 dòng vào mảng TOOLS ===== */
 const TOOLS=[
@@ -79,6 +84,13 @@ html+=`
   </div>`;
 document.getElementById("grid").innerHTML=html;
 
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  document.getElementById("foot").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>Made with Claude (Anthropic)</small>`;
+})();
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});

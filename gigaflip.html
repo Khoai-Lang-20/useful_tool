@@ -45,6 +45,8 @@ nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--mu
 nav button .ic{display:block;font-size:1.3rem}
 nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
 .back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
 .page{display:none}.page.on{display:block}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select{font-size:16px}
@@ -102,6 +104,7 @@ nav button .ic{display:inline;font-size:1.1rem}
         <tr><td>1 GiB</td><td>1,073,741,824 B</td></tr>
         <tr><td>500 GB</td><td>≈ 465.66 GiB</td></tr>
       </table>
+      <div class="owner" id="owner"></div>
     </div>
   </section>
 </div>
@@ -112,6 +115,7 @@ nav button .ic{display:inline;font-size:1.1rem}
   <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
 </nav>
 
+<script src="info.js"></script>
 <script>
 const T={
 vi:{title:"GigaFlip",sub:"Đổi đơn vị lưu trữ giữa chuẩn SI và nhị phân",val:"Giá trị",from:"Từ",to:"Sang",res:"Kết quả",conv:"Chuyển đổi",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",dec:"Số thập phân",snd:"Âm thanh",vol:"Âm lượng",text:"GB (SI) dùng hệ thập phân: 1 GB = 10⁹ byte. GiB dùng hệ nhị phân: 1 GiB = 2³⁰ byte. Vì vậy ổ 500 GB hiển thị khoảng 465,66 GiB trên máy."},
@@ -171,7 +175,20 @@ document.addEventListener("gesturechange",e=>e.preventDefault());
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
 $("val").oninput=calc;
-$("from").onchange=()=>{beep(520);calc()};
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const e=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const links=[o.email&&`<a href="mailto:${e(o.email)}">${e(o.email)}</a>`,
+    o.github&&`<a href="${e(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${e(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${e(o.year)} <b>${e(o.name)}</b>${o.role?" · "+e(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>GigaFlip · Made with Claude (Anthropic)</small>`;
+})();
+const PAIR={kB:"KiB",MB:"MiB",GB:"GiB",TB:"TiB",KiB:"kB",MiB:"MB",GiB:"GB",TiB:"TB"};
+$("from").onchange=()=>{
+  const p=PAIR[$("from").value];
+  if(p)$("to").value=p;
+  beep(520);calc();
+};
 $("to").onchange=()=>{beep(520);calc()};
 $("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;beep(780);calc()};
 $("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
