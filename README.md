@@ -11,6 +11,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 |---|---|---|
 | 💾 **GigaFlip** | Đổi dung lượng GB (SI) ⇄ GiB. Ổ 500 GB hiện khoảng 465,66 GiB trên máy. | `gigaflip.html` |
 | 🔄 **SizeShift** | Đổi MB → GB, bit, byte và nhiều đơn vị khác, kèm bảng tất cả đơn vị. | `sizeshift.html` |
+| 💱 **MoneyShift** | Đổi hơn 160 loại tiền tệ, tỷ giá lấy từ mạng (cập nhật khoảng 1 lần/ngày), có lưu offline. | `moneyshift.html` |
 
 ## 🌟 Tính năng chung
 
@@ -29,6 +30,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── index.html       Menu khởi động
 ├── gigaflip.html    Công cụ GigaFlip
 ├── sizeshift.html   Công cụ SizeShift
+├── moneyshift.html  Công cụ MoneyShift (cần mạng để lấy tỷ giá)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
 └── LICENSE
@@ -37,6 +39,10 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ## 🚀 Chạy thử
 
 Mở `index.html` bằng trình duyệt là dùng được. Giữ các file trong cùng một thư mục.
+
+## 💱 Nguồn tỷ giá
+
+MoneyShift dùng [ExchangeRate-API](https://www.exchangerate-api.com) (bản Open Access, không cần khóa). Dữ liệu cập nhật khoảng một lần mỗi ngày và là tỷ giá tham khảo. Cần giữ dòng ghi nguồn "Rates By Exchange Rate API" trong công cụ.
 
 ## 📄 Giấy phép
 
