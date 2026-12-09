@@ -3,7 +3,7 @@
    (số điện thoại, địa chỉ nhà) vì repo công khai trên GitHub ai cũng xem được. */
 window.OWNER = {
   name: "QNovaSkyOfficial",
-  role: "QNovaSkyOfficial & Claude Hỗ Trợ",
+  role: "QNovaSkyOfficial · Phát triển cùng Claude (Anthropic)",
   email: "quynhminecraft4@gmail.com",
   github: "https://github.com/khoai-lang-20",   // ví dụ: https://github.com/tendangnhap
   website: "https://beacons.ai/QNovaSkyOfficial",
