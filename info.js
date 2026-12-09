@@ -2,10 +2,10 @@
 /* Để trống ("") mục nào bạn không muốn hiển thị. Đừng ghi thông tin nhạy cảm
    (số điện thoại, địa chỉ nhà) vì repo công khai trên GitHub ai cũng xem được. */
 window.OWNER = {
-  name: "Tên của bạn",
-  role: "Chủ sở hữu & Nhà phát triển",
-  email: "",
-  github: "",   // ví dụ: https://github.com/tendangnhap
-  website: "",
+  name: "QNovaSkyOfficial",
+  role: "QNovaSkyOfficial & Claude Hỗ Trợ",
+  email: "quynhminecraft4@gmail.com",
+  github: "https://github.com/khoai-lang-20",   // ví dụ: https://github.com/tendangnhap
+  website: "https://beacons.ai/QNovaSkyOfficial",
   year: 2026
 };
