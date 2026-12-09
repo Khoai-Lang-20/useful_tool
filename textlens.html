@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>TextLens · Đếm ký tự, từ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--bad:#d64545;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.9rem;padding:10px;border-radius:12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.lim{display:flex;gap:10px;align-items:center;margin-top:14px}
+.lim select{width:auto;min-width:130px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.bar.over i{background:var(--bad)}
+.limtxt{margin-top:6px;font-size:.82rem;color:var(--muted);min-height:1.2em}
+.limtxt.over{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
+.tile b{font-size:1.35rem;word-break:break-word}
+.tile.hl{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff}
+.tile.hl small{color:#fff;opacity:.85}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:.88rem}
+.chip b{color:var(--accent);margin-left:4px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.tiles{grid-template-columns:repeat(3,1fr)}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🔍</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="card">
+      <textarea id="txt" spellcheck="false"></textarea>
+      <div class="btns">
+        <button class="btn" id="paste"></button>
+        <button class="btn" id="clear"></button>
+      </div>
+      <div class="lim">
+        <label for="limit" id="l-limit" style="margin:0;flex:1"></label>
+        <select id="limit"><option value="0"></option><option value="160">160 (SMS)</option><option value="280">280 (X)</option><option value="500">500</option><option value="2200">2200</option></select>
+      </div>
+      <div class="bar" id="bar"><i id="barfill"></i></div>
+      <div class="limtxt" id="limtxt"></div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile hl"><small id="k-chars"></small><b id="v-chars">0</b></div>
+      <div class="tile hl"><small id="k-words"></small><b id="v-words">0</b></div>
+      <div class="tile"><small id="k-nospace"></small><b id="v-nospace">0</b></div>
+      <div class="tile"><small id="k-uniq"></small><b id="v-uniq">0</b></div>
+      <div class="tile"><small id="k-sents"></small><b id="v-sents">0</b></div>
+      <div class="tile"><small id="k-paras"></small><b id="v-paras">0</b></div>
+      <div class="tile"><small id="k-lines"></small><b id="v-lines">0</b></div>
+      <div class="tile"><small id="k-bytes"></small><b id="v-bytes">0 B</b></div>
+      <div class="tile"><small id="k-read"></small><b id="v-read">0</b></div>
+      <div class="tile"><small id="k-speak"></small><b id="v-speak">0</b></div>
+    </div>
+    <h2 id="l-top"></h2>
+    <div class="chips" id="top"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-wpm"></span>
+        <select id="wpm"><option>150</option><option>200</option><option>250</option><option>300</option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🔍</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Đếm ký tự, từ, câu, đoạn và thời gian đọc",ph:"Nhập hoặc dán văn bản vào đây…",paste:"📋 Dán",clear:"🗑 Xóa",chars:"Ký tự",nospace:"Ký tự (không khoảng trắng)",words:"Từ",uniq:"Từ không trùng",sents:"Câu",paras:"Đoạn",lines:"Dòng",bytes:"Dung lượng (UTF-8)",read:"Thời gian đọc",speak:"Thời gian nói",top:"Từ lặp nhiều nhất",limit:"Giới hạn ký tự",none:"Không giới hạn",left:"Còn lại",over:"Vượt quá",main:"Đếm",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",wpm:"Tốc độ đọc (từ/phút)",snd:"Âm thanh",vol:"Âm lượng",atext:"TextLens đếm ký tự, từ, câu, đoạn và dòng ngay khi bạn gõ. Tiếng Việt tính mỗi tiếng là một từ, giống cách Word đếm. Emoji được tính là một ký tự. Văn bản chỉ xử lý trên máy bạn, không được gửi đi đâu cả."},
+en:{sub:"Count characters, words, sentences, paragraphs and reading time",ph:"Type or paste your text here…",paste:"📋 Paste",clear:"🗑 Clear",chars:"Characters",nospace:"Characters (no spaces)",words:"Words",uniq:"Unique words",sents:"Sentences",paras:"Paragraphs",lines:"Lines",bytes:"Size (UTF-8)",read:"Reading time",speak:"Speaking time",top:"Most repeated words",limit:"Character limit",none:"No limit",left:"Left",over:"Over by",main:"Count",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",wpm:"Reading speed (wpm)",snd:"Sound",vol:"Volume",atext:"TextLens counts characters, words, sentences, paragraphs and lines as you type. Emoji count as one character. Your text is processed on your device only and is never sent anywhere."},
+ja:{sub:"文字数・単語数・文・段落・読む時間をカウント",ph:"ここにテキストを入力または貼り付け…",paste:"📋 貼り付け",clear:"🗑 クリア",chars:"文字数",nospace:"文字数（空白なし）",words:"単語数",uniq:"重複なし単語",sents:"文",paras:"段落",lines:"行",bytes:"サイズ（UTF-8）",read:"読む時間",speak:"話す時間",top:"よく使われる単語",limit:"文字数制限",none:"制限なし",left:"残り",over:"超過",main:"カウント",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",wpm:"読む速度（語/分）",snd:"サウンド",vol:"音量",atext:"TextLensは入力と同時に文字数、単語数、文、段落、行を数えます。絵文字は1文字として数えます。テキストはお使いの端末内だけで処理され、外部に送信されません。"},
+es:{sub:"Cuenta caracteres, palabras, frases, párrafos y tiempo de lectura",ph:"Escribe o pega tu texto aquí…",paste:"📋 Pegar",clear:"🗑 Borrar",chars:"Caracteres",nospace:"Caracteres (sin espacios)",words:"Palabras",uniq:"Palabras únicas",sents:"Frases",paras:"Párrafos",lines:"Líneas",bytes:"Tamaño (UTF-8)",read:"Tiempo de lectura",speak:"Tiempo hablando",top:"Palabras más repetidas",limit:"Límite de caracteres",none:"Sin límite",left:"Quedan",over:"Excedido en",main:"Contar",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",wpm:"Velocidad de lectura (ppm)",snd:"Sonido",vol:"Volumen",atext:"TextLens cuenta caracteres, palabras, frases, párrafos y líneas mientras escribes. Los emoji cuentan como un carácter. Tu texto se procesa solo en tu dispositivo y no se envía a ningún sitio."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,wpm:"200"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+if(!T[S.lang])S.lang="en";
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+const nf=n=>n.toLocaleString(loc());
+
+let ctx=null,lastTick=0;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+const HAS_SEG=typeof Intl!=="undefined"&&Intl.Segmenter;
+let segG=null,segW=null;
+function graphemes(t){
+  if(!t)return 0;
+  if(HAS_SEG){segG=segG||new Intl.Segmenter(undefined,{granularity:"grapheme"});let n=0;for(const _ of segG.segment(t))n++;return n}
+  return Array.from(t).length;
+}
+function wordList(t){
+  if(!t.trim())return [];
+  if(HAS_SEG){segW=segW||new Intl.Segmenter(undefined,{granularity:"word"});
+    const a=[];for(const s of segW.segment(t))if(s.isWordLike)a.push(s.segment);return a}
+  return t.trim().split(/\s+/);
+}
+function dur(sec){
+  if(sec<1)return "0 s";
+  let m=Math.floor(sec/60),s=Math.round(sec%60);
+  if(s===60){m++;s=0}
+  try{
+    const f=u=>new Intl.NumberFormat(loc(),{style:"unit",unit:u,unitDisplay:"short"});
+    return [m&&f("minute").format(m),(s||!m)&&f("second").format(s)].filter(Boolean).join(" ");
+  }catch(e){return (m?m+" m ":"")+(s||!m?s+" s":"")}
+}
+function bytesFmt(n){
+  if(n<1024)return nf(n)+" B";
+  if(n<1048576)return (n/1024).toLocaleString(loc(),{maximumFractionDigits:2})+" KiB";
+  return (n/1048576).toLocaleString(loc(),{maximumFractionDigits:2})+" MiB";
+}
+
+function update(){
+  const t=$("txt").value;
+  const chars=graphemes(t),nospace=graphemes(t.replace(/\s/g,""));
+  const wl=wordList(t),words=wl.length;
+  const lower=wl.map(w=>w.toLowerCase());
+  const uniq=new Set(lower).size;
+  const sents=t.split(/[.!?…。！？]+/).filter(x=>x.trim()).length;
+  const paras=t.split(/\n\s*\n/).filter(x=>x.trim()).length;
+  const lines=t.split("\n").filter(x=>x.trim()).length;
+  const bytes=new TextEncoder().encode(t).length;
+  const wpm=+S.wpm||200;
+  $("v-chars").textContent=nf(chars);
+  $("v-nospace").textContent=nf(nospace);
+  $("v-words").textContent=nf(words);
+  $("v-uniq").textContent=nf(uniq);
+  $("v-sents").textContent=nf(sents);
+  $("v-paras").textContent=nf(paras);
+  $("v-lines").textContent=nf(lines);
+  $("v-bytes").textContent=bytesFmt(bytes);
+  $("v-read").textContent=dur(words/wpm*60);
+  $("v-speak").textContent=dur(words/(wpm*0.65)*60);
+
+  const freq={};
+  for(const w of lower)if(Array.from(w).length>=3&&!/^\d+$/.test(w))freq[w]=(freq[w]||0)+1;
+  const top=Object.entries(freq).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $("top").innerHTML=top.map(([w,c])=>`<span class="chip">${esc(w)}<b>${c}</b></span>`).join("");
+  $("l-top").style.display=top.length?"":"none";
+
+  const lim=+$("limit").value,L=T[S.lang];
+  const bar=$("bar");
+  if(!lim){bar.style.display="none";$("limtxt").textContent="";$("limtxt").classList.remove("over")}
+  else{
+    bar.style.display="";
+    const over=chars>lim;
+    bar.classList.toggle("over",over);
+    $("barfill").style.width=Math.min(100,chars/lim*100)+"%";
+    $("limtxt").textContent=`${nf(chars)} / ${nf(lim)} · ${over?L.over+" "+nf(chars-lim):L.left+" "+nf(lim-chars)}`;
+    $("limtxt").classList.toggle("over",over);
+  }
+}
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="TextLens";
+  $("txt").placeholder=t.ph;
+  const m={sub:"sub",paste:"paste",clear:"clear","l-limit":"limit","k-chars":"chars","k-nospace":"nospace","k-words":"words","k-uniq":"uniq","k-sents":"sents","k-paras":"paras","k-lines":"lines","k-bytes":"bytes","k-read":"read","k-speak":"speak","l-top":"top","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-wpm":"wpm","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("limit").options[0].text=t.none;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  update();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("lang").value=S.lang;$("theme").value=S.theme;$("wpm").value=S.wpm;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+$("txt").oninput=()=>{const n=Date.now();if(n-lastTick>90){beep(440,.025);lastTick=n}update()};
+$("limit").onchange=()=>{beep(520);update()};
+$("clear").onclick=()=>{$("txt").value="";beep(500);update();$("txt").focus()};
+$("paste").onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(t){$("txt").value=t;beep(700);update()}}
+  catch(e){$("txt").focus()}
+};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("wpm").onchange=e=>{S.wpm=e.target.value;save();beep();update()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>TextLens · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
