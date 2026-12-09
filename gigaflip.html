@@ -183,7 +183,7 @@ $("val").oninput=calc;
   const links=[o.email&&`<a href="mailto:${e(o.email)}">${e(o.email)}</a>`,
     o.github&&`<a href="${e(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
     o.website&&`<a href="${e(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
-  $("owner").innerHTML=`© ${e(o.year)} <b>${e(o.name)}</b>${o.role?" · "+e(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>GigaFlip · Made with Claude (Anthropic)</small>`;
+  $("owner").innerHTML=`© ${e(o.year)} <b>${e(o.name)}</b>${o.role?" · "+e(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>GigaFlip · Made with VietNam</small>`;
 })();
 const PAIR={B:"KiB",kB:"KiB",MB:"MiB",GB:"GiB",TB:"TiB",KiB:"kB",MiB:"MB",GiB:"GB",TiB:"TB"};
 $("from").onchange=()=>{
