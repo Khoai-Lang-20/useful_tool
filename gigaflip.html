@@ -47,6 +47,7 @@ nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
 .back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
 .owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
 .owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+select:disabled{opacity:.75;cursor:not-allowed}
 .page{display:none}.page.on{display:block}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select{font-size:16px}
@@ -147,6 +148,7 @@ function fill(sel,def){
   sel.value=def;
 }
 fill($("from"),"GB");fill($("to"),"GiB");
+$("to").disabled=true;
 
 function calc(){
   const v=parseFloat($("val").value);
@@ -183,14 +185,14 @@ $("val").oninput=calc;
     o.website&&`<a href="${e(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
   $("owner").innerHTML=`© ${e(o.year)} <b>${e(o.name)}</b>${o.role?" · "+e(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>GigaFlip · Made with Claude (Anthropic)</small>`;
 })();
-const PAIR={kB:"KiB",MB:"MiB",GB:"GiB",TB:"TiB",KiB:"kB",MiB:"MB",GiB:"GB",TiB:"TB"};
+const PAIR={B:"KiB",kB:"KiB",MB:"MiB",GB:"GiB",TB:"TiB",KiB:"kB",MiB:"MB",GiB:"GB",TiB:"TB"};
 $("from").onchange=()=>{
   const p=PAIR[$("from").value];
   if(p)$("to").value=p;
   beep(520);calc();
 };
 $("to").onchange=()=>{beep(520);calc()};
-$("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;beep(780);calc()};
+$("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=PAIR[$("from").value]||a;beep(780);calc()};
 $("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
 $("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
 $("dec").onchange=e=>{S.dec=e.target.value;save();beep();calc()};
