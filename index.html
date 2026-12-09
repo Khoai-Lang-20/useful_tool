@@ -89,7 +89,7 @@ document.getElementById("grid").innerHTML=html;
   const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
     o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
     o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
-  document.getElementById("foot").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>Made with Claude (Anthropic)</small>`;
+  document.getElementById("foot").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>Made with VietNam</small>`;
 })();
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
