@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>GigaFlip · GB ⇄ GiB</title>
+<meta name="claude:search" content="GigaFlip, a storage unit converter between decimal SI units (KB, MB, GB, TB) and binary units (KiB, MiB, GiB, TiB). It has a bottom menu with Convert, Settings and About tabs, optional click sounds, and language, theme and decimal settings. Similar to a disk size calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+h1{font-size:1.35rem;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>div{flex:1}
+.swap{flex:0 0 46px;height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1.2rem;cursor:pointer}
+.gap{margin-top:14px}
+.result{margin-top:18px;padding:18px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.result small{opacity:.85}
+.result .big{font-size:1.8rem;font-weight:700;word-break:break-all;margin-top:4px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}
+.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}
+.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select{font-size:16px}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}
+.card{padding:28px}
+.result .big{font-size:2.4rem}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="logo">💾</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-conv">
+    <div class="card">
+      <label id="l-val"></label>
+      <input id="val" type="number" inputmode="decimal" value="500" step="any">
+      <div class="row gap">
+        <div><label id="l-from"></label><select id="from"></select></div>
+        <button class="swap" id="swap" aria-label="swap">⇄</button>
+        <div><label id="l-to"></label><select id="to"></select></div>
+      </div>
+      <div class="result"><small id="l-res"></small><div class="big" id="out">0</div></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-dec"></span>
+        <select id="dec"><option>0</option><option>2</option><option>4</option><option>6</option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.5"></p>
+      <table>
+        <tr><td>1 GB</td><td>1,000,000,000 B</td></tr>
+        <tr><td>1 GiB</td><td>1,073,741,824 B</td></tr>
+        <tr><td>500 GB</td><td>≈ 465.66 GiB</td></tr>
+      </table>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="conv" class="on"><span class="ic">🔁</span><span id="n-conv"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script>
+const T={
+vi:{title:"GigaFlip",sub:"Đổi đơn vị lưu trữ giữa chuẩn SI và nhị phân",val:"Giá trị",from:"Từ",to:"Sang",res:"Kết quả",conv:"Chuyển đổi",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",dec:"Số thập phân",snd:"Âm thanh",vol:"Âm lượng",text:"GB (SI) dùng hệ thập phân: 1 GB = 10⁹ byte. GiB dùng hệ nhị phân: 1 GiB = 2³⁰ byte. Vì vậy ổ 500 GB hiển thị khoảng 465,66 GiB trên máy."},
+en:{title:"GigaFlip",sub:"Convert storage units between SI and binary",val:"Value",from:"From",to:"To",res:"Result",conv:"Convert",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",dec:"Decimals",snd:"Sound",vol:"Volume",text:"GB (SI) is decimal: 1 GB = 10⁹ bytes. GiB is binary: 1 GiB = 2³⁰ bytes. That is why a 500 GB drive shows about 465.66 GiB on your computer."},
+ja:{title:"GigaFlip",sub:"SI単位と2進単位のストレージ変換",val:"値",from:"変換元",to:"変換先",res:"結果",conv:"変換",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",dec:"小数桁数",snd:"サウンド",vol:"音量",text:"GB（SI）は10進法で 1 GB = 10⁹ バイト、GiB は2進法で 1 GiB = 2³⁰ バイトです。500 GBのドライブがPCで約465.66 GiBと表示されるのはこのためです。"},
+es:{title:"GigaFlip",sub:"Convierte unidades de almacenamiento SI y binarias",val:"Valor",from:"De",to:"A",res:"Resultado",conv:"Convertir",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",dec:"Decimales",snd:"Sonido",vol:"Volumen",text:"GB (SI) es decimal: 1 GB = 10⁹ bytes. GiB es binario: 1 GiB = 2³⁰ bytes. Por eso un disco de 500 GB aparece como unos 465,66 GiB en tu equipo."}
+};
+const U={B:1,kB:1e3,MB:1e6,GB:1e9,TB:1e12,KiB:1024,MiB:1024**2,GiB:1024**3,TiB:1024**4};
+const $=id=>document.getElementById(id);
+let S={lang:"vi",theme:"auto",dec:"2",snd:true,vol:50};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;
+    g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+function fill(sel,def){
+  sel.innerHTML=Object.keys(U).map(u=>`<option value="${u}">${u}</option>`).join("");
+  sel.value=def;
+}
+fill($("from"),"GB");fill($("to"),"GiB");
+
+function calc(){
+  const v=parseFloat($("val").value);
+  if(isNaN(v)){$("out").textContent="–";return}
+  const r=v*U[$("from").value]/U[$("to").value];
+  $("out").textContent=r.toLocaleString(S.lang==="vi"?"vi-VN":S.lang,{maximumFractionDigits:+S.dec,minimumFractionDigits:+S.dec})+" "+$("to").value;
+}
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  const m={title:"title",sub:"sub","l-val":"val","l-from":"from","l-to":"to","l-res":"res","n-conv":"conv","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-dec":"dec","s-snd":"snd","s-vol":"vol","a-text":"text"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  calc();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("lang").value=S.lang;$("theme").value=S.theme;$("dec").value=S.dec;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+$("val").oninput=calc;
+$("from").onchange=()=>{beep(520);calc()};
+$("to").onchange=()=>{beep(520);calc()};
+$("swap").onclick=()=>{const a=$("from").value;$("from").value=$("to").value;$("to").value=a;beep(780);calc()};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("dec").onchange=e=>{S.dec=e.target.value;save();beep();calc()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+</script>
+</body>
+</html>
