@@ -49,7 +49,7 @@ nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
 .owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
 select:disabled{opacity:.75;cursor:not-allowed}
 .page{display:none}.page.on{display:block}
-html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 input,select{font-size:16px}
 h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;letter-spacing:-.5px}
 h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -173,6 +173,7 @@ $("lang").value=S.lang;$("theme").value=S.theme;$("dec").value=S.dec;$("snd").ch
 applyTheme();applyLang();
 
 document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
 document.addEventListener("gesturechange",e=>e.preventDefault());
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
