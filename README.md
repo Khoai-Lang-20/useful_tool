@@ -15,6 +15,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 🔍 **TextLens** | Đếm ký tự, từ, câu, đoạn, dòng, thời gian đọc, có thanh giới hạn ký tự. | `textlens.html` |
 | 📐 **UnitWise** | Đổi đơn vị chung: độ dài, khối lượng, nhiệt độ, tốc độ, diện tích, thể tích, thời gian. | `unitwise.html` |
 | 🛣️ **RoadCost** | Tính lượng xăng/điện và chi phí chuyến đi, có sẵn giá niêm yết Việt Nam, quy đổi tiền tệ theo tỷ giá trực tuyến. | `roadcost.html` |
+| ⏳ **LoadTime** | Ước tính thời gian tải file từ dung lượng (MB/GB) và tốc độ mạng (Mbps). | `loadtime.html` |
 
 ## 🌟 Tính năng chung
 
@@ -37,6 +38,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── textlens.html    Công cụ TextLens
 ├── unitwise.html    Công cụ UnitWise
 ├── roadcost.html    Công cụ RoadCost
+├── loadtime.html    Công cụ LoadTime
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
