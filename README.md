@@ -1,4 +1,4 @@
-# 🧰 Bộ Công Cụ · Toolbox
+# 🧰 ToolNest · Bộ Công Cụ
 
 Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt, không cần máy chủ.
 *A small browser-based toolbox. No install, no server.*
@@ -30,7 +30,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ## 📁 Cấu trúc
 
 ```
-├── index.html       Menu khởi động
+├── index.html       Menu ToolNest (chia nhóm, có Cài đặt và Giới thiệu)
 ├── gigaflip.html    Công cụ GigaFlip
 ├── sizeshift.html   Công cụ SizeShift
 ├── moneyshift.html  Công cụ MoneyShift (cần mạng để lấy tỷ giá)

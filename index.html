@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Bộ Công Cụ · Toolbox</title>
+<title>ToolNest · Bộ công cụ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
@@ -12,97 +12,223 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-.wrap{max-width:560px;margin:0 auto;padding:32px 16px 48px}
-h1{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.5px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
-.sub{color:var(--muted);margin:0 0 24px}
-.grid{display:grid;gap:14px}
-.tool{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;box-shadow:0 6px 24px rgba(40,60,120,.08);transition:transform .15s,border-color .15s}
-a.tool:hover{transform:translateY(-2px);border-color:var(--accent)}
-.ic{flex:0 0 52px;height:52px;display:grid;place-items:center;font-size:1.6rem;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+background:radial-gradient(40% 40% at 20% 20%,rgba(124,92,240,.28),transparent 70%),radial-gradient(35% 35% at 80% 30%,rgba(79,109,245,.24),transparent 70%),radial-gradient(40% 40% at 50% 90%,rgba(56,224,192,.2),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){body::before{animation:drift 18s ease-in-out infinite alternate}}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) scale(1.1)}}
+.wrap{max-width:560px;margin:0 auto;padding:28px 16px 100px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:1.6rem;box-shadow:0 6px 18px rgba(40,60,120,.14)}
+h1{font-size:2rem;margin:0;letter-spacing:-.6px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 0 22px}
+.page{display:none}.page.on{display:block}
+
+.groups{display:grid;gap:18px}
+.g{--gc:#fff;--gm:rgba(255,255,255,.78);--gcard:rgba(255,255,255,.14);--gb:rgba(255,255,255,.3);
+border-radius:24px;padding:18px;color:var(--gc);box-shadow:0 10px 30px rgba(20,30,70,.18);overflow:hidden;position:relative}
+.g h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.1rem;color:var(--gc);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.g h2 .gi{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--gcard);border:1px solid var(--gb);font-size:1.1rem;text-shadow:none}
+.g .list{display:grid;gap:10px}
+.tool{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--gcard);border:1px solid var(--gb);color:var(--gc);text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s,border-color .15s}
+a.tool:hover{transform:translateY(-2px);border-color:var(--gc)}
+.ic{flex:0 0 46px;height:46px;display:grid;place-items:center;font-size:1.4rem;border-radius:13px;background:rgba(255,255,255,.18);border:1px solid var(--gb)}
 .tx{flex:1;min-width:0}
-.tx b{display:block;font-size:1.05rem}
-.tx span{color:var(--muted);font-size:.88rem}
-.go{color:var(--accent);font-weight:600;font-size:.9rem;white-space:nowrap}
-.soon{opacity:.55;border-style:dashed;box-shadow:none}
-.tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;margin-left:6px;vertical-align:middle}
+.tx b{display:block;font-size:1rem}
+.tx span{color:var(--gm);font-size:.84rem}
+.go{font-weight:600;font-size:.85rem;white-space:nowrap}
+.soon{opacity:.7;border-style:dashed}
+.tag{display:inline-block;font-size:.66rem;padding:2px 8px;border-radius:99px;background:#fff;color:#4f46e5;margin-left:6px;vertical-align:middle}
+
+/* 1. Máy tính: lưới mạch điện xanh neon */
+.g-computer{background-image:linear-gradient(rgba(80,200,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(80,200,255,.14) 1px,transparent 1px),radial-gradient(60% 80% at 100% 0,rgba(0,220,255,.25),transparent 60%),linear-gradient(135deg,#0a1124,#15294d);background-size:26px 26px,26px 26px,auto,auto}
+/* 2. Điện thoại: cực quang mềm */
+.g-phone{background:radial-gradient(circle at 15% 15%,#ff7ad9 0,transparent 45%),radial-gradient(circle at 85% 25%,#7a8cff 0,transparent 45%),radial-gradient(circle at 50% 100%,#2fe0c0 0,transparent 50%),#2a1b5e}
+/* 3. Điện thoại/Máy tính: hai nửa chéo giao nhau */
+.g-both{background:linear-gradient(115deg,#1d2b66 0 49.5%,rgba(255,255,255,.55) 49.5% 50.5%,#ff7a59 50.5% 100%)}
+/* 4. Đời sống: hoàng hôn chấm bi */
+.g-life{background:radial-gradient(rgba(255,255,255,.28) 1.6px,transparent 1.8px) 0 0/18px 18px,linear-gradient(160deg,#ff8a4c,#ff5f8f 55%,#a443ff)}
+/* 5. Học tập & làm việc nhanh: trang vở kẻ ngang có lề đỏ */
+.g-work{--gc:#1b2233;--gm:#5b6578;--gcard:#fff;--gb:#dfe3ee;
+background:linear-gradient(90deg,transparent 46px,rgba(225,70,70,.4) 46px 48px,transparent 48px),repeating-linear-gradient(0deg,transparent 0 27px,rgba(70,100,200,.2) 27px 28px),#fffdf4}
+.g-work .ic{background:#eef1fb}
+.g-work h2{text-shadow:none}
+.g-work .tag{background:#4f46e5;color:#fff}
+.g-work a.tool:hover{border-color:#4f6df5}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .nic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
 @media (min-width:900px){
-.wrap{max-width:860px;padding-top:72px}
-h1{font-size:2.5rem}
-.grid{grid-template-columns:1fr 1fr}
+.wrap{max-width:980px;padding:96px 24px 48px}
+h1{font-size:2.6rem}
+.groups{grid-template-columns:1fr 1fr;align-items:start}
+.g-work{grid-column:1/-1}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .nic{display:inline;font-size:1.1rem}
+#p-set,#p-about{max-width:560px}
 }
-.foot{margin-top:32px;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.7}
-.foot a{color:var(--accent);text-decoration:none}.foot a:hover{text-decoration:underline}
-.foot small{opacity:.8}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title"></h1>
+  <div class="head"><div class="logo">🧰</div><h1 id="title">ToolNest</h1></div>
   <p class="sub" id="sub"></p>
-  <div class="grid" id="grid"></div>
-  <footer class="foot" id="foot"></footer>
+
+  <section class="page on" id="p-menu"><div class="groups" id="groups"></div></section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
 </div>
+
+<nav>
+  <button data-p="menu" class="on"><span class="nic">🧰</span><span id="n-menu"></span></button>
+  <button data-p="set"><span class="nic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="nic">ℹ️</span><span id="n-about"></span></button>
+</nav>
 
 <script src="info.js"></script>
 <script>
-/* ===== THÊM CÔNG CỤ MỚI: chỉ cần thêm 1 dòng vào mảng TOOLS ===== */
+/* ===== THÊM CÔNG CỤ MỚI: thêm 1 dòng vào TOOLS, chọn nhóm g: computer | phone | both | life | work ===== */
 const TOOLS=[
-  {icon:"💾",name:"GigaFlip",href:"gigaflip.html",
+  {g:"both",icon:"💾",name:"GigaFlip",href:"gigaflip.html",
    desc:{vi:"Đổi dung lượng GB (SI) ⇄ GiB và các đơn vị khác",en:"Convert GB (SI) ⇄ GiB and other storage units"}},
-  {icon:"🔄",name:"SizeShift",href:"sizeshift.html",
+  {g:"computer",icon:"🔄",name:"SizeShift",href:"sizeshift.html",
    desc:{vi:"Đổi MB → GB, bit, byte và nhiều đơn vị khác",en:"Convert MB → GB, bits, bytes and many more units"}},
-  {icon:"💱",name:"MoneyShift",href:"moneyshift.html",
+  {g:"life",icon:"💱",name:"MoneyShift",href:"moneyshift.html",
    desc:{vi:"Đổi tiền tệ theo tỷ giá cập nhật từ mạng",en:"Currency converter with rates fetched online"}},
-  {icon:"🔍",name:"TextLens",href:"textlens.html",
+  {g:"work",icon:"🔍",name:"TextLens",href:"textlens.html",
    desc:{vi:"Đếm ký tự, từ, câu, đoạn và thời gian đọc",en:"Count characters, words, sentences and reading time"}},
-  {icon:"📐",name:"UnitWise",href:"unitwise.html",
+  {g:"work",icon:"📐",name:"UnitWise",href:"unitwise.html",
    desc:{vi:"Đổi độ dài, khối lượng, nhiệt độ, tốc độ và nhiều hơn",en:"Convert length, mass, temperature, speed and more"}},
-  {icon:"🛣️",name:"RoadCost",href:"roadcost.html",new:true,
+  {g:"life",icon:"🛣️",name:"RoadCost",href:"roadcost.html",new:true,
    desc:{vi:"Tính lượng xăng/điện và chi phí cho quãng đường đi",en:"Estimate fuel/electricity use and trip cost"}}
-  // {icon:"🔧",name:"Tên công cụ",href:"tool.html",desc:{vi:"Mô tả",en:"Description"}},
 ];
+const GROUPS=[["computer","🖥️"],["phone","📱"],["both","📱🖥️"],["life","🏡"],["work","⚡"]];
 
 const T={
-  vi:{title:"Bộ Công Cụ",sub:"Chọn một công cụ để bắt đầu",open:"Mở →",soon:"Sắp có",soonDesc:"Công cụ mới sẽ được thêm ở đây",new:"Mới"},
-  en:{title:"Toolbox",sub:"Pick a tool to get started",open:"Open →",soon:"Coming soon",soonDesc:"New tools will appear here",new:"New"}
+vi:{sub:"Bộ công cụ nhỏ cho điện thoại, máy tính và đời sống",open:"Mở →",soon:"Sắp có",soonDesc:"Công cụ mới sẽ được thêm ở đây",new:"Mới",menu:"Công cụ",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",snd:"Âm thanh",vol:"Âm lượng",
+ g:{computer:"Máy Tính",phone:"Điện Thoại",both:"Điện Thoại / Máy Tính",life:"Đời Sống",work:"Học tập & Làm việc nhanh"},
+ atext:"ToolNest là tổ ấm của những công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt. Công cụ được chia theo nhóm: máy tính, điện thoại, dùng được cho cả hai, đời sống và học tập, làm việc nhanh. Cài đặt ngôn ngữ, giao diện và âm thanh được dùng chung cho mọi công cụ."},
+en:{sub:"Small tools for your phone, computer and daily life",open:"Open →",soon:"Coming soon",soonDesc:"New tools will appear here",new:"New",menu:"Tools",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",snd:"Sound",vol:"Volume",
+ g:{computer:"Computer",phone:"Phone",both:"Phone / Computer",life:"Daily Life",work:"Study & Quick Work"},
+ atext:"ToolNest is a home for small tools that run right in your browser with nothing to install. Tools are grouped into computer, phone, both, daily life, and study and quick work. Language, theme and sound settings are shared across all tools."},
+ja:{sub:"スマホ・パソコン・暮らしのための小さなツール集",open:"開く →",soon:"近日公開",soonDesc:"新しいツールがここに追加されます",new:"新着",menu:"ツール",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",snd:"サウンド",vol:"音量",
+ g:{computer:"パソコン",phone:"スマートフォン",both:"スマホ / パソコン",life:"暮らし",work:"学習・クイック作業"},
+ atext:"ToolNestは、インストール不要でブラウザですぐ使える小さなツールの集まりです。パソコン、スマホ、両方、暮らし、学習・クイック作業に分類しています。言語・テーマ・サウンドの設定は全ツールで共通です。"},
+es:{sub:"Pequeñas herramientas para tu móvil, ordenador y vida diaria",open:"Abrir →",soon:"Próximamente",soonDesc:"Aquí aparecerán nuevas herramientas",new:"Nuevo",menu:"Herramientas",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",snd:"Sonido",vol:"Volumen",
+ g:{computer:"Ordenador",phone:"Teléfono",both:"Móvil / Ordenador",life:"Vida diaria",work:"Estudio y trabajo rápido"},
+ atext:"ToolNest es un hogar para pequeñas herramientas que funcionan en tu navegador sin instalar nada. Se agrupan en ordenador, teléfono, ambos, vida diaria y estudio y trabajo rápido. Los ajustes de idioma, tema y sonido se comparten entre todas las herramientas."}
 };
 
-let lang="vi";
-try{
-  const s=JSON.parse(localStorage.getItem("gbconv")||"{}");
-  if(s.lang)lang=s.lang;
-  if(s.theme==="light"||s.theme==="dark")document.documentElement.setAttribute("data-theme",s.theme);
-}catch(e){}
-const L=T[lang]||T.en;
-document.documentElement.lang=T[lang]?lang:"en";
-document.title=L.title+" · Toolbox";
-document.getElementById("title").textContent=L.title;
-document.getElementById("sub").textContent=L.sub;
-
+const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let html=TOOLS.map(t=>`
-  <a class="tool" href="${esc(t.href)}">
-    <div class="ic">${t.icon}</div>
-    <div class="tx"><b>${esc(t.name)}${t.new?`<span class="tag">${L.new}</span>`:""}</b>
-    <span>${esc(t.desc[lang]||t.desc.en||"")}</span></div>
-    <div class="go">${L.open}</div>
-  </a>`).join("");
-html+=`
-  <div class="tool soon">
-    <div class="ic">✨</div>
-    <div class="tx"><b>${L.soon}</b><span>${L.soonDesc}</span></div>
-  </div>`;
-document.getElementById("grid").innerHTML=html;
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+function render(){
+  const L=T[S.lang];
+  $("groups").innerHTML=GROUPS.map(([k,ic])=>{
+    const items=TOOLS.filter(t=>t.g===k);
+    const body=items.length?items.map(t=>`
+      <a class="tool" href="${esc(t.href)}">
+        <div class="ic">${t.icon}</div>
+        <div class="tx"><b>${esc(t.name)}${t.new?`<span class="tag">${esc(L.new)}</span>`:""}</b>
+        <span>${esc(t.desc[S.lang]||t.desc.en||"")}</span></div>
+        <div class="go">${esc(L.open)}</div>
+      </a>`).join(""):`
+      <div class="tool soon">
+        <div class="ic">✨</div>
+        <div class="tx"><b>${esc(L.soon)}</b><span>${esc(L.soonDesc)}</span></div>
+      </div>`;
+    return `<section class="g g-${k}"><h2><span class="gi">${ic}</span>${esc(L.g[k])}</h2><div class="list">${body}</div></section>`;
+  }).join("");
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  document.title="ToolNest · "+t.menu;
+  const m={sub:"sub","n-menu":"menu","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  render();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
 
 (function(){
   const o=window.OWNER;if(!o)return;
   const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
     o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
     o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
-  document.getElementById("foot").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>Made in Vietnam 🇻🇳</small>`;
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>ToolNest · Made in Vietnam 🇻🇳</small>`;
 })();
+
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
 </script>
