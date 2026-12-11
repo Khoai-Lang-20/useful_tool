@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LoadTime · Thời gian tải file</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pair{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.gap{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.85rem;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.result{margin-top:14px;padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.result small{opacity:.85}.result .big{font-size:2rem;font-weight:700;word-break:break-word;margin-top:4px}
+.result .eta{margin-top:6px;opacity:.92;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px}
+.tile b{font-size:1rem;word-break:break-word}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.list{display:grid;gap:6px}
+.u{display:flex;justify-content:space-between;gap:12px;width:100%;font:inherit;font-size:.92rem;color:var(--text);text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.u span:last-child{color:var(--muted);text-align:right}
+.u.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.u.on span:last-child{color:var(--accent);font-weight:600}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}.result .big{font-size:2.6rem}
+.list{grid-template-columns:1fr 1fr}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">⏳</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-calc">
+    <div class="card">
+      <label id="l-size"></label>
+      <div class="pair">
+        <input id="size" type="number" inputmode="decimal" min="0" step="any">
+        <select id="su"><option>MB</option><option>GB</option><option>TB</option><option>MiB</option><option>GiB</option></select>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip" data-s="8" data-u="MB">🎵 8 MB</button>
+        <button class="chip" data-s="200" data-u="MB">📱 200 MB</button>
+        <button class="chip" data-s="4" data-u="GB">🎬 4 GB</button>
+        <button class="chip" data-s="50" data-u="GB">🎮 50 GB</button>
+      </div>
+      <label class="gap" id="l-speed"></label>
+      <div class="pair">
+        <input id="speed" type="number" inputmode="decimal" min="0" step="any">
+        <select id="spu"><option>Mbps</option><option>Gbps</option><option>MB/s</option></select>
+      </div>
+    </div>
+
+    <div class="result"><small id="l-res"></small><div class="big" id="out">–</div><div class="eta" id="eta"></div></div>
+    <div class="tiles">
+      <div class="tile"><small id="k-real"></small><b id="v-real">–</b></div>
+      <div class="tile"><small id="k-eff"></small><b id="v-eff">–</b></div>
+    </div>
+
+    <h2 id="l-all"></h2>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-eff"></span>
+        <select id="eff"><option value="100">100%</option><option value="90">90%</option><option value="80">80%</option><option value="70">70%</option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="calc" class="on"><span class="ic">⏳</span><span id="n-calc"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Nhập dung lượng file và tốc độ mạng để biết thời gian tải",size:"Dung lượng file",speed:"Tốc độ mạng",res:"Thời gian tải dự kiến",eta:"Xong lúc",real:"Tốc độ tải thực tế",eff:"Hiệu suất đường truyền",all:"Với các tốc độ mạng khác (chạm để chọn)",calc:"Tính",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",seff:"Hiệu suất thực tế",snd:"Âm thanh",vol:"Âm lượng",atext:"LoadTime ước tính thời gian tải file từ dung lượng và tốc độ mạng. Lưu ý: nhà mạng tính tốc độ bằng Mbps (megabit mỗi giây) còn dung lượng file tính bằng MB (megabyte), mà 1 byte = 8 bit nên 100 Mbps chỉ tải tối đa khoảng 12,5 MB/s. Tốc độ thực tế thường thấp hơn lý thuyết do hao phí đường truyền, nên mặc định mình tính ở mức 90% (bạn đổi được trong Cài đặt). Kết quả chỉ là ước tính, thực tế còn phụ thuộc máy chủ, Wi-Fi và số thiết bị dùng chung mạng."},
+en:{sub:"Enter file size and network speed to estimate download time",size:"File size",speed:"Network speed",res:"Estimated download time",eta:"Done at",real:"Real download speed",eff:"Link efficiency",all:"At other network speeds (tap to select)",calc:"Calculate",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",seff:"Real-world efficiency",snd:"Sound",vol:"Volume",atext:"LoadTime estimates how long a file takes to download from its size and your network speed. Note that internet speeds are in Mbps (megabits per second) while file sizes are in MB (megabytes), and 1 byte = 8 bits, so 100 Mbps tops out at about 12.5 MB/s. Real speeds are usually lower than the rated speed because of overhead, so 90% is used by default (change it in Settings). Results are estimates; real time also depends on the server, Wi-Fi and other devices on your network."},
+ja:{sub:"ファイルサイズと回線速度からダウンロード時間を計算",size:"ファイルサイズ",speed:"回線速度",res:"ダウンロード予想時間",eta:"完了予定",real:"実効速度",eff:"回線効率",all:"他の回線速度の場合（タップで選択）",calc:"計算",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",seff:"実効効率",snd:"サウンド",vol:"音量",atext:"LoadTimeはファイルサイズと回線速度からダウンロード時間を概算します。回線速度はMbps（メガビット毎秒）、ファイルサイズはMB（メガバイト）で表され、1バイト＝8ビットのため、100 Mbpsでも最大約12.5 MB/sです。実際の速度は通信のオーバーヘッドで低くなるため、初期値は90%です（設定で変更可）。結果は目安で、サーバー、Wi-Fi、同じ回線を使う機器数にも左右されます。"},
+es:{sub:"Introduce el tamaño del archivo y la velocidad de red para estimar la descarga",size:"Tamaño del archivo",speed:"Velocidad de red",res:"Tiempo de descarga estimado",eta:"Termina a las",real:"Velocidad real de descarga",eff:"Eficiencia del enlace",all:"Con otras velocidades de red (toca para elegir)",calc:"Calcular",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",seff:"Eficiencia real",snd:"Sonido",vol:"Volumen",atext:"LoadTime estima cuánto tarda en descargarse un archivo según su tamaño y tu velocidad de red. Ojo: la velocidad de internet se mide en Mbps (megabits por segundo) y los archivos en MB (megabytes); como 1 byte = 8 bits, 100 Mbps llegan como máximo a unos 12,5 MB/s. La velocidad real suele ser menor por la sobrecarga, así que se usa un 90 % por defecto (cámbialo en Ajustes). Son estimaciones; el tiempo real también depende del servidor, el Wi-Fi y otros dispositivos en tu red."}
+};
+const SIZE={MB:1e6,GB:1e9,TB:1e12,MiB:1048576,GiB:1073741824};
+const SPEED={Mbps:1e6/8,Gbps:1e9/8,"MB/s":1e6};   /* byte mỗi giây cho 1 đơn vị */
+const PRESETS=[10,25,50,100,300,500,1000];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",eff:"90",snd:true,vol:50,lt:{size:"5",su:"GB",speed:"100",spu:"Mbps"}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.lt=Object.assign({size:"5",su:"GB",speed:"100",spu:"Mbps"},S.lt||{});
+if(!T[S.lang])S.lang="en";
+const L=S.lt;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+function dur(sec){
+  if(!isFinite(sec)||sec<=0)return "–";
+  const f=u=>new Intl.NumberFormat(loc(),{style:"unit",unit:u,unitDisplay:"short"});
+  if(sec<1){try{return "< "+f("second").format(1)}catch(e){return "< 1 s"}}
+  let d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=Math.round(sec%60);
+  if(s===60){s=0;m++}if(m===60){m=0;h++}if(h===24){h=0;d++}
+  const showS=!d&&!h;
+  try{
+    return [d&&f("day").format(d),h&&f("hour").format(h),m&&f("minute").format(m),(showS&&(s||!m))&&f("second").format(s)].filter(Boolean).join(" ")||f("second").format(0);
+  }catch(e){
+    return [d&&d+" d",h&&h+" h",m&&m+" m",showS&&(s||!m)&&s+" s"].filter(Boolean).join(" ");
+  }
+}
+function finishAt(sec){
+  const end=new Date(Date.now()+sec*1000),now=new Date();
+  const same=end.toDateString()===now.toDateString();
+  try{return same?end.toLocaleTimeString(loc(),{timeStyle:"short"}):end.toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"})}
+  catch(e){return end.toLocaleString()}
+}
+const eff=()=>(+S.eff||90)/100;
+const bytesOf=()=>num(L.size)*SIZE[L.su];
+const bpsOf=(speed,u)=>num(speed)*SPEED[u]*eff();
+
+function calc(){
+  const t=T[S.lang],bytes=bytesOf(),bps=bpsOf(L.speed,L.spu);
+  if(!bytes||!bps){
+    $("out").textContent="–";$("eta").textContent="";$("v-real").textContent="–";
+  }else{
+    const sec=bytes/bps;
+    $("out").textContent=dur(sec);
+    $("eta").textContent=sec<86400*365?t.eta+" "+finishAt(sec):"";
+    $("v-real").textContent=(bps/1e6).toLocaleString(loc(),{maximumFractionDigits:2})+" MB/s";
+  }
+  $("v-eff").textContent=Math.round(eff()*100)+"%";
+  $("list").innerHTML=PRESETS.map(p=>{
+    const on=L.spu==="Mbps"&&num(L.speed)===p;
+    const label=p>=1000?(p/1000)+" Gbps":p+" Mbps";
+    const v=bytes?dur(bytes/bpsOf(p,"Mbps")):"–";
+    return `<button class="u${on?" on":""}" data-p="${p}"><span>${label}</span><span>${esc(v)}</span></button>`;
+  }).join("");
+}
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="LoadTime";
+  const m={sub:"sub","l-size":"size","l-speed":"speed","l-res":"res","k-real":"real","k-eff":"eff","l-all":"all","n-calc":"calc","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-eff":"seff","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  calc();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("size").value=L.size;$("su").value=L.su;$("speed").value=L.speed;$("spu").value=L.spu;
+$("lang").value=S.lang;$("theme").value=S.theme;$("eff").value=S.eff;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+function read(){L.size=$("size").value;L.su=$("su").value;L.speed=$("speed").value;L.spu=$("spu").value;save();calc()}
+["size","speed"].forEach(id=>$(id).oninput=()=>{beep(440,.03);read()});
+["su","spu"].forEach(id=>$(id).onchange=()=>{beep(520);read()});
+$("chips").onclick=e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  $("size").value=b.dataset.s;$("su").value=b.dataset.u;beep(700);read();
+};
+$("list").onclick=e=>{
+  const b=e.target.closest(".u");if(!b)return;
+  $("speed").value=b.dataset.p;$("spu").value="Mbps";beep(700);read();
+};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("eff").onchange=e=>{S.eff=e.target.value;save();beep();calc()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>LoadTime · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
