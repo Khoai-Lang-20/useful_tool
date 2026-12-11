@@ -16,6 +16,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 📐 **UnitWise** | Đổi đơn vị chung: độ dài, khối lượng, nhiệt độ, tốc độ, diện tích, thể tích, thời gian. | `unitwise.html` |
 | 🛣️ **RoadCost** | Tính lượng xăng/điện và chi phí chuyến đi, có sẵn giá niêm yết Việt Nam, quy đổi tiền tệ theo tỷ giá trực tuyến. | `roadcost.html` |
 | ⏳ **LoadTime** | Ước tính thời gian tải file từ dung lượng (MB/GB) và tốc độ mạng (Mbps). | `loadtime.html` |
+| 🎲 **LuckyPick** | Vòng quay, bốc thăm nhiều người, tung đồng xu, gieo xúc xắc, có hiệu ứng và âm thanh. | `luckypick.html` |
 
 ## 🌟 Tính năng chung
 
@@ -39,6 +40,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── unitwise.html    Công cụ UnitWise
 ├── roadcost.html    Công cụ RoadCost
 ├── loadtime.html    Công cụ LoadTime
+├── luckypick.html   Công cụ LuckyPick
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md

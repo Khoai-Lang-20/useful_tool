@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>LuckyPick · Bốc thăm ngẫu nhiên</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.78rem;padding:8px 2px;border-radius:10px;cursor:pointer}
+.seg button .e{display:block;font-size:1.25rem}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.85rem;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.panel{display:none}.panel.on{display:block}
+.bigbtn{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;padding:16px;font:inherit;font-size:1.15rem;font-weight:700;letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;box-shadow:0 8px 20px rgba(79,109,245,.35);transition:transform .1s}
+.bigbtn:active{transform:scale(.98)}
+.bigbtn:disabled{opacity:.6;cursor:not-allowed}
+.wheelbox{position:relative;margin:4px auto 0;width:100%;max-width:360px;display:grid;place-items:center}
+.wheelbox canvas{display:block;border-radius:50%;box-shadow:0 10px 30px rgba(40,60,120,.25)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--text);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));z-index:2}
+.slot{margin:6px 0 0;padding:22px 12px;border-radius:16px;text-align:center;font-size:1.7rem;font-weight:700;background:var(--bg);border:2px dashed var(--line);min-height:84px;display:grid;place-items:center;word-break:break-word}
+.slot.spin{border-color:var(--accent);color:var(--accent)}
+.slot.lock{border-style:solid;border-color:var(--accent2);animation:pop .5s}
+ol.win{margin:14px 0 0;padding-left:22px;font-size:1.05rem;line-height:1.9}
+ol.win li{animation:pop .4s}
+.coinwrap{display:grid;place-items:center;height:190px;perspective:700px}
+.coin{width:140px;height:140px;position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:3.4rem;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:7px solid #d49a00;background:radial-gradient(circle at 35% 30%,#fff0a6,#f2b705 70%);box-shadow:inset 0 0 14px rgba(120,70,0,.35)}
+.face.b{transform:rotateY(180deg)}
+.coinwrap.hop .coin{animation:hop 1.6s cubic-bezier(.2,.7,.3,1)}
+@keyframes hop{0%{margin-top:0}35%{margin-top:-70px}70%{margin-top:-18px}100%{margin-top:0}}
+.stats{display:flex;justify-content:center;gap:18px;margin-top:10px;color:var(--muted);font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dice{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:100px;margin-top:16px}
+.die{min-width:78px;height:78px;padding:0 10px;display:grid;place-items:center;font-size:2.2rem;font-weight:800;border-radius:18px;background:var(--bg);border:2px solid var(--line);box-shadow:0 6px 14px rgba(40,60,120,.15)}
+.die.g{font-size:3.4rem;font-weight:400;line-height:1}
+.die.roll{animation:shake .22s linear infinite;border-color:var(--accent)}
+.die.land{animation:pop .45s}
+@keyframes shake{0%{transform:rotate(-10deg) translateY(0)}25%{transform:rotate(8deg) translateY(-8px)}50%{transform:rotate(-6deg) translateY(0)}75%{transform:rotate(10deg) translateY(-6px)}100%{transform:rotate(-10deg) translateY(0)}}
+.sumline{text-align:center;margin-top:12px;font-weight:700;font-size:1.1rem;min-height:1.4em}
+.res{display:none;margin:14px 0;padding:18px;border-radius:18px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:1.5rem;font-weight:800;word-break:break-word}
+.res.show{display:block;animation:pop .5s}
+.res small{display:block;font-size:.8rem;font-weight:500;opacity:.85;margin-bottom:4px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+h2 button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer}
+.hist{padding:6px 16px}
+.hist .h{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.hist .h:last-child{border:0}.hist .h small{color:var(--muted);white-space:nowrap}
+.hist .none{color:var(--muted);padding:10px 0;font-size:.9rem}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🎲</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="seg" id="modes">
+      <button data-m="wheel" class="on"><span class="e">🎡</span><span id="m-wheel"></span></button>
+      <button data-m="draw"><span class="e">📝</span><span id="m-draw"></span></button>
+      <button data-m="coin"><span class="e">🪙</span><span id="m-coin"></span></button>
+      <button data-m="dice"><span class="e">🎲</span><span id="m-dice"></span></button>
+    </div>
+
+    <div class="card" id="listcard">
+      <label for="list" id="l-list"></label>
+      <textarea id="list" spellcheck="false"></textarea>
+      <div class="chips">
+        <button class="chip" id="c-food"></button>
+        <button class="chip" id="c-names"></button>
+        <button class="chip" id="c-clear"></button>
+      </div>
+      <div class="set" id="rm-row" style="margin-top:10px;padding-bottom:0;border:0">
+        <span id="l-remove" style="font-size:.9rem"></span>
+        <label class="sw"><input type="checkbox" id="remove"><span></span></label>
+      </div>
+    </div>
+
+    <div class="panel on" id="pn-wheel">
+      <div class="card">
+        <div class="wheelbox" id="wbox"><div class="pointer"></div><canvas id="wheel"></canvas></div>
+        <button class="bigbtn" id="spin"></button>
+      </div>
+    </div>
+
+    <div class="panel" id="pn-draw">
+      <div class="card">
+        <label for="cnt" id="l-cnt"></label>
+        <input id="cnt" type="number" inputmode="numeric" min="1" step="1" value="1">
+        <div class="slot" id="slot">?</div>
+        <button class="bigbtn" id="drawbtn"></button>
+        <ol class="win" id="winners"></ol>
+      </div>
+    </div>
+
+    <div class="panel" id="pn-coin">
+      <div class="card">
+        <div class="coinwrap" id="coinwrap"><div class="coin" id="coin"><div class="face">👑</div><div class="face b">⭐</div></div></div>
+        <div class="stats"><span>👑 <b id="n-heads">0</b></span><span>⭐ <b id="n-tails">0</b></span></div>
+        <button class="bigbtn" id="toss"></button>
+      </div>
+    </div>
+
+    <div class="panel" id="pn-dice">
+      <div class="card">
+        <div class="two">
+          <div><label for="nd" id="l-nd"></label><select id="nd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          <div><label for="ns" id="l-ns"></label><select id="ns"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>20</option></select></div>
+        </div>
+        <div class="dice" id="dice"></div>
+        <div class="sumline" id="sumline"></div>
+        <button class="bigbtn" id="roll"></button>
+      </div>
+    </div>
+
+    <div class="res" id="res"></div>
+
+    <h2><span id="l-hist"></span><button id="hclear"></button></h2>
+    <div class="card hist" id="hist"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-anim"></span><label class="sw"><input type="checkbox" id="anim"><span></span></label></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🎲</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Bốc thăm, vòng quay, đồng xu, xúc xắc khi cả nhóm phân vân",mWheel:"Vòng quay",mDraw:"Bốc thăm",mCoin:"Đồng xu",mDice:"Xúc xắc",list:"Danh sách (mỗi dòng một mục)",food:"🍜 Món trưa",names:"👥 Tên nhóm",clear:"🗑 Xóa",sFood:"Cơm tấm\nPhở\nBún chả\nBánh mì\nMì Quảng\nCơm gà",sNames:"An\nBình\nChi\nDũng\nHà",remove:"Loại mục đã trúng khỏi danh sách",spin:"QUAY!",draw:"BỐC THĂM!",cnt:"Số lượng cần bốc",need2:"Nhập ít nhất 2 mục",win:"Kết quả",toss:"TUNG ĐỒNG XU",heads:"Mặt ngửa",tails:"Mặt sấp",nd:"Số xúc xắc",ns:"Số mặt",roll:"GIEO!",sum:"Tổng",hist:"Lịch sử",hclear:"Xóa",none:"Chưa có kết quả nào",main:"Chọn",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",anim:"Hiệu ứng chuyển động",snd:"Âm thanh",vol:"Âm lượng",atext:"LuckyPick giúp cả nhóm quyết định nhanh: quay vòng, bốc thăm nhiều người, tung đồng xu hoặc gieo xúc xắc. Kết quả được chọn bằng bộ sinh số ngẫu nhiên của trình duyệt, mỗi mục có xác suất bằng nhau (mục nhập hai lần sẽ có cơ hội gấp đôi). Mọi dữ liệu chỉ nằm trên máy bạn."},
+en:{sub:"Wheel, lots, coin and dice for when the group can't decide",mWheel:"Wheel",mDraw:"Draw",mCoin:"Coin",mDice:"Dice",list:"List (one item per line)",food:"🍜 Lunch",names:"👥 Names",clear:"🗑 Clear",sFood:"Pizza\nSushi\nBurger\nSalad\nPasta\nTacos",sNames:"Alex\nSam\nJo\nKim\nLee",remove:"Remove winner from the list",spin:"SPIN!",draw:"DRAW!",cnt:"How many to draw",need2:"Enter at least 2 items",win:"Result",toss:"FLIP COIN",heads:"Heads",tails:"Tails",nd:"Number of dice",ns:"Sides",roll:"ROLL!",sum:"Total",hist:"History",hclear:"Clear",none:"No results yet",main:"Pick",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",anim:"Motion effects",snd:"Sound",vol:"Volume",atext:"LuckyPick helps a group decide fast: spin a wheel, draw several names, flip a coin or roll dice. Results use your browser's random number generator, and every item has an equal chance (an item entered twice gets double the chance). All data stays on your device."},
+ja:{sub:"ルーレット・くじ・コイン・サイコロで迷いを解決",mWheel:"ルーレット",mDraw:"くじ",mCoin:"コイン",mDice:"サイコロ",list:"リスト（1行に1項目）",food:"🍜 ランチ",names:"👥 名前",clear:"🗑 消去",sFood:"ラーメン\n寿司\nカレー\nうどん\n丼",sNames:"田中\n佐藤\n鈴木\n高橋\n伊藤",remove:"当たった項目をリストから外す",spin:"回す！",draw:"引く！",cnt:"引く数",need2:"2つ以上入力してください",win:"結果",toss:"コインを投げる",heads:"表",tails:"裏",nd:"サイコロの数",ns:"面の数",roll:"振る！",sum:"合計",hist:"履歴",hclear:"消去",none:"まだ結果がありません",main:"選ぶ",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",anim:"動きのエフェクト",snd:"サウンド",vol:"音量",atext:"LuckyPickは、ルーレット、複数人のくじ引き、コイントス、サイコロでグループの決定を手助けします。結果はブラウザの乱数生成器で選ばれ、各項目の確率は同じです（2回入力した項目は確率2倍）。データは端末内にのみ保存されます。"},
+es:{sub:"Ruleta, sorteo, moneda y dados cuando el grupo no se decide",mWheel:"Ruleta",mDraw:"Sorteo",mCoin:"Moneda",mDice:"Dados",list:"Lista (un elemento por línea)",food:"🍜 Comida",names:"👥 Nombres",clear:"🗑 Borrar",sFood:"Paella\nTacos\nPizza\nEnsalada\nPasta",sNames:"Ana\nLuis\nMarta\nPablo\nSofía",remove:"Quitar al ganador de la lista",spin:"¡GIRAR!",draw:"¡SORTEAR!",cnt:"Cuántos sortear",need2:"Introduce al menos 2 elementos",win:"Resultado",toss:"LANZAR MONEDA",heads:"Cara",tails:"Cruz",nd:"Número de dados",ns:"Caras",roll:"¡LANZAR!",sum:"Total",hist:"Historial",hclear:"Borrar",none:"Aún no hay resultados",main:"Elegir",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",anim:"Efectos de movimiento",snd:"Sonido",vol:"Volumen",atext:"LuckyPick ayuda a un grupo a decidir rápido: gira una ruleta, sortea varios nombres, lanza una moneda o tira dados. Los resultados usan el generador aleatorio de tu navegador y cada elemento tiene la misma probabilidad (uno escrito dos veces tiene el doble). Todos los datos se quedan en tu dispositivo."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",anim:true,snd:true,vol:50,lp:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+S.lp=Object.assign({list:null,mode:"wheel",remove:false,cnt:"1",nd:"2",ns:"6",hist:[]},S.lp||{});
+const L=S.lp;
+if(L.list===null)L.list=T[S.lang].sFood;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+
+/* ---------- âm thanh & ngẫu nhiên ---------- */
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*110));
+function rand(n){
+  if(n<=1)return 0;
+  if(!(window.crypto&&crypto.getRandomValues))return Math.floor(Math.random()*n);
+  const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;
+  do{crypto.getRandomValues(a)}while(a[0]>=lim);
+  return a[0]%n;
+}
+const rand01=()=>rand(1<<30)/(1<<30);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const anim=()=>S.anim&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+function confetti(){
+  if(!anim())return;
+  const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*.45,vx:(Math.random()-.5)*11,vy:-Math.random()*11-3,s:6+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.3,h:Math.random()*360}));
+  const t0=performance.now();
+  (function f(t){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=`hsl(${p.h} 85% 60%)`;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(t-t0<1900)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+  })(t0);
+}
+
+/* ---------- danh sách & lịch sử ---------- */
+const parse=v=>v.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
+const items=()=>parse($("list").value);
+function setList(txt){$("list").value=txt;L.list=txt;save();drawWheel();updateCnt()}
+function updateCnt(){const n=Math.max(1,items().length);$("cnt").max=n}
+
+function addHist(icon,text){
+  L.hist.unshift({i:icon,t:text,at:Date.now()});L.hist=L.hist.slice(0,8);save();renderHist();
+}
+function renderHist(){
+  const t=T[S.lang];
+  $("hist").innerHTML=L.hist.length?L.hist.map(h=>{
+    let tm="";try{tm=new Date(h.at).toLocaleTimeString(loc(),{timeStyle:"short"})}catch(e){}
+    return `<div class="h"><span>${h.i} ${esc(h.t)}</span><small>${esc(tm)}</small></div>`;
+  }).join(""):`<div class="none">${esc(t.none)}</div>`;
+}
+function showWin(text,icon){
+  const r=$("res");
+  r.innerHTML=`<small>${esc(T[S.lang].win)}</small>${icon} ${esc(text)}`;
+  r.classList.remove("show");void r.offsetWidth;r.classList.add("show");
+  addHist(icon,text);confetti();fanfare();
+}
+const hideWin=()=>$("res").classList.remove("show");
+
+/* ---------- vòng quay ---------- */
+const cv=$("wheel"),g=cv.getContext("2d");
+let rot=0,spinning=false,dpr=1;
+const TAU=Math.PI*2,norm=x=>((x%TAU)+TAU)%TAU;
+const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function sizeCanvas(){
+  const w=Math.max(200,Math.min($("wbox").clientWidth||320,360));
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.style.width=w+"px";cv.style.height=w+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr);
+  drawWheel();
+}
+function drawWheel(){
+  const w=cv.width,cx=w/2,R=w/2-4*dpr,its=items(),n=its.length;
+  g.clearRect(0,0,w,w);
+  if(n<2){
+    g.beginPath();g.arc(cx,cx,R,0,TAU);g.fillStyle=cssv("--card")||"#fff";g.fill();
+    g.lineWidth=3*dpr;g.strokeStyle=cssv("--line")||"#ddd";g.stroke();
+    g.fillStyle=cssv("--muted")||"#888";g.textAlign="center";g.textBaseline="middle";
+    g.font=`${15*dpr}px system-ui,sans-serif`;g.fillText(T[S.lang].need2,cx,cx);return;
+  }
+  const seg=TAU/n;
+  for(let i=0;i<n;i++){
+    const a0=-Math.PI/2+rot+i*seg;
+    g.beginPath();g.moveTo(cx,cx);g.arc(cx,cx,R,a0,a0+seg);g.closePath();
+    g.fillStyle=`hsl(${(i*137.5)%360} 72% 54%)`;g.fill();
+    g.lineWidth=2*dpr;g.strokeStyle="rgba(255,255,255,.75)";g.stroke();
+    if(seg>0.1){
+      g.save();g.translate(cx,cx);g.rotate(a0+seg/2);
+      g.textAlign="right";g.textBaseline="middle";g.fillStyle="#fff";
+      g.font=`bold ${Math.min(17,Math.max(10,130/n+7))*dpr}px system-ui,sans-serif`;
+      g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=3*dpr;
+      let tx=its[i];if(Array.from(tx).length>14)tx=Array.from(tx).slice(0,13).join("")+"…";
+      g.fillText(tx,R-12*dpr,0);g.restore();
+    }
+  }
+  g.beginPath();g.arc(cx,cx,R*.13,0,TAU);g.fillStyle="#fff";g.fill();
+  g.lineWidth=3*dpr;g.strokeStyle="rgba(0,0,0,.12)";g.stroke();
+}
+function removeAt(i){
+  const its=items();its.splice(i,1);setList(its.join("\n"));
+}
+function spin(){
+  if(spinning)return;
+  const its=items(),n=its.length;
+  if(n<2){beep(200,.15);return}
+  spinning=true;$("spin").disabled=true;hideWin();
+  const seg=TAU/n,w=rand(n),p=(w+.12+.76*rand01())*seg;
+  const extra=TAU*(5+rand(3)),delta=norm(-p-rot)+extra,start=rot;
+  const finish=()=>{
+    rot=norm(start+delta);drawWheel();spinning=false;$("spin").disabled=false;
+    showWin(its[w],"🎡");
+    if(L.remove)setTimeout(()=>removeAt(w),900);
+  };
+  if(!anim()){finish();return}
+  const dur=4600,t0=performance.now();let last=-1;
+  (function step(t){
+    const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);
+    rot=start+delta*e;drawWheel();
+    const idx=Math.floor(norm(-rot)/seg);
+    if(idx!==last){last=idx;beep(380+(idx%6)*35,.02)}
+    if(k<1)requestAnimationFrame(step);else finish();
+  })(t0);
+}
+
+/* ---------- bốc thăm ---------- */
+let busy=false;
+async function drawLots(){
+  if(busy)return;
+  const its=items(),n=its.length;
+  if(n<2){beep(200,.15);return}
+  const k=Math.min(Math.max(1,parseInt($("cnt").value)||1),n);
+  busy=true;$("drawbtn").disabled=true;L.cnt=String(k);save();
+  $("winners").innerHTML="";hideWin();
+  const idx=its.map((_,i)=>i);
+  for(let i=0;i<k;i++){const j=i+rand(n-i);[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const winners=idx.slice(0,k).map(i=>its[i]),slot=$("slot");
+  for(const wn of winners){
+    slot.classList.remove("lock");slot.classList.add("spin");
+    if(anim()){
+      for(let f=0;f<20;f++){slot.textContent=its[rand(n)];beep(480+f*10,.02);await sleep(45+f*f*1.1)}
+    }
+    slot.textContent=wn;slot.classList.remove("spin");void slot.offsetWidth;slot.classList.add("lock");
+    beep(784,.12);
+    const li=document.createElement("li");li.textContent=wn;$("winners").appendChild(li);
+    if(anim())await sleep(380);
+  }
+  busy=false;$("drawbtn").disabled=false;
+  addHist("📝",winners.join(", "));confetti();fanfare();
+}
+
+/* ---------- đồng xu ---------- */
+let coinRot=0,heads=0,tails=0,tossing=false;
+async function toss(){
+  if(tossing)return;tossing=true;$("toss").disabled=true;hideWin();
+  const f=rand(2),cur=coinRot,add=anim()?1440:0;
+  const tgt=cur+add+(((f*180-cur)%360)+360)%360;
+  const coin=$("coin"),wrap=$("coinwrap");
+  coin.style.transition=anim()?"transform 1.6s cubic-bezier(.2,.7,.3,1)":"none";
+  coin.style.transform=`rotateY(${tgt}deg)`;
+  if(anim()){
+    wrap.classList.remove("hop");void wrap.offsetWidth;wrap.classList.add("hop");
+    for(let i=0;i<8;i++)setTimeout(()=>beep(900-i*60,.03),i*190);
+    await sleep(1700);
+  }
+  coinRot=tgt;
+  if(f===0){heads++;$("n-heads").textContent=heads}else{tails++;$("n-tails").textContent=tails}
+  showWin(f===0?T[S.lang].heads:T[S.lang].tails,f===0?"👑":"⭐");
+  tossing=false;$("toss").disabled=false;
+}
+
+/* ---------- xúc xắc ---------- */
+let rolling=false;
+const GL=["⚀","⚁","⚂","⚃","⚄","⚅"];
+function dieHTML(v,sides,cls){
+  return `<div class="die${sides===6?" g":""} ${cls||""}">${sides===6?GL[v-1]:v}</div>`;
+}
+function renderDice(vals,sides,cls){$("dice").innerHTML=vals.map(v=>dieHTML(v,sides,cls)).join("")}
+async function roll(){
+  if(rolling)return;rolling=true;$("roll").disabled=true;hideWin();
+  const nd=+$("nd").value,sides=+$("ns").value;
+  L.nd=String(nd);L.ns=String(sides);save();
+  const vals=Array.from({length:nd},()=>1+rand(sides));
+  $("sumline").textContent="";
+  if(anim()){
+    for(let f=0;f<14;f++){
+      renderDice(Array.from({length:nd},()=>1+rand(sides)),sides,"roll");
+      beep(220+rand(120),.03);await sleep(70);
+    }
+  }
+  renderDice(vals,sides,"land");
+  const sum=vals.reduce((a,b)=>a+b,0);
+  const txt=nd>1?`${vals.join(" + ")} = ${sum}`:String(sum);
+  $("sumline").textContent=nd>1?`${T[S.lang].sum}: ${sum}`:"";
+  showWin(`${nd}d${sides}: ${txt}`,"🎲");
+  rolling=false;$("roll").disabled=false;
+}
+
+/* ---------- giao diện ---------- */
+function setMode(m){
+  L.mode=m;save();
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  ["wheel","draw","coin","dice"].forEach(k=>$("pn-"+k).classList.toggle("on",k===m));
+  $("listcard").style.display=(m==="wheel"||m==="draw")?"":"none";
+  $("rm-row").style.display=m==="wheel"?"":"none";
+  hideWin();
+  if(m==="wheel")sizeCanvas();
+  updateCnt();
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="LuckyPick";
+  const m={sub:"sub","m-wheel":"mWheel","m-draw":"mDraw","m-coin":"mCoin","m-dice":"mDice","l-list":"list","c-food":"food","c-names":"names","c-clear":"clear","l-remove":"remove",spin:"spin",drawbtn:"draw","l-cnt":"cnt",toss:"toss","l-nd":"nd","l-ns":"ns",roll:"roll","l-hist":"hist",hclear:"hclear","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-anim":"anim","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("list").placeholder=t.sFood;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  renderHist();drawWheel();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+  drawWheel();
+}
+
+$("list").value=L.list;$("remove").checked=L.remove;$("cnt").value=L.cnt;$("nd").value=L.nd;$("ns").value=L.ns;
+$("lang").value=S.lang;$("theme").value=S.theme;$("anim").checked=S.anim;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();setMode(L.mode);
+
+$("list").oninput=()=>{L.list=$("list").value;save();drawWheel();updateCnt()};
+$("c-food").onclick=()=>{beep(600);setList(T[S.lang].sFood)};
+$("c-names").onclick=()=>{beep(600);setList(T[S.lang].sNames)};
+$("c-clear").onclick=()=>{beep(500);setList("");$("list").focus()};
+$("remove").onchange=e=>{L.remove=e.target.checked;save();beep(780)};
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;beep(640);setMode(b.dataset.m)};
+$("spin").onclick=spin;$("drawbtn").onclick=drawLots;$("toss").onclick=toss;$("roll").onclick=roll;
+$("hclear").onclick=()=>{L.hist=[];save();renderHist();beep(500)};
+window.addEventListener("resize",()=>{if(L.mode==="wheel")sizeCanvas()});
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("anim").onchange=e=>{S.anim=e.target.checked;save();beep(780)};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+  if(b.dataset.p==="main"&&L.mode==="wheel")sizeCanvas();
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>LuckyPick · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
