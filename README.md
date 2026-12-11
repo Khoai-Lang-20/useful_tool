@@ -14,6 +14,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 💱 **MoneyShift** | Đổi hơn 160 loại tiền tệ, tỷ giá lấy từ mạng (cập nhật khoảng 1 lần/ngày), có lưu offline. | `moneyshift.html` |
 | 🔍 **TextLens** | Đếm ký tự, từ, câu, đoạn, dòng, thời gian đọc, có thanh giới hạn ký tự. | `textlens.html` |
 | 📐 **UnitWise** | Đổi đơn vị chung: độ dài, khối lượng, nhiệt độ, tốc độ, diện tích, thể tích, thời gian. | `unitwise.html` |
+| 🛣️ **RoadCost** | Tính lượng xăng/điện và chi phí chuyến đi từ quãng đường, mức tiêu hao và đơn giá. | `roadcost.html` |
 
 ## 🌟 Tính năng chung
 
@@ -35,6 +36,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── moneyshift.html  Công cụ MoneyShift (cần mạng để lấy tỷ giá)
 ├── textlens.html    Công cụ TextLens
 ├── unitwise.html    Công cụ UnitWise
+├── roadcost.html    Công cụ RoadCost
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
 └── LICENSE
