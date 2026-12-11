@@ -47,6 +47,8 @@ h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
 .cmp .line{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}
 .cmp .line span:last-child{font-weight:600}
 .cmp .win{color:var(--ok);font-weight:600;font-size:.9rem;margin-top:4px}
+.hint{margin-top:12px;font-size:.8rem;color:var(--muted);line-height:1.5}
+.hint a{color:var(--accent);text-decoration:none}.hint a:hover{text-decoration:underline}
 .note{margin-top:12px;font-size:.78rem;color:var(--muted);text-align:center}
 .owner:empty{display:none}
 .owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
@@ -80,9 +82,16 @@ nav button .ic{display:inline;font-size:1.1rem}
       <label id="l-dist"></label>
       <input id="dist" type="number" inputmode="decimal" min="0" step="any">
       <div class="two gap">
+        <div><label id="l-src"></label><select id="src"><option value="vn"></option><option value="other"></option></select></div>
+        <div id="w-type"><label id="l-type"></label><select id="type"></select></div>
+      </div>
+      <div class="two gap">
         <div><label id="l-cons"></label><input id="cons" type="number" inputmode="decimal" min="0" step="any"></div>
         <div><label id="l-price"></label><input id="price" type="number" inputmode="decimal" min="0" step="any"></div>
       </div>
+      <div class="gap"><label id="l-pcur"></label>
+        <select id="pcur"><option>VND</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>KRW</option><option>THB</option><option>SGD</option></select></div>
+      <div class="hint" id="hint"></div>
       <div class="set gap" style="padding-bottom:0;border:0">
         <span id="l-round"></span>
         <label class="sw"><input type="checkbox" id="round"><span></span></label>
@@ -118,6 +127,7 @@ nav button .ic{display:inline;font-size:1.1rem}
   <section class="page" id="p-about">
     <div class="card">
       <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <p class="hint"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>
       <div class="owner" id="owner"></div>
     </div>
   </section>
@@ -130,17 +140,19 @@ nav button .ic{display:inline;font-size:1.1rem}
 </nav>
 
 <script src="info.js"></script>
+<script src="prices.js"></script>
 <script>
 const T={
-vi:{sub:"Tính lượng xăng/điện và chi phí cho quãng đường đi",fuel:"⛽ Xăng",ev:"⚡ Điện",fuelN:"Xăng",evN:"Điện",dist:"Quãng đường (km)",consF:"Mức tiêu hao (L/100 km)",consE:"Mức tiêu hao (kWh/100 km)",priceF:"Giá xăng (mỗi lít)",priceE:"Giá điện (mỗi kWh)",round:"Đi khứ hồi (×2)",people:"Số người chia tiền",res:"Chi phí chuyến đi",usedF:"Xăng cần dùng",usedE:"Điện cần dùng",km:"Mỗi km",pp:"Mỗi người",cmp:"So sánh xăng và điện",same:"Hai loại có chi phí bằng nhau.",cheap:(a,b,d,p)=>`${a} rẻ hơn ${b} ${d} (${p}%).`,note:"Mức tiêu hao và đơn giá mặc định chỉ là ví dụ, hãy nhập số thực tế của bạn.",calc:"Tính",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",cur:"Đơn vị tiền",snd:"Âm thanh",vol:"Âm lượng",atext:"RoadCost tính lượng xăng hoặc điện cần dùng và chi phí cho một chuyến đi ngắn: lấy quãng đường nhân mức tiêu hao trung bình rồi nhân đơn giá. Bạn có thể bật khứ hồi, chia tiền cho nhiều người và so sánh chi phí giữa xe xăng và xe điện. Kết quả mang tính ước tính, thực tế còn phụ thuộc vào tải trọng, tốc độ, địa hình và thói quen lái. Mức tiêu hao và đơn giá mặc định chỉ là ví dụ, bạn nên nhập giá hiện tại."},
-en:{sub:"Estimate fuel or electricity use and trip cost",fuel:"⛽ Petrol",ev:"⚡ Electric",fuelN:"Petrol",evN:"Electric",dist:"Distance (km)",consF:"Consumption (L/100 km)",consE:"Consumption (kWh/100 km)",priceF:"Petrol price (per litre)",priceE:"Electricity price (per kWh)",round:"Round trip (×2)",people:"People sharing the cost",res:"Trip cost",usedF:"Petrol needed",usedE:"Energy needed",km:"Per km",pp:"Per person",cmp:"Petrol vs electric",same:"Both cost the same.",cheap:(a,b,d,p)=>`${a} is cheaper than ${b} by ${d} (${p}%).`,note:"Default consumption and prices are examples only. Enter your own real figures.",calc:"Calculate",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",cur:"Currency",snd:"Sound",vol:"Volume",atext:"RoadCost estimates the fuel or electricity needed and the cost of a short trip: distance times average consumption times unit price. You can turn on round trip, split the cost between people and compare petrol with electric. Results are estimates; real use depends on load, speed, terrain and driving habits. Default consumption and prices are examples, so enter current prices."},
-ja:{sub:"ガソリン・電気の使用量と旅費を概算",fuel:"⛽ ガソリン",ev:"⚡ 電気",fuelN:"ガソリン",evN:"電気",dist:"距離（km）",consF:"燃費（L/100 km）",consE:"電費（kWh/100 km）",priceF:"ガソリン価格（1リットル）",priceE:"電気料金（1 kWh）",round:"往復（×2）",people:"割り勘の人数",res:"移動費用",usedF:"必要なガソリン",usedE:"必要な電力量",km:"1 kmあたり",pp:"1人あたり",cmp:"ガソリンと電気の比較",same:"どちらも同じ費用です。",cheap:(a,b,d,p)=>`${a}は${b}より${d}（${p}%）安いです。`,note:"初期値の燃費・単価は例です。実際の数値を入力してください。",calc:"計算",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",cur:"通貨",snd:"サウンド",vol:"音量",atext:"RoadCostは短い移動に必要なガソリンまたは電力量と費用を、距離×平均消費量×単価で概算します。往復、割り勘、ガソリン車と電気自動車の比較にも対応します。結果は目安で、積載量・速度・地形・運転の癖で変わります。初期値は例なので、最新の単価を入力してください。"},
-es:{sub:"Calcula el consumo de combustible o electricidad y el coste del trayecto",fuel:"⛽ Gasolina",ev:"⚡ Eléctrico",fuelN:"Gasolina",evN:"Eléctrico",dist:"Distancia (km)",consF:"Consumo (L/100 km)",consE:"Consumo (kWh/100 km)",priceF:"Precio gasolina (por litro)",priceE:"Precio electricidad (por kWh)",round:"Ida y vuelta (×2)",people:"Personas que comparten",res:"Coste del viaje",usedF:"Gasolina necesaria",usedE:"Energía necesaria",km:"Por km",pp:"Por persona",cmp:"Gasolina vs eléctrico",same:"Ambos cuestan lo mismo.",cheap:(a,b,d,p)=>`${a} es más barato que ${b} por ${d} (${p}%).`,note:"El consumo y los precios por defecto son ejemplos. Introduce tus valores reales.",calc:"Calcular",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",cur:"Moneda",snd:"Sonido",vol:"Volumen",atext:"RoadCost estima el combustible o la electricidad necesarios y el coste de un trayecto corto: distancia por consumo medio por precio unitario. Puedes activar ida y vuelta, dividir el coste entre personas y comparar gasolina con eléctrico. Son estimaciones; el consumo real depende de la carga, la velocidad, el terreno y la conducción. Los valores por defecto son ejemplos, así que introduce los precios actuales."}
+vi:{sub:"Tính lượng xăng/điện và chi phí cho quãng đường đi",fuel:"⛽ Xăng",ev:"⚡ Điện",fuelN:"Xăng",evN:"Điện",dist:"Quãng đường (km)",consF:"Mức tiêu hao (L/100 km)",consE:"Mức tiêu hao (kWh/100 km)",priceF:"Giá xăng (mỗi lít)",priceE:"Giá điện (mỗi kWh)",round:"Đi khứ hồi (×2)",people:"Số người chia tiền",res:"Chi phí chuyến đi",usedF:"Xăng cần dùng",usedE:"Điện cần dùng",km:"Mỗi km",pp:"Mỗi người",cmp:"So sánh xăng và điện",same:"Hai loại có chi phí bằng nhau.",cheap:(a,b,d,p)=>`${a} rẻ hơn ${b} ${d} (${p}%).`,note:"Kết quả chỉ là ước tính theo các số bạn nhập.",src:"Nguồn giá",srcVN:"🇻🇳 Việt Nam (giá niêm yết)",srcOther:"🌍 Quốc gia khác (nhập giá)",type:"Loại nhiên liệu / điện",pcur:"Tiền tệ của giá",hintFuelVN:d=>`Giá niêm yết Petrolimex vùng 1, cập nhật ${d}. Giá xăng ở Việt Nam được điều chỉnh mỗi tuần nên hãy kiểm tra lại giá mới nhất.`,hintEvVN:d=>`Giá điện sinh hoạt EVN biểu 5 bậc từ 01/11/2026 (đã gồm VAT 8%, mức VAT này dự kiến áp dụng đến hết 31/12/2026), cập nhật ${d}. Giá trạm sạc công cộng là mức công bố của nhà cung cấp.`,hintOther:"Nhập giá tại nơi bạn đi. Giá tham khảo theo từng nước có thể tra tại",fxLoad:"Đang tải tỷ giá…",fxOk:"Tỷ giá cập nhật:",fxErr:"Không tải được tỷ giá, kết quả hiển thị theo tiền tệ của giá.",calc:"Tính",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",cur:"Đơn vị tiền",snd:"Âm thanh",vol:"Âm lượng",atext:"RoadCost tính lượng xăng hoặc điện cần dùng và chi phí cho một chuyến đi ngắn: lấy quãng đường nhân mức tiêu hao trung bình rồi nhân đơn giá. Bạn có thể bật khứ hồi, chia tiền cho nhiều người và so sánh chi phí giữa xe xăng và xe điện. Kết quả mang tính ước tính, thực tế còn phụ thuộc vào tải trọng, tốc độ, địa hình và thói quen lái. Mức tiêu hao và đơn giá mặc định chỉ là ví dụ, bạn nên nhập giá hiện tại. Giá xăng, điện Việt Nam lấy từ bảng niêm yết trong file prices.js (ngày cập nhật hiển thị ngay trong công cụ). Giá này không tự cập nhật theo thời gian thực vì chưa có nguồn miễn phí đáng tin cậy, nên khi giá đổi bạn chỉ cần sửa file prices.js. Với nước khác, bạn nhập giá tại chỗ. Riêng tỷ giá để quy đổi tiền tệ được tải trực tuyến khoảng một lần mỗi ngày."},
+en:{sub:"Estimate fuel or electricity use and trip cost",fuel:"⛽ Petrol",ev:"⚡ Electric",fuelN:"Petrol",evN:"Electric",dist:"Distance (km)",consF:"Consumption (L/100 km)",consE:"Consumption (kWh/100 km)",priceF:"Petrol price (per litre)",priceE:"Electricity price (per kWh)",round:"Round trip (×2)",people:"People sharing the cost",res:"Trip cost",usedF:"Petrol needed",usedE:"Energy needed",km:"Per km",pp:"Per person",cmp:"Petrol vs electric",same:"Both cost the same.",cheap:(a,b,d,p)=>`${a} is cheaper than ${b} by ${d} (${p}%).`,note:"Results are estimates based on the figures you enter.",src:"Price source",srcVN:"🇻🇳 Vietnam (listed prices)",srcOther:"🌍 Other country (enter price)",type:"Fuel / electricity type",pcur:"Price currency",hintFuelVN:d=>`Petrolimex region 1 listed price, updated ${d}. Vietnam's petrol prices are adjusted weekly, so check the latest price.`,hintEvVN:d=>`EVN residential tariff, 5 tiers from 1 Nov 2026 (includes 8% VAT, expected to apply until 31 Dec 2026), updated ${d}. Public charging prices are the provider's published rate.`,hintOther:"Enter the price where you travel. Reference prices by country can be found at",fxLoad:"Loading exchange rates…",fxOk:"Rates updated:",fxErr:"Could not load exchange rates, so results are shown in the price currency.",calc:"Calculate",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",cur:"Currency",snd:"Sound",vol:"Volume",atext:"RoadCost estimates the fuel or electricity needed and the cost of a short trip: distance times average consumption times unit price. You can turn on round trip, split the cost between people and compare petrol with electric. Results are estimates; real use depends on load, speed, terrain and driving habits. Default consumption and prices are examples, so enter current prices. Vietnam's petrol and electricity prices come from the listed table in prices.js (the update date is shown in the tool). They are not updated in real time because there is no reliable free source, so when prices change you only edit prices.js. For other countries you enter the local price. Only exchange rates for currency conversion are fetched online, about once a day."},
+ja:{sub:"ガソリン・電気の使用量と旅費を概算",fuel:"⛽ ガソリン",ev:"⚡ 電気",fuelN:"ガソリン",evN:"電気",dist:"距離（km）",consF:"燃費（L/100 km）",consE:"電費（kWh/100 km）",priceF:"ガソリン価格（1リットル）",priceE:"電気料金（1 kWh）",round:"往復（×2）",people:"割り勘の人数",res:"移動費用",usedF:"必要なガソリン",usedE:"必要な電力量",km:"1 kmあたり",pp:"1人あたり",cmp:"ガソリンと電気の比較",same:"どちらも同じ費用です。",cheap:(a,b,d,p)=>`${a}は${b}より${d}（${p}%）安いです。`,note:"結果は入力した数値に基づく概算です。",src:"価格の出典",srcVN:"🇻🇳 ベトナム（公表価格）",srcOther:"🌍 その他の国（価格を入力）",type:"燃料・電力の種類",pcur:"価格の通貨",hintFuelVN:d=>`ペトロリメックス第1地域の公表価格（${d}更新）。ベトナムのガソリン価格は毎週改定されるため、最新価格をご確認ください。`,hintEvVN:d=>`EVN家庭用の5段階料金（2026年11月1日から、VAT 8%込み。このVATは2026年12月31日まで適用の見込み）、${d}更新。公共充電の料金は事業者の公表額です。`,hintOther:"旅行先の価格を入力してください。国別の参考価格は次のサイトで確認できます：",fxLoad:"為替レートを読み込み中…",fxOk:"レート更新：",fxErr:"為替レートを取得できないため、価格の通貨で表示しています。",calc:"計算",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",cur:"通貨",snd:"サウンド",vol:"音量",atext:"RoadCostは短い移動に必要なガソリンまたは電力量と費用を、距離×平均消費量×単価で概算します。往復、割り勘、ガソリン車と電気自動車の比較にも対応します。結果は目安で、積載量・速度・地形・運転の癖で変わります。初期値は例なので、最新の単価を入力してください。 ベトナムのガソリン・電気料金はprices.jsの公表価格表から取得します（更新日はツール内に表示）。信頼できる無料の情報源がないためリアルタイム更新ではなく、価格が変わったらprices.jsを編集するだけです。他の国は現地の価格を入力してください。通貨換算用の為替レートだけは、1日1回程度オンラインで取得します。"},
+es:{sub:"Calcula el consumo de combustible o electricidad y el coste del trayecto",fuel:"⛽ Gasolina",ev:"⚡ Eléctrico",fuelN:"Gasolina",evN:"Eléctrico",dist:"Distancia (km)",consF:"Consumo (L/100 km)",consE:"Consumo (kWh/100 km)",priceF:"Precio gasolina (por litro)",priceE:"Precio electricidad (por kWh)",round:"Ida y vuelta (×2)",people:"Personas que comparten",res:"Coste del viaje",usedF:"Gasolina necesaria",usedE:"Energía necesaria",km:"Por km",pp:"Por persona",cmp:"Gasolina vs eléctrico",same:"Ambos cuestan lo mismo.",cheap:(a,b,d,p)=>`${a} es más barato que ${b} por ${d} (${p}%).`,note:"Los resultados son estimaciones según los valores que introduzcas.",src:"Fuente de precios",srcVN:"🇻🇳 Vietnam (precios publicados)",srcOther:"🌍 Otro país (introducir precio)",type:"Tipo de combustible / electricidad",pcur:"Moneda del precio",hintFuelVN:d=>`Precio publicado por Petrolimex, región 1, actualizado ${d}. Los precios de la gasolina en Vietnam cambian cada semana, así que revisa el último.`,hintEvVN:d=>`Tarifa residencial de EVN, 5 tramos desde el 1 de nov. de 2026 (incluye 8 % de IVA, previsto hasta el 31 de dic. de 2026), actualizada ${d}. Los precios de carga pública son los publicados por el proveedor.`,hintOther:"Introduce el precio del lugar al que viajas. Puedes consultar precios de referencia por país en",fxLoad:"Cargando tipos de cambio…",fxOk:"Tipos actualizados:",fxErr:"No se pudieron cargar los tipos de cambio; se muestra en la moneda del precio.",calc:"Calcular",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",cur:"Moneda",snd:"Sonido",vol:"Volumen",atext:"RoadCost estima el combustible o la electricidad necesarios y el coste de un trayecto corto: distancia por consumo medio por precio unitario. Puedes activar ida y vuelta, dividir el coste entre personas y comparar gasolina con eléctrico. Son estimaciones; el consumo real depende de la carga, la velocidad, el terreno y la conducción. Los valores por defecto son ejemplos, así que introduce los precios actuales. Los precios de gasolina y electricidad de Vietnam salen de la tabla publicada en prices.js (la fecha de actualización se muestra en la herramienta). No se actualizan en tiempo real porque no hay una fuente gratuita fiable, así que cuando cambien solo editas prices.js. Para otros países introduces el precio local. Solo los tipos de cambio se descargan en línea, una vez al día aproximadamente."}
 };
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-const DEF={mode:"fuel",fuel:{cons:"7",price:"25000"},ev:{cons:"15",price:"3000"},dist:"50",round:false,people:"1",cur:"VND"};
+const P=window.PRICES||null;
+const DEF={mode:"fuel",src:"vn",vn:{fuel:"e5",ev:"home1"},fuel:{cons:"7",price:""},ev:{cons:"15",price:""},dist:"50",round:false,people:"1",cur:"VND",pcur:"VND"};
 let S={lang:"vi",theme:"auto",snd:true,vol:50,rc:JSON.parse(JSON.stringify(DEF))};
 try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
 S.rc=Object.assign(JSON.parse(JSON.stringify(DEF)),S.rc||{});
@@ -163,11 +175,57 @@ function beep(f=660,d=.08){
 }
 
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
-function money(n){
-  try{return new Intl.NumberFormat(loc(),{style:"currency",currency:R.cur}).format(n)}
-  catch(e){return n.toFixed(2)+" "+R.cur}
+function money(n,cur){
+  cur=cur||R.cur;
+  try{return new Intl.NumberFormat(loc(),{style:"currency",currency:cur}).format(n)}
+  catch(e){return n.toFixed(2)+" "+cur}
 }
 const qty=n=>n.toLocaleString(loc(),{maximumFractionDigits:2});
+
+let RT=null,fxStatus="idle";
+async function loadRates(){
+  let c=null;
+  try{c=JSON.parse(localStorage.getItem("ms_rates")||"null")}catch(e){}
+  const now=Date.now()/1000;
+  if(c&&c.rates&&now<c.next){RT=c;fxStatus="ok";return}
+  fxStatus="loading";hint();
+  try{
+    const r=await fetch("https://open.er-api.com/v6/latest/USD");
+    if(!r.ok)throw new Error("http");
+    const d=await r.json();
+    if(d.result!=="success")throw new Error("api");
+    RT={rates:d.rates,last:d.time_last_update_unix,next:d.time_next_update_unix,fetched:now};
+    try{localStorage.setItem("ms_rates",JSON.stringify(RT))}catch(e){}
+    fxStatus="ok";
+  }catch(e){
+    if(c&&c.rates){RT=c;fxStatus="ok"}else{RT=null;fxStatus="err"}
+  }
+}
+const needFx=()=>R.pcur!==R.cur;
+async function ensureFx(){if(needFx()&&!RT)await loadRates();hint();calc()}
+function unit(){
+  if(!needFx())return {v:1,cur:R.cur};
+  if(RT&&RT.rates[R.pcur]&&RT.rates[R.cur])return {v:RT.rates[R.cur]/RT.rates[R.pcur],cur:R.cur};
+  return {v:1,cur:R.pcur};
+}
+
+function hint(){
+  const t=T[S.lang],m=R.mode;
+  let h;
+  if(R.src==="vn"&&P){
+    let d=P.updated;
+    try{d=new Date(P.updated+"T00:00:00").toLocaleDateString(loc(),{dateStyle:"medium"})}catch(e){}
+    h=esc(m==="fuel"?t.hintFuelVN(d):t.hintEvVN(d));
+  }else{
+    h=esc(t.hintOther)+' <a href="https://www.globalpetrolprices.com" target="_blank" rel="noopener">globalpetrolprices.com</a>';
+  }
+  if(needFx()){
+    if(fxStatus==="loading")h+="<br>"+esc(t.fxLoad);
+    else if(fxStatus==="ok"&&RT)h+="<br>"+esc(t.fxOk)+" "+esc(new Date(RT.last*1000).toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"}))+' · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>';
+    else if(fxStatus==="err")h+="<br>"+esc(t.fxErr);
+  }
+  $("hint").innerHTML=h;
+}
 
 function costOf(mode,dist){
   const cons=num(R[mode].cons),price=num(R[mode].price);
@@ -179,26 +237,41 @@ function calc(){
   const t=T[S.lang],m=R.mode;
   const one=num(R.dist),dist=R.round?one*2:one;
   const people=Math.max(1,Math.floor(num(R.people))||1);
-  const r=costOf(m,dist);
-  $("out").textContent=money(r.cost);
+  const r=costOf(m,dist),u=unit(),fm=n=>money(n*u.v,u.cur);
+  $("out").textContent=fm(r.cost);
   $("v-used").textContent=qty(r.amount)+" "+(m==="fuel"?"L":"kWh");
-  $("v-km").textContent=dist>0?money(r.cost/dist):"–";
-  $("v-pp").textContent=money(r.cost/people);
+  $("v-km").textContent=dist>0?fm(r.cost/dist):"–";
+  $("v-pp").textContent=fm(r.cost/people);
 
   const f=costOf("fuel",dist),e=costOf("ev",dist);
-  let html=`<div class="line"><span>${esc(t.fuelN)}</span><span>${esc(money(f.cost))} · ${esc(qty(f.amount))} L</span></div>
-  <div class="line"><span>${esc(t.evN)}</span><span>${esc(money(e.cost))} · ${esc(qty(e.amount))} kWh</span></div>`;
+  let html=`<div class="line"><span>${esc(t.fuelN)}</span><span>${esc(fm(f.cost))} · ${esc(qty(f.amount))} L</span></div>
+  <div class="line"><span>${esc(t.evN)}</span><span>${esc(fm(e.cost))} · ${esc(qty(e.amount))} kWh</span></div>`;
   const hi=Math.max(f.cost,e.cost),lo=Math.min(f.cost,e.cost);
   if(hi>0){
     if(hi-lo<1e-9)html+=`<div class="win">${esc(t.same)}</div>`;
     else{
       const cheaper=f.cost<e.cost?t.fuelN:t.evN,other=f.cost<e.cost?t.evN:t.fuelN;
-      html+=`<div class="win">${esc(t.cheap(cheaper,other,money(hi-lo),Math.round((hi-lo)/hi*100)))}</div>`;
+      html+=`<div class="win">${esc(t.cheap(cheaper,other,fm(hi-lo),Math.round((hi-lo)/hi*100)))}</div>`;
     }
   }
   $("cmp").innerHTML=html;
 }
 
+const presets=()=>(P&&P.vn&&P.vn[R.mode])||[];
+function applyPreset(){
+  if(R.src!=="vn"||!P)return;
+  const list=presets(),p=list.find(x=>x.id===R.vn[R.mode])||list[0];
+  if(p){R.vn[R.mode]=p.id;R[R.mode].price=String(p.price);R.pcur="VND"}
+}
+function buildType(){
+  const list=presets();
+  $("type").innerHTML=list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  $("type").value=R.vn[R.mode];
+  $("w-type").style.display=R.src==="vn"&&list.length?"":"none";
+  $("pcur").disabled=R.src==="vn";
+  $("pcur").value=R.pcur;
+  $("src").value=R.src;
+}
 function fillInputs(){
   const m=R.mode;
   $("dist").value=R.dist;$("round").checked=R.round;$("people").value=R.people;
@@ -210,12 +283,14 @@ function applyMode(){
   $("l-cons").textContent=m==="fuel"?t.consF:t.consE;
   $("l-price").textContent=m==="fuel"?t.priceF:t.priceE;
   $("k-used").textContent=m==="fuel"?t.usedF:t.usedE;
+  buildType();hint();
 }
 function applyLang(){
   const t=T[S.lang];document.documentElement.lang=S.lang;
   $("title").textContent="RoadCost";
-  const m={sub:"sub","m-fuel":"fuel","m-ev":"ev","l-dist":"dist","l-round":"round","l-people":"people","l-res":"res","k-km":"km","k-pp":"pp","l-cmp":"cmp",note:"note","n-calc":"calc","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-cur":"cur","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  const m={sub:"sub","m-fuel":"fuel","m-ev":"ev","l-dist":"dist","l-src":"src","l-type":"type","l-pcur":"pcur","l-round":"round","l-people":"people","l-res":"res","k-km":"km","k-pp":"pp","l-cmp":"cmp",note:"note","n-calc":"calc","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-cur":"cur","s-snd":"snd","s-vol":"vol","a-text":"atext"};
   for(const k in m)$(k).textContent=t[m[k]];
+  $("src").options[0].text=t.srcVN;$("src").options[1].text=t.srcOther;
   const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
   applyMode();calc();
 }
@@ -224,23 +299,41 @@ function applyTheme(){
   else document.documentElement.setAttribute("data-theme",S.theme);
 }
 
+if(!P)R.src="other";
+if(!P)$("src").options[0].disabled=true;
 $("lang").value=S.lang;$("theme").value=S.theme;$("cur").value=R.cur;$("snd").checked=S.snd;$("vol").value=S.vol;
-fillInputs();applyTheme();applyLang();
+applyPreset();fillInputs();applyTheme();applyLang();ensureFx();
 
 function readInputs(){
   R.dist=$("dist").value;R.round=$("round").checked;R.people=$("people").value;
   R[R.mode].cons=$("cons").value;R[R.mode].price=$("price").value;
   save();calc();
 }
-["dist","cons","price","people"].forEach(id=>$(id).oninput=()=>{beep(440,.03);readInputs()});
+["dist","cons","people"].forEach(id=>$(id).oninput=()=>{beep(440,.03);readInputs()});
+$("price").oninput=()=>{
+  beep(440,.03);
+  if(R.src==="vn"){R.src="other";buildType();hint()}
+  readInputs();
+};
 $("round").onchange=()=>{beep(780);readInputs()};
+$("src").onchange=e=>{
+  R.src=e.target.value;
+  if(R.src==="vn"){applyPreset();fillInputs()}
+  buildType();save();beep(640);hint();ensureFx();
+};
+$("type").onchange=e=>{
+  R.vn[R.mode]=e.target.value;applyPreset();fillInputs();buildType();save();beep(520);hint();ensureFx();
+};
+$("pcur").onchange=e=>{R.pcur=e.target.value;save();beep(520);ensureFx()};
 $("seg").onclick=e=>{
   const b=e.target.closest("button");if(!b||b.dataset.m===R.mode)return;
-  R.mode=b.dataset.m;save();beep(640);fillInputs();applyMode();calc();
+  R.mode=b.dataset.m;
+  if(R.src==="vn")applyPreset();
+  save();beep(640);fillInputs();applyMode();calc();ensureFx();
 };
 $("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
 $("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
-$("cur").onchange=e=>{R.cur=e.target.value;save();beep();calc()};
+$("cur").onchange=e=>{R.cur=e.target.value;save();beep();ensureFx()};
 $("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
 $("vol").oninput=e=>{S.vol=+e.target.value;save()};
 $("vol").onchange=()=>beep(880);
