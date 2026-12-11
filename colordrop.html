@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ColorDrop · Bảng mã màu ngẫu nhiên</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 110px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+select,input{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+select{width:100%}
+.ctrl{display:grid;grid-template-columns:1fr 96px;gap:10px;margin-bottom:12px}
+.bigbtn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-size:1.05rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;box-shadow:0 8px 20px rgba(79,109,245,.35);transition:transform .1s}
+.bigbtn:active{transform:scale(.98)}
+.tip{text-align:center;color:var(--muted);font-size:.78rem;margin:8px 0 14px}
+.pal{display:grid;grid-auto-rows:78px;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(40,60,120,.2);margin-bottom:14px}
+.sw{display:flex;align-items:center;gap:10px;padding:0 12px;position:relative}
+.sw.in{animation:drop .4s both}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.ib{width:34px;height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.22);color:inherit;font-size:1rem;cursor:pointer;display:grid;place-items:center;flex:0 0 34px;padding:0;position:relative;overflow:hidden}
+.sw.dark .ib{background:rgba(0,0,0,.14)}
+.ib input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0;cursor:pointer}
+.tools{display:flex;gap:6px}
+.code{flex:1;min-width:0;cursor:pointer;text-align:left}
+.code b{display:block;font-size:1.15rem;letter-spacing:.5px}
+.code small{display:block;opacity:.85;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp{display:flex;gap:6px}
+.cp button{border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.28);color:inherit;cursor:pointer}
+.sw.dark .cp button{background:rgba(0,0,0,.14)}
+.cp button:active{transform:scale(.94)}
+.grad{height:46px;border-radius:14px;margin-bottom:10px;border:1px solid var(--line)}
+.exp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.exp button{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.85rem;padding:10px 6px;border-radius:12px;cursor:pointer}
+.exp button:hover{border-color:var(--accent)}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+h2 button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer}
+.hist{display:grid;gap:8px}
+.hrow{display:flex;height:34px;border-radius:10px;overflow:hidden;cursor:pointer;border:1px solid var(--line)}
+.hrow i{flex:1}
+.hnone{color:var(--muted);font-size:.9rem}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw2{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw2 input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw2 span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw2 span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw2 input:checked+span{background:var(--accent)}.sw2 input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:980px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.ctrl{grid-template-columns:1fr 120px 1.3fr;align-items:end}
+.pal{grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:320px}
+.sw{flex-direction:column;justify-content:space-between;align-items:stretch;padding:14px 12px}
+.tools{justify-content:space-between}
+.code{flex:0 0 auto;text-align:center}
+.code b{font-size:1.25rem}
+.cp{justify-content:center}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+#p-set,#p-about{max-width:560px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🎨</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="ctrl">
+      <div><label for="mode" id="l-mode"></label><select id="mode"></select></div>
+      <div><label for="cnt" id="l-cnt"></label><select id="cnt"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+      <button class="bigbtn" id="gen"></button>
+    </div>
+    <div class="tip" id="tip"></div>
+
+    <div class="pal" id="pal"></div>
+
+    <div class="card">
+      <div class="grad" id="grad"></div>
+      <div class="exp">
+        <button id="x-hex"></button>
+        <button id="x-css"></button>
+        <button id="x-grad"></button>
+      </div>
+    </div>
+
+    <h2><span id="l-hist"></span><button id="hclear"></button></h2>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-upper"></span><label class="sw2"><input type="checkbox" id="upper"><span></span></label></div>
+      <div class="set"><span id="s-snd"></span><label class="sw2"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🎨</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Sinh bảng màu đẹp, bấm là copy mã HEX/RGB",gen:"🎲 Tạo bảng màu mới",tip:"Máy tính: nhấn phím Cách (Space) để tạo mới. Bấm 🔒 để giữ màu, ✎ để chọn màu riêng.",mode:"Kiểu phối màu",cnt:"Số màu",modes:{random:"Ngẫu nhiên đẹp",analogous:"Màu liền kề",complementary:"Màu bổ sung",triadic:"Bộ ba",mono:"Đơn sắc",pastel:"Pastel"},xhex:"Copy HEX cả dải",xcss:"Copy CSS",xgrad:"Copy gradient",copied:"Đã sao chép",hist:"Bảng màu gần đây",hclear:"Xóa",none:"Chưa có bảng màu nào",lock:"Giữ màu",edit:"Chọn màu",main:"Tạo màu",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",upper:"Mã HEX chữ in hoa",snd:"Âm thanh",vol:"Âm lượng",atext:"ColorDrop sinh bảng màu ngẫu nhiên theo nhiều kiểu phối (liền kề, bổ sung, bộ ba, đơn sắc, pastel) để bạn dựng giao diện web hoặc slide nhanh. Bấm vào mã màu hoặc nút HEX/RGB để sao chép ngay. Có thể khóa màu bạn thích rồi tạo lại các màu còn lại, hoặc xuất cả dải dưới dạng danh sách HEX, biến CSS hay gradient."},
+en:{sub:"Generate nice palettes and copy HEX/RGB in one tap",gen:"🎲 Generate new palette",tip:"Desktop: press Space to generate. Tap 🔒 to keep a color, ✎ to pick your own.",mode:"Harmony",cnt:"Colors",modes:{random:"Nice random",analogous:"Analogous",complementary:"Complementary",triadic:"Triadic",mono:"Monochrome",pastel:"Pastel"},xhex:"Copy all HEX",xcss:"Copy CSS",xgrad:"Copy gradient",copied:"Copied",hist:"Recent palettes",hclear:"Clear",none:"No palettes yet",lock:"Lock color",edit:"Pick color",main:"Colors",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",upper:"Uppercase HEX codes",snd:"Sound",vol:"Volume",atext:"ColorDrop generates random palettes in several harmony styles (analogous, complementary, triadic, monochrome, pastel) so you can build web UIs or slides fast. Tap a color code or the HEX/RGB buttons to copy instantly. Lock the colors you like and regenerate the rest, or export the whole strip as a HEX list, CSS variables or a gradient."},
+ja:{sub:"きれいな配色を生成、ワンタップでHEX/RGBをコピー",gen:"🎲 新しい配色を生成",tip:"PC：スペースキーで生成。🔒で色を固定、✎で好きな色を選択。",mode:"配色タイプ",cnt:"色数",modes:{random:"おまかせ",analogous:"類似色",complementary:"補色",triadic:"トライアド",mono:"単色",pastel:"パステル"},xhex:"HEXを全てコピー",xcss:"CSSをコピー",xgrad:"グラデーションをコピー",copied:"コピーしました",hist:"最近の配色",hclear:"消去",none:"まだ配色がありません",lock:"色を固定",edit:"色を選択",main:"配色",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",upper:"HEXを大文字で表示",snd:"サウンド",vol:"音量",atext:"ColorDropは、類似色・補色・トライアド・単色・パステルなどの配色をランダムに生成し、Webデザインやスライド作りを素早くします。色コードやHEX/RGBボタンをタップするとすぐコピーできます。気に入った色を固定して残りを再生成したり、全体をHEX一覧、CSS変数、グラデーションとして書き出せます。"},
+es:{sub:"Genera paletas bonitas y copia HEX/RGB con un toque",gen:"🎲 Generar nueva paleta",tip:"Ordenador: pulsa Espacio para generar. Toca 🔒 para fijar un color y ✎ para elegir el tuyo.",mode:"Armonía",cnt:"Colores",modes:{random:"Aleatoria bonita",analogous:"Análogos",complementary:"Complementarios",triadic:"Tríada",mono:"Monocromo",pastel:"Pastel"},xhex:"Copiar todos los HEX",xcss:"Copiar CSS",xgrad:"Copiar degradado",copied:"Copiado",hist:"Paletas recientes",hclear:"Borrar",none:"Aún no hay paletas",lock:"Fijar color",edit:"Elegir color",main:"Colores",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",upper:"Códigos HEX en mayúsculas",snd:"Sonido",vol:"Volumen",atext:"ColorDrop genera paletas aleatorias en varios estilos de armonía (análogos, complementarios, tríada, monocromo, pastel) para crear interfaces web o diapositivas rápido. Toca un código o los botones HEX/RGB para copiar al instante. Fija los colores que te gusten y regenera el resto, o exporta toda la franja como lista HEX, variables CSS o degradado."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",upper:true,snd:true,vol:50,cd:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+S.cd=Object.assign({n:5,mode:"random",colors:[],locked:[],hist:[]},S.cd||{});
+const C=S.cd;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+/* ---------- chuyển đổi màu ---------- */
+const hex2rgb=h=>{h=h.replace("#","");return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const rgb2hex=(r,g,b)=>"#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("").toUpperCase();
+function hsl2rgb(h,s,l){
+  h=((h%360)+360)%360;s/=100;l/=100;
+  const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return [f(0)*255,f(8)*255,f(4)*255];
+}
+function rgb2hsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0,s=0;const l=(mx+mn)/2;
+  if(d){
+    s=d/(1-Math.abs(2*l-1));
+    if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+    h*=60;if(h<0)h+=360;
+  }
+  return [h,s*100,l*100];
+}
+const isDarkText=hex=>{const [r,g,b]=hex2rgb(hex);return (r*299+g*587+b*114)/1000>150};
+const fmtHex=h=>S.upper?h.toUpperCase():h.toLowerCase();
+const rgbStr=h=>{const [r,g,b]=hex2rgb(h);return `rgb(${r}, ${g}, ${b})`};
+const rr=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- sinh bảng màu ---------- */
+function normalize(){
+  C.n=Math.min(8,Math.max(3,+C.n||5));
+  C.colors=C.colors.slice(0,C.n);C.locked=C.locked.slice(0,C.n);
+  while(C.locked.length<C.n)C.locked.push(false);
+}
+function generate(){
+  normalize();
+  const n=C.n,mode=C.mode;
+  let h0=rr(0,360);
+  const li=C.locked.findIndex((v,i)=>v&&C.colors[i]);
+  if(li>=0){const [r,g,b]=hex2rgb(C.colors[li]);h0=rgb2hsl(r,g,b)[0]}
+  const out=[],changed=[];
+  for(let i=0;i<n;i++){
+    if(C.locked[i]&&C.colors[i]){out.push(C.colors[i]);continue}
+    let h,s,l;
+    switch(mode){
+      case "analogous":h=h0+(i-(n-1)/2)*rr(14,24);s=rr(55,80);l=rr(40,72);break;
+      case "complementary":h=h0+(i%2?180:0)+rr(-12,12);s=rr(50,80);l=rr(35,75);break;
+      case "triadic":h=h0+(i%3)*120+rr(-10,10);s=rr(50,80);l=rr(40,72);break;
+      case "mono":h=h0+rr(-4,4);s=rr(35,70);l=15+(i+.5)*(72/n)+rr(-3,3);break;
+      case "pastel":h=h0+i*(360/n)+rr(-15,15);s=rr(55,78);l=rr(78,88);break;
+      default:h=h0+i*(360/n)+rr(-25,25);s=rr(50,82);l=rr(38,74);
+    }
+    out.push(rgb2hex(...hsl2rgb(h,s,l)));changed.push(i);
+  }
+  C.colors=out;
+  pushHist();save();render(changed);
+}
+function pushHist(){
+  const key=C.colors.join(",");
+  C.hist=C.hist.filter(p=>p.join(",")!==key);
+  C.hist.unshift(C.colors.slice());C.hist=C.hist.slice(0,8);
+}
+
+/* ---------- hiển thị ---------- */
+function render(changed=[]){
+  normalize();
+  const t=T[S.lang];
+  const pal=$("pal");
+  pal.style.setProperty("--n",C.n);
+  pal.innerHTML=C.colors.map((c,i)=>{
+    const dark=isDarkText(c);
+    return `<div class="sw${dark?" dark":""}${changed.includes(i)?" in":""}" data-i="${i}" style="background:${c};color:${dark?"#14181f":"#fff"};animation-delay:${changed.indexOf(i)*45}ms">
+      <div class="tools">
+        <button class="ib lock" data-i="${i}" title="${esc(t.lock)}" aria-label="${esc(t.lock)}">${C.locked[i]?"🔒":"🔓"}</button>
+        <label class="ib" title="${esc(t.edit)}" aria-label="${esc(t.edit)}" style="margin:0">✎<input type="color" class="pick" data-i="${i}" value="${c.toLowerCase()}"></label>
+      </div>
+      <div class="code" data-k="hex" data-i="${i}"><b>${esc(fmtHex(c))}</b><small>${esc(rgbStr(c))}</small></div>
+      <div class="cp"><button data-k="hex" data-i="${i}">HEX</button><button data-k="rgb" data-i="${i}">RGB</button></div>
+    </div>`;
+  }).join("");
+  $("grad").style.background=`linear-gradient(90deg,${C.colors.join(",")})`;
+  renderHist();
+}
+function renderHist(){
+  const t=T[S.lang];
+  $("hist").innerHTML=C.hist.length?C.hist.map((p,i)=>`<div class="hrow" data-i="${i}">${p.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`).join(""):`<div class="hnone">${esc(t.none)}</div>`;
+}
+
+let toastT=null;
+function toast(msg){
+  const el=$("toast");el.textContent="✔ "+msg;el.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1500);
+}
+async function copy(text){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){
+    try{
+      const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();
+    }catch(e2){}
+  }
+  if(ok){beep(880,.07);setTimeout(()=>beep(1175,.09),70);toast(T[S.lang].copied+": "+(text.length>34?text.slice(0,32)+"…":text))}
+}
+
+/* ---------- sự kiện ---------- */
+$("pal").onclick=e=>{
+  const lock=e.target.closest(".lock");
+  if(lock){const i=+lock.dataset.i;C.locked[i]=!C.locked[i];save();beep(C.locked[i]?700:520,.06);render();return}
+  if(e.target.closest("label.ib"))return;
+  const b=e.target.closest("[data-k]");if(!b)return;
+  const c=C.colors[+b.dataset.i];
+  copy(b.dataset.k==="rgb"?rgbStr(c):fmtHex(c));
+};
+$("pal").addEventListener("change",e=>{
+  const p=e.target.closest(".pick");if(!p)return;
+  const i=+p.dataset.i;C.colors[i]=p.value.toUpperCase();C.locked[i]=true;pushHist();save();beep(660);render();
+});
+$("hist").onclick=e=>{
+  const r=e.target.closest(".hrow");if(!r)return;
+  C.colors=C.hist[+r.dataset.i].slice();C.n=C.colors.length;C.locked=C.colors.map(()=>false);
+  $("cnt").value=String(C.n);save();beep(600);render(C.colors.map((_,i)=>i));
+};
+$("hclear").onclick=()=>{C.hist=[];save();renderHist();beep(500)};
+$("gen").onclick=()=>{beep(520,.05);setTimeout(()=>beep(700,.06),50);generate()};
+$("mode").onchange=e=>{C.mode=e.target.value;save();beep(520);generate()};
+$("cnt").onchange=e=>{C.n=+e.target.value;save();beep(520);
+  const have=C.colors.length;normalize();
+  if(C.colors.length<C.n){C.colors=C.colors.concat(Array(C.n-C.colors.length).fill(""))}
+  generate()};
+$("x-hex").onclick=()=>copy(C.colors.map(fmtHex).join(", "));
+$("x-css").onclick=()=>copy(":root{\n"+C.colors.map((c,i)=>`  --color-${i+1}: ${fmtHex(c)};`).join("\n")+"\n}");
+$("x-grad").onclick=()=>copy(`background: linear-gradient(90deg, ${C.colors.map(fmtHex).join(", ")});`);
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test((e.target.tagName||""))&&$("p-main").classList.contains("on")){e.preventDefault();generate()}
+});
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="ColorDrop";
+  const m={sub:"sub",gen:"gen",tip:"tip","l-mode":"mode","l-cnt":"cnt","x-hex":"xhex","x-css":"xcss","x-grad":"xgrad","l-hist":"hist",hclear:"hclear","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-upper":"upper","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("mode").innerHTML=Object.keys(t.modes).map(k=>`<option value="${k}">${esc(t.modes[k])}</option>`).join("");
+  $("mode").value=C.mode;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  render();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("cnt").value=String(C.n);
+$("lang").value=S.lang;$("theme").value=S.theme;$("upper").checked=S.upper;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+if(C.colors.length<C.n||C.colors.some(c=>!c))generate();
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("upper").onchange=e=>{S.upper=e.target.checked;save();beep(780);render()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>ColorDrop · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
