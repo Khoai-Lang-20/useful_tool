@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>GoalBar · Tiến độ hoàn thành</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--red:#e5484d;--amber:#f5a524;--green:#22a06b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 100px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:12px}
+.frac{display:grid;grid-template-columns:1fr 22px 1fr;gap:8px;align-items:end}
+.frac .s{text-align:center;font-size:1.4rem;color:var(--muted);padding-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .5s,background .3s;background-image:linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.28),rgba(255,255,255,0));background-size:60px 100%;background-repeat:no-repeat;animation:shine 2.4s linear infinite}
+@keyframes shine{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
+.q{margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.q .big{font-size:2.4rem;font-weight:800;line-height:1.1}
+.q small{opacity:.9}
+.q .bar{margin-top:10px;background:rgba(255,255,255,.3)}
+.q .bar i{background-color:#fff!important}
+.btn{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.full{display:block;width:100%;margin-top:12px}
+.btn:active{transform:scale(.98)}
+h2{font-size:.95rem;margin:20px 0 10px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(40,60,120,.07)}
+.goal.fin{border-color:var(--green)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.gh b{font-size:1.02rem;word-break:break-word}
+.gh .pct{font-size:1.25rem;font-weight:800;color:var(--accent)}
+.goal.fin .gh .pct{color:var(--green)}
+.gm{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:.86rem;color:var(--muted)}
+.gd{margin-top:6px;font-size:.82rem;color:var(--muted)}
+.gd.late{color:var(--red);font-weight:600}
+.ga{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ga button{flex:1 1 0;min-width:44px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;padding:9px 4px;border-radius:10px;cursor:pointer}
+.ga button:hover{border-color:var(--accent)}
+.ga button.warn{border-color:var(--red);color:var(--red)}
+.none{color:var(--muted);font-size:.9rem;text-align:center;padding:18px 8px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.data{display:grid;gap:8px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">📊</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="card">
+      <h2 style="margin:0 0 10px"><span id="l-quick"></span></h2>
+      <div class="frac">
+        <div><label for="qd" id="l-qd"></label><input id="qd" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div class="s">/</div>
+        <div><label for="qt" id="l-qt"></label><input id="qt" type="number" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <div class="q">
+        <div class="big" id="q-pct">0%</div>
+        <small id="q-rem"></small>
+        <div class="bar"><i id="q-bar"></i></div>
+      </div>
+      <button class="btn full" id="qsave"></button>
+    </div>
+
+    <div class="card" id="form" style="display:none">
+      <label for="gn" id="l-gn"></label>
+      <input id="gn" type="text" maxlength="60">
+      <div class="two gap">
+        <div><label for="gd" id="l-gd"></label><input id="gd" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div><label for="gt" id="l-gt"></label><input id="gt" type="number" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <div class="two gap">
+        <div><label for="gu" id="l-gu"></label><input id="gu" type="text" maxlength="20"></div>
+        <div><label for="gdue" id="l-gdue"></label><input id="gdue" type="date"></div>
+      </div>
+      <div class="two gap">
+        <button class="btn" id="gsave"></button>
+        <button class="btn ghost" id="gcancel"></button>
+      </div>
+    </div>
+
+    <h2><span id="l-goals"></span><button class="btn ghost" id="gadd" style="padding:8px 12px"></button></h2>
+    <div id="goals"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 10px"><span id="l-data"></span></h2>
+      <div class="data">
+        <button class="btn ghost" id="b-exp"></button>
+        <button class="btn ghost" id="b-cpy"></button>
+        <button class="btn ghost" id="b-imp"></button>
+        <button class="btn ghost" id="b-wipe"></button>
+      </div>
+      <input type="file" id="file" accept=".json,application/json" style="display:none">
+      <div class="gd" id="d-hint" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">📊</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Nhập số đã làm để ra ngay % hoàn thành, số còn lại và thanh tiến độ",quick:"Tính nhanh",qd:"Đã làm xong",qt:"Tổng cộng",rem:n=>`Còn lại ${n}`,qsave:"💾 Lưu thành mục tiêu",goals:"Mục tiêu của bạn",add:"＋ Thêm",none:"Chưa có mục tiêu nào. Bấm “Thêm” hoặc lưu từ phần Tính nhanh.",gn:"Tên mục tiêu",gnph:"Ví dụ: Đọc sách, Bài tập Toán",gd:"Đã làm",gt:"Tổng cộng",gu:"Đơn vị",guph:"trang, bài, buổi…",gdue:"Hạn chót (không bắt buộc)",save:"Lưu",cancel:"Hủy",left:n=>`còn ${n} ngày`,today:"hạn chót là hôm nay",late:n=>`trễ ${n} ngày`,pace:(x,u)=>`cần ~${x} ${u} mỗi ngày`,fin:"Hoàn thành 🎉",delAsk:"Xóa?",need:"Nhập tên và tổng cộng lớn hơn 0",saved:"Đã lưu",data:"Dữ liệu của bạn",exp:"📤 Tải file sao lưu",cpy:"📋 Sao chép dữ liệu",imp:"📥 Khôi phục từ file",wipe:"🗑 Xóa tất cả mục tiêu",wipeAsk:"Bấm lần nữa để xóa tất cả",copied:"Đã sao chép dữ liệu",restored:n=>`Đã khôi phục ${n} mục tiêu`,bad:"File không hợp lệ",wiped:"Đã xóa tất cả",dhint:"Dữ liệu được lưu trong trình duyệt của bạn. Dùng sao lưu và khôi phục để chuyển sang máy khác.",main:"Tiến độ",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",snd:"Âm thanh",vol:"Âm lượng",atext:"GoalBar giúp bạn theo dõi tiến độ: nhập số đã làm và tổng cần làm (ví dụ 18/30 bài tập, 140/250 trang) để thấy ngay phần trăm hoàn thành, số còn lại và thanh tiến độ. Bạn có thể lưu nhiều mục tiêu, bấm +1, +5, +10 để cập nhật nhanh và đặt hạn chót để biết mỗi ngày cần làm bao nhiêu. Dữ liệu lưu ngay trong trình duyệt, không cần tài khoản và không gửi đi đâu. Để dùng trên máy khác, hãy tải file sao lưu rồi khôi phục ở máy đó."},
+en:{sub:"Enter what you've done to see % complete, what's left and a progress bar",quick:"Quick calculator",qd:"Done",qt:"Total",rem:n=>`${n} left`,qsave:"💾 Save as a goal",goals:"Your goals",add:"＋ Add",none:"No goals yet. Tap “Add” or save one from the quick calculator.",gn:"Goal name",gnph:"e.g. Read a book, Math homework",gd:"Done",gt:"Total",gu:"Unit",guph:"pages, tasks, sessions…",gdue:"Deadline (optional)",save:"Save",cancel:"Cancel",left:n=>`${n} days left`,today:"deadline is today",late:n=>`${n} days overdue`,pace:(x,u)=>`needs ~${x} ${u} per day`,fin:"Completed 🎉",delAsk:"Delete?",need:"Enter a name and a total above 0",saved:"Saved",data:"Your data",exp:"📤 Download backup file",cpy:"📋 Copy data",imp:"📥 Restore from file",wipe:"🗑 Delete all goals",wipeAsk:"Tap again to delete everything",copied:"Data copied",restored:n=>`Restored ${n} goals`,bad:"Invalid file",wiped:"All deleted",dhint:"Data is stored in your browser. Use backup and restore to move it to another device.",main:"Progress",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",snd:"Sound",vol:"Volume",atext:"GoalBar tracks your progress: enter what you've done and the total (for example 18/30 exercises, 140/250 pages) to instantly see the percentage, what's left and a progress bar. Save several goals, tap +1, +5, +10 to update quickly, and set a deadline to see how much you need per day. Data is stored in your browser, needs no account and is never sent anywhere. To use it on another device, download a backup file and restore it there."},
+ja:{sub:"終わった数を入力して達成率・残り・進捗バーを表示",quick:"クイック計算",qd:"完了数",qt:"合計",rem:n=>`残り ${n}`,qsave:"💾 目標として保存",goals:"あなたの目標",add:"＋ 追加",none:"目標がありません。「追加」を押すか、クイック計算から保存してください。",gn:"目標名",gnph:"例：読書、数学の宿題",gd:"完了数",gt:"合計",gu:"単位",guph:"ページ、問題、回…",gdue:"期限（任意）",save:"保存",cancel:"キャンセル",left:n=>`あと${n}日`,today:"期限は今日です",late:n=>`${n}日超過`,pace:(x,u)=>`1日あたり約${x}${u}必要`,fin:"達成 🎉",delAsk:"削除？",need:"名前と0より大きい合計を入力してください",saved:"保存しました",data:"データ",exp:"📤 バックアップをダウンロード",cpy:"📋 データをコピー",imp:"📥 ファイルから復元",wipe:"🗑 すべての目標を削除",wipeAsk:"もう一度押すとすべて削除",copied:"データをコピーしました",restored:n=>`${n}件の目標を復元しました`,bad:"無効なファイルです",wiped:"すべて削除しました",dhint:"データはブラウザに保存されます。別の端末に移すにはバックアップと復元を使ってください。",main:"進捗",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",snd:"サウンド",vol:"音量",atext:"GoalBarは進捗を管理します。終わった数と合計（例：18/30問、140/250ページ）を入力すると、達成率・残り・進捗バーがすぐ分かります。複数の目標を保存でき、+1、+5、+10で素早く更新、期限を設定すると1日あたりの必要量も表示します。データはブラウザ内に保存され、アカウント不要で外部に送信されません。別の端末で使うにはバックアップを保存して復元してください。"},
+es:{sub:"Introduce lo hecho para ver el % completado, lo que falta y una barra de progreso",quick:"Cálculo rápido",qd:"Hecho",qt:"Total",rem:n=>`Faltan ${n}`,qsave:"💾 Guardar como meta",goals:"Tus metas",add:"＋ Añadir",none:"Aún no hay metas. Toca “Añadir” o guarda una desde el cálculo rápido.",gn:"Nombre de la meta",gnph:"p. ej. Leer un libro, Deberes de mates",gd:"Hecho",gt:"Total",gu:"Unidad",guph:"páginas, tareas, sesiones…",gdue:"Fecha límite (opcional)",save:"Guardar",cancel:"Cancelar",left:n=>`faltan ${n} días`,today:"la fecha límite es hoy",late:n=>`${n} días de retraso`,pace:(x,u)=>`necesitas ~${x} ${u} al día`,fin:"Completada 🎉",delAsk:"¿Borrar?",need:"Introduce un nombre y un total mayor que 0",saved:"Guardado",data:"Tus datos",exp:"📤 Descargar copia de seguridad",cpy:"📋 Copiar datos",imp:"📥 Restaurar desde archivo",wipe:"🗑 Borrar todas las metas",wipeAsk:"Toca otra vez para borrar todo",copied:"Datos copiados",restored:n=>`Se restauraron ${n} metas`,bad:"Archivo no válido",wiped:"Todo borrado",dhint:"Los datos se guardan en tu navegador. Usa la copia y la restauración para pasarlos a otro dispositivo.",main:"Progreso",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",snd:"Sonido",vol:"Volumen",atext:"GoalBar sigue tu progreso: introduce lo hecho y el total (por ejemplo 18/30 ejercicios, 140/250 páginas) para ver al instante el porcentaje, lo que falta y una barra de progreso. Guarda varias metas, toca +1, +5, +10 para actualizar rápido y pon una fecha límite para saber cuánto necesitas al día. Los datos se guardan en tu navegador, sin cuenta y sin enviarse a ningún sitio. Para usarlo en otro dispositivo, descarga una copia y restáurala allí."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,gb:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.gb=Object.assign({goals:[]},S.gb||{});
+if(!Array.isArray(S.gb.goals))S.gb.goals=[];
+if(!T[S.lang])S.lang="en";
+const G=S.gb;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+const nf=n=>(+n).toLocaleString(loc(),{maximumFractionDigits:1});
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*110));
+const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(){
+  if(reduce())return;
+  const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:80},()=>({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*.5,vx:(Math.random()-.5)*10,vy:-Math.random()*11-3,s:6+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.3,h:Math.random()*360}));
+  const t0=performance.now();
+  (function f(t){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=`hsl(${p.h} 85% 60%)`;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(t-t0<1800)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+  })(t0);
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1700)}
+
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+const pctOf=(d,t)=>t>0?d/t*100:0;
+const barColor=p=>p>=100?"var(--green)":p<34?"var(--red)":p<67?"var(--amber)":"var(--accent)";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- tính nhanh ---------- */
+function calcQuick(){
+  const d=num($("qd").value),tt=num($("qt").value),p=pctOf(d,tt);
+  $("q-pct").textContent=nf(p)+"%";
+  $("q-bar").style.width=Math.min(100,p)+"%";
+  $("q-rem").textContent=tt?T[S.lang].rem(nf(Math.max(0,tt-d))):"";
+}
+
+/* ---------- danh sách mục tiêu ---------- */
+let delArm=null,editId=null;
+function daysLeft(due){
+  if(!due)return null;
+  const a=new Date();a.setHours(0,0,0,0);
+  const b=new Date(due+"T00:00:00");
+  return Math.round((b-a)/86400000);
+}
+function renderGoals(){
+  const t=T[S.lang];
+  const list=G.goals.slice().sort((a,b)=>(a.done>=a.total)-(b.done>=b.total));
+  $("goals").innerHTML=list.length?list.map(g=>{
+    const p=pctOf(g.done,g.total),fin=g.total>0&&g.done>=g.total,rem=Math.max(0,g.total-g.done);
+    let dl="",late=false;
+    const dd=daysLeft(g.due);
+    if(dd!==null&&!fin){
+      if(dd>0){const per=rem/dd;dl=`📅 ${t.left(dd)} · ${t.pace(per>=10?Math.round(per):nf(Math.ceil(per*10)/10),g.unit||"")}`}
+      else if(dd===0){dl=`📅 ${t.today}`;late=true}
+      else{dl=`⚠️ ${t.late(-dd)}`;late=true}
+    }
+    return `<div class="goal${fin?" fin":""}" data-id="${g.id}">
+      <div class="gh"><b>${fin?"✅ ":""}${esc(g.name)}</b><span class="pct">${nf(p)}%</span></div>
+      <div class="bar"><i style="width:${Math.min(100,p)}%;background-color:${barColor(p)}"></i></div>
+      <div class="gm"><span>${nf(g.done)} / ${nf(g.total)} ${esc(g.unit||"")}</span><span>${fin?esc(t.fin):esc(t.rem(nf(rem)))}</span></div>
+      ${dl?`<div class="gd${late?" late":""}">${esc(dl)}</div>`:""}
+      <div class="ga">
+        <button data-a="-1">−1</button><button data-a="1">+1</button><button data-a="5">+5</button><button data-a="10">+10</button>
+        <button data-a="edit">✎</button><button data-a="del" class="${delArm===g.id?"warn":""}">${delArm===g.id?esc(t.delAsk):"🗑"}</button>
+      </div>
+    </div>`;
+  }).join(""):`<div class="none">${esc(t.none)}</div>`;
+}
+
+function openForm(g){
+  editId=g?g.id:null;
+  $("gn").value=g?g.name:"";$("gd").value=g?g.done:"";$("gt").value=g?g.total:"";
+  $("gu").value=g?g.unit:"";$("gdue").value=g?g.due:"";
+  $("form").style.display="";$("gn").focus();
+  $("form").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"center"});
+}
+function closeForm(){$("form").style.display="none";editId=null}
+function saveForm(){
+  const name=$("gn").value.trim(),total=num($("gt").value);
+  if(!name||!total){toast(T[S.lang].need);beep(200,.15);return}
+  const g={name,total,done:num($("gd").value),unit:$("gu").value.trim(),due:$("gdue").value||""};
+  if(editId){const o=G.goals.find(x=>x.id===editId);if(o)Object.assign(o,g)}
+  else G.goals.push(Object.assign({id:uid(),created:Date.now()},g));
+  save();closeForm();renderGoals();beep(780);toast("✔ "+T[S.lang].saved);
+}
+$("gsave").onclick=saveForm;$("gcancel").onclick=()=>{beep(500);closeForm()};
+$("gadd").onclick=()=>{beep(640);openForm(null)};
+$("qsave").onclick=()=>{
+  beep(640);openForm(null);
+  $("gd").value=$("qd").value;$("gt").value=$("qt").value;
+};
+$("goals").onclick=e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const card=b.closest(".goal"),g=G.goals.find(x=>x.id===card.dataset.id);if(!g)return;
+  const a=b.dataset.a;
+  if(a==="edit"){beep(640);openForm(g);return}
+  if(a==="del"){
+    if(delArm===g.id){G.goals=G.goals.filter(x=>x.id!==g.id);delArm=null;save();beep(400,.1);renderGoals()}
+    else{delArm=g.id;beep(500);renderGoals();setTimeout(()=>{if(delArm===g.id){delArm=null;renderGoals()}},3000)}
+    return;
+  }
+  const was=g.done>=g.total;
+  g.done=Math.max(0,g.done+(+a));
+  save();renderGoals();
+  if(!was&&g.done>=g.total){fanfare();confetti();toast("🎉 "+g.name)}else beep(a<0?420:700,.06);
+};
+
+/* ---------- sao lưu / khôi phục ---------- */
+const payload=()=>JSON.stringify({app:"GoalBar",v:1,exported:new Date().toISOString(),goals:G.goals},null,2);
+$("b-exp").onclick=()=>{
+  beep(700);
+  const blob=new Blob([payload()],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="goalbar-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("b-cpy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(payload());beep(880,.07);toast("✔ "+T[S.lang].copied)}catch(e){toast("✖")}
+};
+$("b-imp").onclick=()=>{beep(640);$("file").click()};
+$("file").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.goals))throw new Error("bad");
+      let n=0;
+      d.goals.forEach(x=>{
+        if(!x||typeof x.name!=="string"||!(+x.total>0))return;
+        if(G.goals.some(y=>y.id===x.id))return;
+        G.goals.push({id:x.id||uid(),created:+x.created||Date.now(),name:x.name.slice(0,60),total:+x.total,done:Math.max(0,+x.done||0),unit:String(x.unit||"").slice(0,20),due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||"")?x.due:""});
+        n++;
+      });
+      save();renderGoals();beep(880);toast("✔ "+T[S.lang].restored(n));
+    }catch(err){beep(200,.15);toast("✖ "+T[S.lang].bad)}
+    $("file").value="";
+  };
+  r.readAsText(f);
+};
+let wipeArm=false;
+$("b-wipe").onclick=()=>{
+  const t=T[S.lang];
+  if(wipeArm){G.goals=[];save();renderGoals();wipeArm=false;$("b-wipe").textContent=t.wipe;beep(400,.1);toast("✔ "+t.wiped);return}
+  wipeArm=true;$("b-wipe").textContent=t.wipeAsk;beep(500);
+  setTimeout(()=>{wipeArm=false;$("b-wipe").textContent=T[S.lang].wipe},3500);
+};
+
+/* ---------- giao diện chung ---------- */
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="GoalBar";
+  const m={sub:"sub","l-quick":"quick","l-qd":"qd","l-qt":"qt",qsave:"qsave","l-goals":"goals",gadd:"add","l-gn":"gn","l-gd":"gd","l-gt":"gt","l-gu":"gu","l-gdue":"gdue",gsave:"save",gcancel:"cancel","l-data":"data","b-exp":"exp","b-cpy":"cpy","b-imp":"imp","b-wipe":"wipe","d-hint":"dhint","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("gn").placeholder=t.gnph;$("gu").placeholder=t.guph;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  calcQuick();renderGoals();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("qd").value="18";$("qt").value="30";
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+["qd","qt"].forEach(id=>$(id).oninput=()=>{beep(440,.03);calcQuick()});
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>GoalBar · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>

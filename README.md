@@ -20,6 +20,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 🎨 **ColorDrop** | Sinh bảng mã màu ngẫu nhiên theo nhiều kiểu phối, bấm là copy HEX/RGB, xuất CSS và gradient. | `colordrop.html` |
 | 🔋 **ChargeUp** | Ước tính thời gian sạc pin từ dung lượng (mAh), % hiện tại và công suất củ sạc (W). | `chargeup.html` |
 | 🎯 **NestEgg** | Tính thời gian tích lũy mục tiêu hoặc hoàn vốn từ số tiền để dành mỗi tuần/tháng, có lãi suất tùy chọn. | `nestegg.html` |
+| 📊 **GoalBar** | Tính % hoàn thành, số còn lại, thanh tiến độ; lưu nhiều mục tiêu trong trình duyệt, có hạn chót và sao lưu/khôi phục. | `goalbar.html` |
 
 ## 🌟 Tính năng chung
 
@@ -47,6 +48,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── colordrop.html   Công cụ ColorDrop
 ├── chargeup.html    Công cụ ChargeUp
 ├── nestegg.html     Công cụ NestEgg
+├── goalbar.html     Công cụ GoalBar
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
