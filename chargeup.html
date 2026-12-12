@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ChargeUp · Thời gian sạc pin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--red:#e5484d;--amber:#f5a524;--green:#22a06b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:14px}
+.pair{display:grid;grid-template-columns:1fr 78px;gap:10px;align-items:center}
+.unit{color:var(--muted);font-size:.9rem;text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.82rem;padding:5px 11px;border-radius:99px;cursor:pointer}
+.chip:hover,.chip.on{border-color:var(--accent);color:var(--accent)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.88rem;padding:9px;border-radius:10px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.hint{margin-top:6px;font-size:.78rem;color:var(--muted)}
+.bat{position:relative;height:54px;margin:16px 0 4px;border:3px solid var(--text);border-radius:14px;background:var(--bg);overflow:hidden}
+.bat:after{content:"";position:absolute}
+.batwrap{position:relative;padding-right:10px}
+.batwrap:after{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);width:8px;height:22px;border-radius:0 6px 6px 0;background:var(--text)}
+.lvl-t{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(115deg,rgba(34,160,107,.35) 0 10px,rgba(34,160,107,.18) 10px 20px);background-size:28px 28px;animation:flow 1.2s linear infinite;transition:width .4s}
+.lvl-c{position:absolute;left:0;top:0;bottom:0;background:var(--green);transition:width .4s,background .3s}
+@keyframes flow{to{background-position:28px 0}}
+@media (prefers-reduced-motion:reduce){.lvl-t{animation:none}}
+.batlbl{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.result{margin-top:14px;padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.result small{opacity:.85}.result .big{font-size:2rem;font-weight:700;word-break:break-word;margin-top:4px}
+.result .eta{margin-top:6px;opacity:.92;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px}
+.tile b{font-size:1rem;word-break:break-word}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.marks{display:grid;gap:6px}
+.mk{display:flex;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.mk span:last-child{color:var(--accent);font-weight:600}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}.result .big{font-size:2.6rem}
+.marks{grid-template-columns:1fr 1fr}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🔋</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="card">
+      <label for="cap" id="l-cap"></label>
+      <div class="pair"><input id="cap" type="number" inputmode="numeric" min="0" step="any"><span class="unit">mAh</span></div>
+      <div class="chips" id="capchips">
+        <button class="chip" data-v="3000">3000</button><button class="chip" data-v="4000">4000</button>
+        <button class="chip" data-v="5000">5000</button><button class="chip" data-v="6000">6000</button>
+      </div>
+
+      <div class="two gap">
+        <div><label for="cur" id="l-cur"></label><div class="pair" style="grid-template-columns:1fr 24px"><input id="cur" type="number" inputmode="numeric" min="0" max="100" step="1"><span class="unit">%</span></div></div>
+        <div><label for="tgt" id="l-tgt"></label><div class="pair" style="grid-template-columns:1fr 24px"><input id="tgt" type="number" inputmode="numeric" min="1" max="100" step="1"><span class="unit">%</span></div></div>
+      </div>
+      <div class="chips" id="tgtchips">
+        <button class="chip" data-v="80">80%</button><button class="chip" data-v="90">90%</button><button class="chip" data-v="100">100%</button>
+      </div>
+      <div class="hint" id="h-tgt"></div>
+
+      <label for="w" id="l-w" class="gap"></label>
+      <div class="pair"><input id="w" type="number" inputmode="decimal" min="0" step="any"><span class="unit">W</span></div>
+      <div class="chips" id="wchips">
+        <button class="chip" data-v="5">5</button><button class="chip" data-v="10">10</button><button class="chip" data-v="18">18</button>
+        <button class="chip" data-v="25">25</button><button class="chip" data-v="33">33</button><button class="chip" data-v="45">45</button>
+        <button class="chip" data-v="65">65</button><button class="chip" data-v="100">100</button>
+      </div>
+
+      <label for="pm" id="l-pm" class="gap"></label>
+      <div class="pair"><input id="pm" type="number" inputmode="decimal" min="0" step="any"><span class="unit">W</span></div>
+      <div class="hint" id="h-pm"></div>
+
+      <label class="gap" id="l-type"></label>
+      <div class="seg" id="type"><button data-t="wire" class="on" id="t-wire"></button><button data-t="wl" id="t-wl"></button></div>
+    </div>
+
+    <div class="batwrap">
+      <div class="bat"><div class="lvl-t" id="lt"></div><div class="lvl-c" id="lc"></div></div>
+    </div>
+    <div class="batlbl"><span id="b-cur"></span><span id="b-tgt"></span></div>
+
+    <div class="result"><small id="l-res"></small><div class="big" id="out">–</div><div class="eta" id="eta"></div></div>
+    <div class="tiles">
+      <div class="tile"><small id="k-en"></small><b id="v-en">–</b></div>
+      <div class="tile"><small id="k-pw"></small><b id="v-pw">–</b></div>
+    </div>
+
+    <h2 id="l-marks"></h2>
+    <div class="marks" id="marks"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-volt"></span>
+        <select id="volt"><option value="3.6">3.6 V</option><option value="3.7">3.7 V</option><option value="3.85">3.85 V</option></select></div>
+      <div class="set"><span id="s-taper"></span><label class="sw"><input type="checkbox" id="taper"><span></span></label></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🔋</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Ước tính bao lâu thì sạc đầy pin điện thoại",cap:"Dung lượng pin",cur:"Pin hiện tại",tgt:"Sạc đến",w:"Công suất củ sạc",pm:"Điện thoại hỗ trợ sạc tối đa (không bắt buộc)",type:"Kiểu sạc",wire:"🔌 Có dây",wl:"📶 Không dây",hTgt:"Sạc đến 80% giúp pin chai chậm hơn nếu bạn không cần đầy.",hPm:"Nếu điện thoại chỉ nhận tối đa 25 W thì củ sạc 65 W cũng chỉ sạc ở 25 W. Để trống nếu không rõ.",res:"Thời gian sạc dự kiến",eta:"Đạt mức này lúc",done:"Pin đã đạt mức bạn chọn",en:"Năng lượng cần nạp",pw:"Công suất sạc thực tế",marks:"Các mốc pin",after:"sau",main:"Tính sạc",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",volt:"Điện áp danh định của pin",taper:"Sạc chậm lại sau 80%",snd:"Âm thanh",vol:"Âm lượng",atext:"ChargeUp ước tính thời gian sạc từ dung lượng pin, mức pin hiện tại và công suất củ sạc. Cách tính: năng lượng cần nạp (Wh) = mAh × điện áp pin ÷ 1000 × phần trăm cần sạc; thời gian = năng lượng ÷ công suất sạc thực tế. Công suất thực tế bằng mức thấp hơn giữa củ sạc và điện thoại, nhân với hiệu suất (khoảng 85% khi sạc có dây, 70% khi sạc không dây). Từ 80% trở lên pin sạc chậm dần nên mặc định mình mô phỏng điều đó (tắt được trong Cài đặt). Kết quả chỉ là ước tính, thực tế còn phụ thuộc nhiệt độ, vừa sạc vừa dùng máy và công nghệ sạc của từng hãng."},
+en:{sub:"Estimate how long your phone takes to charge",cap:"Battery capacity",cur:"Current level",tgt:"Charge to",w:"Charger power",pm:"Max the phone accepts (optional)",type:"Charging type",wire:"🔌 Wired",wl:"📶 Wireless",hTgt:"Stopping at 80% slows battery wear if you don't need a full charge.",hPm:"If your phone only accepts 25 W, a 65 W charger still charges at 25 W. Leave blank if unsure.",res:"Estimated charge time",eta:"Reaches this at",done:"The battery already reached your target",en:"Energy to add",pw:"Real charging power",marks:"Battery milestones",after:"after",main:"Charge",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",volt:"Battery nominal voltage",taper:"Slow down after 80%",snd:"Sound",vol:"Volume",atext:"ChargeUp estimates charging time from battery capacity, current level and charger power. Energy to add (Wh) = mAh × battery voltage ÷ 1000 × percent to charge; time = energy ÷ real charging power. Real power is the lower of the charger and the phone, times efficiency (about 85% wired, 70% wireless). Above 80% batteries charge more slowly, so this is simulated by default (turn it off in Settings). Results are estimates; real time also depends on temperature, using the phone while charging and each brand's charging tech."},
+ja:{sub:"スマホの充電にかかる時間を概算",cap:"バッテリー容量",cur:"現在の残量",tgt:"充電目標",w:"充電器の出力",pm:"端末の最大入力（任意）",type:"充電方式",wire:"🔌 有線",wl:"📶 ワイヤレス",hTgt:"フル充電が不要なら80%で止めるとバッテリーの劣化が遅くなります。",hPm:"端末が最大25 Wまでなら、65 Wの充電器でも25 Wで充電されます。不明なら空欄でOK。",res:"充電時間の目安",eta:"到達予定",done:"すでに目標に達しています",en:"必要な電力量",pw:"実効充電出力",marks:"残量の目安",after:"後",main:"充電",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",volt:"バッテリーの公称電圧",taper:"80%以降は遅くする",snd:"サウンド",vol:"音量",atext:"ChargeUpは、バッテリー容量・現在の残量・充電器の出力から充電時間を概算します。必要電力量（Wh）＝mAh×電圧÷1000×充電する割合、時間＝電力量÷実効出力です。実効出力は充電器と端末の低い方に効率（有線約85%、ワイヤレス約70%）を掛けた値です。80%を超えると充電が遅くなるため、初期設定でそれを再現します（設定でオフ可）。結果は目安で、温度、充電しながらの使用、メーカーの充電技術にも左右されます。"},
+es:{sub:"Estima cuánto tarda en cargarse tu móvil",cap:"Capacidad de la batería",cur:"Nivel actual",tgt:"Cargar hasta",w:"Potencia del cargador",pm:"Máximo que admite el móvil (opcional)",type:"Tipo de carga",wire:"🔌 Con cable",wl:"📶 Inalámbrica",hTgt:"Parar al 80 % reduce el desgaste de la batería si no necesitas la carga completa.",hPm:"Si tu móvil solo admite 25 W, un cargador de 65 W también carga a 25 W. Déjalo vacío si no lo sabes.",res:"Tiempo de carga estimado",eta:"Lo alcanza a las",done:"La batería ya alcanzó tu objetivo",en:"Energía a añadir",pw:"Potencia real de carga",marks:"Hitos de batería",after:"tras",main:"Carga",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",volt:"Tensión nominal de la batería",taper:"Ir más lento tras el 80 %",snd:"Sonido",vol:"Volumen",atext:"ChargeUp estima el tiempo de carga a partir de la capacidad, el nivel actual y la potencia del cargador. Energía a añadir (Wh) = mAh × tensión ÷ 1000 × porcentaje a cargar; tiempo = energía ÷ potencia real. La potencia real es la menor entre cargador y móvil, por la eficiencia (cerca de 85 % con cable, 70 % inalámbrica). Por encima del 80 % la batería carga más despacio, y se simula por defecto (desactívalo en Ajustes). Son estimaciones; el tiempo real depende de la temperatura, del uso mientras carga y de la tecnología de cada marca."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",volt:"3.85",taper:true,snd:true,vol:50,cu:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.cu=Object.assign({cap:"5000",cur:"20",tgt:"100",w:"33",pm:"",type:"wire"},S.cu||{});
+if(!T[S.lang])S.lang="en";
+const U=S.cu;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+function dur(sec){
+  if(!isFinite(sec)||sec<=0)return "–";
+  const f=u=>new Intl.NumberFormat(loc(),{style:"unit",unit:u,unitDisplay:"short"});
+  if(sec<60){try{return f("second").format(Math.round(sec))}catch(e){return Math.round(sec)+" s"}}
+  let h=Math.floor(sec/3600),m=Math.round(sec%3600/60);
+  if(m===60){m=0;h++}
+  try{return [h&&f("hour").format(h),(m||!h)&&f("minute").format(m)].filter(Boolean).join(" ")}
+  catch(e){return [h&&h+" h",(m||!h)&&m+" m"].filter(Boolean).join(" ")}
+}
+function finishAt(sec){
+  const end=new Date(Date.now()+sec*1000),now=new Date();
+  const same=end.toDateString()===now.toDateString();
+  try{return same?end.toLocaleTimeString(loc(),{timeStyle:"short"}):end.toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"})}
+  catch(e){return end.toLocaleString()}
+}
+
+/* Mô phỏng sạc theo từng bước 0,5%. Sau 80% công suất giảm tuyến tính xuống 25% ở 100%. */
+function simulate(cap,cur,tgt,pw){
+  const V=+S.volt||3.85,whPct=cap*V/1000/100,marks={};
+  const MS=[20,50,80,90,100];
+  let t=0,p=cur;
+  while(p<tgt-1e-9){
+    const st=Math.min(.5,tgt-p);
+    const mid=p+st/2;
+    const m=S.taper&&mid>=80?Math.max(.25,1-(mid-80)/20*.75):1;
+    t+=whPct*st/(pw*m)*3600;
+    const np=p+st;
+    MS.forEach(M=>{if(marks[M]===undefined&&M>cur&&np>=M-1e-9&&M<=tgt+1e-9)marks[M]=t});
+    p=np;
+  }
+  return {t,marks,wh:whPct*(tgt-cur)};
+}
+
+function calc(){
+  const t=T[S.lang];
+  const cap=num(U.cap),cur=Math.min(100,Math.max(0,parseFloat(U.cur)||0)),tgt=Math.min(100,Math.max(0,parseFloat(U.tgt)||0));
+  const charger=num(U.w),pm=num(U.pm);
+  const eff=U.type==="wl"?.70:.85;
+  const pw=(pm?Math.min(charger,pm):charger)*eff;
+
+  /* hình pin */
+  const c=Math.round(cur),tg=Math.max(c,Math.round(tgt));
+  $("lc").style.width=c+"%";$("lt").style.width=tg+"%";
+  $("lc").style.background=c<20?"var(--red)":c<50?"var(--amber)":"var(--green)";
+  $("b-cur").textContent=c+"%";$("b-tgt").textContent="→ "+Math.round(tgt)+"%";
+
+  $("v-pw").textContent=pw?(pw.toLocaleString(loc(),{maximumFractionDigits:1})+" W"):"–";
+  $("marks").innerHTML="";
+  if(!cap||!charger||tgt<=0){$("out").textContent="–";$("eta").textContent="";$("v-en").textContent="–";return}
+  if(tgt<=cur){$("out").textContent="✔";$("eta").textContent=t.done;$("v-en").textContent="0 Wh";return}
+  const r=simulate(cap,cur,tgt,pw);
+  $("out").textContent=dur(r.t);
+  $("eta").textContent=t.eta+" "+finishAt(r.t);
+  $("v-en").textContent=r.wh.toLocaleString(loc(),{maximumFractionDigits:1})+" Wh";
+  $("marks").innerHTML=Object.keys(r.marks).sort((a,b)=>a-b).map(M=>
+    `<div class="mk"><span>${M}% ${esc(t.after)}</span><span>${esc(dur(r.marks[M]))}</span></div>`).join("");
+}
+
+function syncChips(){
+  [["capchips","cap"],["tgtchips","tgt"],["wchips","w"]].forEach(([id,k])=>
+    $(id).querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",String(parseFloat(U[k]))===b.dataset.v)));
+  document.querySelectorAll("#type button").forEach(b=>b.classList.toggle("on",b.dataset.t===U.type));
+}
+function read(){
+  U.cap=$("cap").value;U.cur=$("cur").value;U.tgt=$("tgt").value;U.w=$("w").value;U.pm=$("pm").value;
+  save();syncChips();calc();
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="ChargeUp";
+  const m={sub:"sub","l-cap":"cap","l-cur":"cur","l-tgt":"tgt","l-w":"w","l-pm":"pm","l-type":"type","t-wire":"wire","t-wl":"wl","h-tgt":"hTgt","h-pm":"hPm","l-res":"res","k-en":"en","k-pw":"pw","l-marks":"marks","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-volt":"volt","s-taper":"taper","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  calc();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("cap").value=U.cap;$("cur").value=U.cur;$("tgt").value=U.tgt;$("w").value=U.w;$("pm").value=U.pm;
+$("lang").value=S.lang;$("theme").value=S.theme;$("volt").value=S.volt;$("taper").checked=S.taper;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();syncChips();
+
+["cap","cur","tgt","w","pm"].forEach(id=>$(id).oninput=()=>{beep(440,.03);read()});
+[["capchips","cap"],["tgtchips","tgt"],["wchips","w"]].forEach(([id,k])=>$(id).onclick=e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  $(k).value=b.dataset.v;beep(700);read();
+});
+$("type").onclick=e=>{const b=e.target.closest("button");if(!b)return;U.type=b.dataset.t;save();beep(640);syncChips();calc()};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("volt").onchange=e=>{S.volt=e.target.value;save();beep();calc()};
+$("taper").onchange=e=>{S.taper=e.target.checked;save();beep(780);calc()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>ChargeUp · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>

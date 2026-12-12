@@ -18,6 +18,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | ⏳ **LoadTime** | Ước tính thời gian tải file từ dung lượng (MB/GB) và tốc độ mạng (Mbps). | `loadtime.html` |
 | 🎲 **LuckyPick** | Vòng quay, bốc thăm nhiều người, tung đồng xu, gieo xúc xắc, có hiệu ứng và âm thanh. | `luckypick.html` |
 | 🎨 **ColorDrop** | Sinh bảng mã màu ngẫu nhiên theo nhiều kiểu phối, bấm là copy HEX/RGB, xuất CSS và gradient. | `colordrop.html` |
+| 🔋 **ChargeUp** | Ước tính thời gian sạc pin từ dung lượng (mAh), % hiện tại và công suất củ sạc (W). | `chargeup.html` |
 
 ## 🌟 Tính năng chung
 
@@ -43,6 +44,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── loadtime.html    Công cụ LoadTime
 ├── luckypick.html   Công cụ LuckyPick
 ├── colordrop.html   Công cụ ColorDrop
+├── chargeup.html    Công cụ ChargeUp
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
