@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>FitSwap · Đổi size quần áo, giày dép</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.92rem;padding:10px;border-radius:10px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.seg2 button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;padding:10px;border-radius:10px;cursor:pointer}
+.seg2 button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.84rem;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.hint{margin-top:8px;font-size:.8rem;color:var(--muted);line-height:1.5}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.rows{display:grid;gap:6px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.95rem}
+.rw span:first-child{color:var(--muted)}
+.rw span:last-child{font-weight:700;text-align:right}
+.rw.src{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.rw.src span:last-child{color:var(--accent)}
+.hero{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.hero small{opacity:.88}
+.hero .big{font-size:1.8rem;font-weight:800;margin-top:2px;word-break:break-word}
+.note{margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(240,150,30,.13);color:#b8700a;font-size:.8rem;line-height:1.5}
+:root[data-theme="dark"] .note{color:#f0b35a}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+.panel{display:none}.panel.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.rows{grid-template-columns:1fr 1fr}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">👕</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="seg" id="kind"><button data-k="cloth" class="on" id="k-cloth"></button><button data-k="shoe" id="k-shoe"></button></div>
+
+    <!-- QUẦN ÁO -->
+    <div class="panel on" id="pn-cloth">
+      <div class="card">
+        <label id="l-gender"></label>
+        <div class="seg2" id="gender"><button data-g="w" class="on" id="g-w"></button><button data-g="m" id="g-m"></button></div>
+        <div class="two gap">
+          <div><label for="csys" id="l-csys"></label><select id="csys"></select></div>
+          <div id="w-cval"><label for="cval" id="l-cval"></label><select id="cval"></select></div>
+          <div id="w-cbust" style="display:none"><label for="cbust" id="l-cbust"></label><input id="cbust" type="number" inputmode="decimal" min="0" step="any"></div>
+        </div>
+      </div>
+      <div class="hero"><small id="c-hl"></small><div class="big" id="c-big">–</div></div>
+      <h2 id="c-h2"></h2>
+      <div class="rows" id="c-rows"></div>
+      <div class="hint" id="c-hint"></div>
+    </div>
+
+    <!-- GIÀY DÉP -->
+    <div class="panel" id="pn-shoe">
+      <div class="card">
+        <div class="two">
+          <div><label for="ssys" id="l-ssys"></label><select id="ssys"></select></div>
+          <div><label for="sval" id="l-sval"></label><input id="sval" type="number" inputmode="decimal" min="0" step="any"></div>
+        </div>
+        <div class="chips" id="schips">
+          <button class="chip" data-v="23">23 cm</button><button class="chip" data-v="24">24 cm</button><button class="chip" data-v="25">25 cm</button>
+          <button class="chip" data-v="26">26 cm</button><button class="chip" data-v="27">27 cm</button><button class="chip" data-v="28">28 cm</button>
+        </div>
+        <div class="hint" id="s-measure"></div>
+      </div>
+      <div class="hero"><small id="s-hl"></small><div class="big" id="s-big">–</div></div>
+      <h2 id="s-h2"></h2>
+      <div class="rows" id="s-rows"></div>
+    </div>
+
+    <div class="note" id="disc"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">👕</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Đổi nhanh size quốc tế, US/UK/EU và chiều dài bàn chân khi mua đồ online",cloth:"👕 Quần áo",shoe:"👟 Giày dép",gender:"Dành cho",w:"Nữ",m:"Nam",
+ csys:"Dựa theo",cval:"Giá trị",cbust:"Số đo (cm)",sysLetter:"Cỡ chữ (XS, S, M…)",sysUS:"Size US",sysUK:"Size UK",sysEU:"Size EU",sysBust:{w:"Số đo vòng ngực",m:"Số đo vòng ngực"},
+ hl:"Size tương ứng",h2:"Bảng quy đổi",colLetter:"Cỡ chữ",colUS:"US",colUK:"UK",colEU:"EU",colBody:{w:"Vòng ngực",m:"Vòng ngực"},
+ near:"Gần nhất với số đo của bạn. Nếu đang nằm giữa hai size, thường nên chọn size lớn hơn.",
+ ssys:"Bạn đang biết",sval:"Giá trị",
+ sFoot:"Chiều dài bàn chân (cm)",sInch:"Chiều dài bàn chân (inch)",sEU:"Size EU",sUK:"Size UK",sUSM:"Size US nam",sUSW:"Size US nữ",sJP:"Size JP (cm)",
+ measure:"Cách đo: đặt chân lên tờ giấy, đánh dấu gót và ngón dài nhất, đo khoảng cách bằng cm. Nên đo vào buổi chiều khi chân hơi nở.",
+ sh1:"Size tương ứng (US nam)",sh2:"Bảng quy đổi giày dép",rFoot:"Chiều dài bàn chân",rInch:"Chiều dài bàn chân (inch)",rEU:"EU",rUK:"UK",rUSM:"US nam",rUSW:"US nữ",rJP:"JP / Mondopoint",
+ disc:"Bảng quy đổi chỉ mang tính ước tính theo các bảng size phổ biến, mỗi hãng có thể lệch khoảng nửa size trở lên. Hãy đối chiếu với bảng size của chính hãng, và với giày thì chiều dài bàn chân là cơ sở đáng tin nhất.",
+ main:"Đổi size",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"FitSwap giúp đổi nhanh giữa size quần áo quốc tế (XS, S, M, L, XL), size US/UK/EU và chiều dài bàn chân (cm) khi bạn xem đồ trên mạng. Quần áo dùng bảng size phổ biến cho nam và nữ. Giày dép tính từ chiều dài bàn chân theo công thức thông dụng (EU ≈ 1,5 × (chân + 1,3 cm), US nam ≈ 3 × chân tính theo inch − 22,7, UK ≈ US nam − 1, US nữ ≈ US nam + 1,5), làm tròn đến nửa size. Mỗi hãng có form riêng nên kết quả chỉ để tham khảo."},
+en:{sub:"Quickly convert international sizes, US/UK/EU and foot length when shopping online",cloth:"👕 Clothing",shoe:"👟 Shoes",gender:"For",w:"Women",m:"Men",
+ csys:"Based on",cval:"Value",cbust:"Measurement (cm)",sysLetter:"Letter size (XS, S, M…)",sysUS:"US size",sysUK:"UK size",sysEU:"EU size",sysBust:{w:"Bust measurement",m:"Chest measurement"},
+ hl:"Matching size",h2:"Size chart",colLetter:"Letter",colUS:"US",colUK:"UK",colEU:"EU",colBody:{w:"Bust",m:"Chest"},
+ near:"Closest to your measurement. If you fall between two sizes, size up.",
+ ssys:"You know",sval:"Value",
+ sFoot:"Foot length (cm)",sInch:"Foot length (inch)",sEU:"EU size",sUK:"UK size",sUSM:"US men's size",sUSW:"US women's size",sJP:"JP size (cm)",
+ measure:"How to measure: stand on a sheet of paper, mark your heel and longest toe, then measure the distance in cm. Measure in the afternoon when feet are slightly swollen.",
+ sh1:"Matching size (US men's)",sh2:"Shoe size chart",rFoot:"Foot length",rInch:"Foot length (inch)",rEU:"EU",rUK:"UK",rUSM:"US men's",rUSW:"US women's",rJP:"JP / Mondopoint",
+ disc:"This chart is an estimate based on common size charts; brands can differ by half a size or more. Check the brand's own size chart, and for shoes foot length is the most reliable basis.",
+ main:"Sizes",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",snd:"Sound",vol:"Volume",
+ atext:"FitSwap quickly converts between international clothing sizes (XS, S, M, L, XL), US/UK/EU sizes and foot length (cm) when you shop online. Clothing uses common size charts for men and women. Shoes are computed from foot length with common formulas (EU ≈ 1.5 × (foot + 1.3 cm), US men's ≈ 3 × foot in inches − 22.7, UK ≈ US men's − 1, US women's ≈ US men's + 1.5), rounded to half sizes. Every brand fits differently, so treat results as a guide."},
+ja:{sub:"国際サイズ・US/UK/EU・足の長さをすばやく換算（ネットショッピング用）",cloth:"👕 衣類",shoe:"👟 靴",gender:"対象",w:"レディース",m:"メンズ",
+ csys:"基準",cval:"値",cbust:"サイズ（cm）",sysLetter:"アルファベット（XS, S, M…）",sysUS:"USサイズ",sysUK:"UKサイズ",sysEU:"EUサイズ",sysBust:{w:"バスト",m:"胸囲"},
+ hl:"対応サイズ",h2:"サイズ表",colLetter:"表記",colUS:"US",colUK:"UK",colEU:"EU",colBody:{w:"バスト",m:"胸囲"},
+ near:"あなたの寸法に最も近いサイズです。2つのサイズの間なら大きい方がおすすめ。",
+ ssys:"分かっている値",sval:"値",
+ sFoot:"足長（cm）",sInch:"足長（インチ）",sEU:"EUサイズ",sUK:"UKサイズ",sUSM:"USメンズ",sUSW:"USレディース",sJP:"JPサイズ（cm）",
+ measure:"測り方：紙の上に立ち、かかとと一番長い指の位置に印をつけ、距離をcmで測ります。足がむくむ午後に測るのがおすすめ。",
+ sh1:"対応サイズ（USメンズ）",sh2:"靴のサイズ表",rFoot:"足長",rInch:"足長（インチ）",rEU:"EU",rUK:"UK",rUSM:"USメンズ",rUSW:"USレディース",rJP:"JP / モンドポイント",
+ disc:"この換算表は一般的なサイズ表に基づく目安で、ブランドにより半サイズ以上ずれることがあります。必ず各ブランドのサイズ表を確認してください。靴は足長が最も信頼できる基準です。",
+ main:"サイズ",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",snd:"サウンド",vol:"音量",
+ atext:"FitSwapは、ネットで買い物をするときに、国際サイズ（XS, S, M, L, XL）、US/UK/EUサイズ、足の長さ（cm）をすばやく換算します。衣類は男女別の一般的なサイズ表を使用。靴は足長から一般的な式（EU ≈ 1.5 ×（足長＋1.3 cm）、USメンズ ≈ 3 × 足長（インチ）− 22.7、UK ≈ USメンズ − 1、USレディース ≈ USメンズ + 1.5）で計算し、半サイズに丸めます。ブランドごとにフィットが違うため、参考としてご利用ください。"},
+es:{sub:"Convierte tallas internacionales, US/UK/EU y largo del pie al comprar online",cloth:"👕 Ropa",shoe:"👟 Calzado",gender:"Para",w:"Mujer",m:"Hombre",
+ csys:"Según",cval:"Valor",cbust:"Medida (cm)",sysLetter:"Talla en letras (XS, S, M…)",sysUS:"Talla US",sysUK:"Talla UK",sysEU:"Talla EU",sysBust:{w:"Contorno de pecho",m:"Contorno de pecho"},
+ hl:"Talla equivalente",h2:"Tabla de tallas",colLetter:"Letra",colUS:"US",colUK:"UK",colEU:"EU",colBody:{w:"Pecho",m:"Pecho"},
+ near:"La más cercana a tu medida. Si estás entre dos tallas, elige la mayor.",
+ ssys:"Conoces",sval:"Valor",
+ sFoot:"Largo del pie (cm)",sInch:"Largo del pie (pulgadas)",sEU:"Talla EU",sUK:"Talla UK",sUSM:"Talla US hombre",sUSW:"Talla US mujer",sJP:"Talla JP (cm)",
+ measure:"Cómo medir: apoya el pie en un papel, marca el talón y el dedo más largo y mide la distancia en cm. Mide por la tarde, cuando el pie está algo hinchado.",
+ sh1:"Talla equivalente (US hombre)",sh2:"Tabla de calzado",rFoot:"Largo del pie",rInch:"Largo del pie (pulgadas)",rEU:"EU",rUK:"UK",rUSM:"US hombre",rUSW:"US mujer",rJP:"JP / Mondopoint",
+ disc:"Esta tabla es una estimación basada en tablas comunes; las marcas pueden diferir media talla o más. Consulta la tabla de cada marca y, en calzado, el largo del pie es la base más fiable.",
+ main:"Tallas",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",snd:"Sonido",vol:"Volumen",
+ atext:"FitSwap convierte rápido entre tallas internacionales de ropa (XS, S, M, L, XL), tallas US/UK/EU y largo del pie (cm) al comprar online. La ropa usa tablas comunes para hombre y mujer. El calzado se calcula desde el largo del pie con fórmulas habituales (EU ≈ 1,5 × (pie + 1,3 cm), US hombre ≈ 3 × pie en pulgadas − 22,7, UK ≈ US hombre − 1, US mujer ≈ US hombre + 1,5), redondeado a media talla. Cada marca calza distinto, así que úsalo como guía."}
+};
+
+/* Bảng size quần áo: [chữ, US, UK, EU, số đo ngực cm] */
+const CH={
+ w:[["XXS",0,4,32,78],["XS",2,6,34,82],["S",4,8,36,86],["S",6,10,38,90],["M",8,12,40,94],["M",10,14,42,98],["L",12,16,44,102],["L",14,18,46,106],["XL",16,20,48,111],["XXL",18,22,50,116],["3XL",20,24,52,121]],
+ m:[["XS",34,34,44,86],["S",36,36,46,91],["M",38,38,48,97],["M",40,40,50,102],["L",42,42,52,107],["XL",44,44,54,112],["XXL",46,46,56,117],["3XL",48,48,58,122]]
+};
+const COL={letter:0,us:1,uk:2,eu:3,bust:4};
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,fs:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.fs=Object.assign({kind:"cloth",g:"w",csys:"letter",cval:"M",cbust:"",ssys:"foot",sval:"26"},S.fs||{});
+if(!T[S.lang])S.lang="en";
+const F=S.fs;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+const nf=(n,d=1)=>(+n).toLocaleString(loc(),{maximumFractionDigits:d});
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+/* ---------- QUẦN ÁO ---------- */
+const range=a=>{const u=[...new Set(a)].sort((x,y)=>x-y);return u.length>1?nf(u[0],0)+"–"+nf(u[u.length-1],0):nf(u[0],0)};
+function clothRows(){
+  const rows=CH[F.g],t=T[S.lang];
+  let match=[];
+  if(F.csys==="bust"){
+    const cm=parseFloat(F.cbust);
+    if(!isFinite(cm)||cm<=0)return null;
+    let best=rows[0];rows.forEach(r=>{if(Math.abs(r[4]-cm)<Math.abs(best[4]-cm))best=r});
+    match=[best];
+  }else{
+    const ci=COL[F.csys];
+    match=rows.filter(r=>String(r[ci])===String(F.cval));
+    if(!match.length)match=[rows[0]];
+  }
+  const letters=[...new Set(match.map(r=>r[0]))].join(" / ");
+  const bust=match.length>1?range(match.map(r=>r[4])):nf(match[0][4],0);
+  return {letters,us:range(match.map(r=>r[1])),uk:range(match.map(r=>r[2])),eu:range(match.map(r=>r[3])),bust};
+}
+function renderCloth(){
+  const t=T[S.lang],r=clothRows();
+  $("c-hl").textContent=t.hl;$("c-h2").textContent=t.h2;
+  if(!r){$("c-big").textContent="–";$("c-rows").innerHTML="";$("c-hint").textContent="";return}
+  $("c-big").textContent=r.letters;
+  const src=F.csys;
+  const row=(k,label,val,unit)=>`<div class="rw${src===k?" src":""}"><span>${esc(label)}</span><span>${esc(val)}${unit||""}</span></div>`;
+  $("c-rows").innerHTML=
+    row("letter",t.colLetter,r.letters)+row("us",t.colUS,r.us)+row("uk",t.colUK,r.uk)+row("eu",t.colEU,r.eu)+
+    row("bust",t.colBody[F.g],r.bust," cm");
+  $("c-hint").textContent=F.csys==="bust"?t.near:"";
+}
+function buildClothSelects(){
+  const t=T[S.lang];
+  $("csys").innerHTML=[["letter",t.sysLetter],["us",t.sysUS],["uk",t.sysUK],["eu",t.sysEU],["bust",t.sysBust[F.g]]].map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
+  $("csys").value=F.csys;
+  const isBust=F.csys==="bust";
+  $("w-cval").style.display=isBust?"none":"";$("w-cbust").style.display=isBust?"":"none";
+  $("l-cbust").textContent=F.g==="w"?t.sysBust.w+" (cm)":t.sysBust.m+" (cm)";
+  if(!isBust){
+    const ci=COL[F.csys],vals=[...new Set(CH[F.g].map(r=>r[ci]))];
+    $("cval").innerHTML=vals.map(v=>`<option value="${v}">${v}</option>`).join("");
+    if(!vals.map(String).includes(String(F.cval)))F.cval=String(vals[Math.min(vals.length-1,Math.floor(vals.length/2))]);
+    $("cval").value=F.cval;
+  }else $("cbust").value=F.cbust;
+}
+
+/* ---------- GIÀY DÉP ---------- */
+const A=1.3;
+const r5=x=>Math.round(x*2)/2;
+function fromFoot(cm){
+  const usm=r5(3*cm/2.54-22.7);
+  return {cm,inch:cm/2.54,eu:r5(1.5*(cm+A)),uk:r5(usm-1),usm,usw:r5(usm+1.5),jp:r5(cm)};
+}
+function toFoot(sys,v){
+  switch(sys){
+    case "foot":return v;
+    case "inch":return v*2.54;
+    case "eu":return v/1.5-A;
+    case "uk":return (v+1+22.7)*2.54/3;
+    case "usm":return (v+22.7)*2.54/3;
+    case "usw":return (v-1.5+22.7)*2.54/3;
+    case "jp":return v;
+  }
+  return v;
+}
+function renderShoe(){
+  const t=T[S.lang];
+  $("s-hl").textContent=t.sh1;$("s-h2").textContent=t.sh2;$("s-measure").textContent=t.measure;
+  const v=parseFloat(F.sval);
+  const cm=toFoot(F.ssys,v);
+  if(!isFinite(v)||v<=0||cm<12||cm>38){$("s-big").textContent="–";$("s-rows").innerHTML="";return}
+  const r=fromFoot(cm);
+  $("s-big").textContent="US "+nf(r.usm,1);
+  const row=(k,label,val)=>`<div class="rw${F.ssys===k?" src":""}"><span>${esc(label)}</span><span>${esc(val)}</span></div>`;
+  $("s-rows").innerHTML=
+    row("foot",t.rFoot,nf(r.cm,1)+" cm")+row("inch",t.rInch,nf(r.inch,2)+" in")+
+    row("eu",t.rEU,nf(r.eu,1))+row("uk",t.rUK,nf(r.uk,1))+
+    row("usm",t.rUSM,nf(r.usm,1))+row("usw",t.rUSW,nf(r.usw,1))+row("jp",t.rJP,nf(r.jp,1)+" cm");
+  $("schips").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",F.ssys==="foot"&&String(parseFloat(F.sval))===b.dataset.v));
+}
+function buildShoeSelect(){
+  const t=T[S.lang];
+  $("ssys").innerHTML=[["foot",t.sFoot],["inch",t.sInch],["eu",t.sEU],["uk",t.sUK],["usm",t.sUSM],["usw",t.sUSW],["jp",t.sJP]].map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
+  $("ssys").value=F.ssys;$("sval").value=F.sval;
+}
+
+/* ---------- chung ---------- */
+function syncKind(){
+  document.querySelectorAll("#kind button").forEach(b=>b.classList.toggle("on",b.dataset.k===F.kind));
+  $("pn-cloth").classList.toggle("on",F.kind==="cloth");$("pn-shoe").classList.toggle("on",F.kind==="shoe");
+  document.querySelectorAll("#gender button").forEach(b=>b.classList.toggle("on",b.dataset.g===F.g));
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="FitSwap";
+  const m={sub:"sub","k-cloth":"cloth","k-shoe":"shoe","l-gender":"gender","g-w":"w","g-m":"m","l-csys":"csys","l-cval":"cval","l-ssys":"ssys","l-sval":"sval",disc:"disc","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  syncKind();buildClothSelects();buildShoeSelect();renderCloth();renderShoe();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+$("kind").onclick=e=>{const b=e.target.closest("button");if(!b)return;F.kind=b.dataset.k;save();beep(640);syncKind()};
+$("gender").onclick=e=>{const b=e.target.closest("button");if(!b)return;F.g=b.dataset.g;save();beep(640);syncKind();buildClothSelects();renderCloth()};
+$("csys").onchange=e=>{F.csys=e.target.value;save();beep(520);buildClothSelects();renderCloth()};
+$("cval").onchange=e=>{F.cval=e.target.value;save();beep(520);renderCloth()};
+$("cbust").oninput=e=>{F.cbust=e.target.value;save();beep(440,.03);renderCloth()};
+$("ssys").onchange=e=>{F.ssys=e.target.value;save();beep(520);renderShoe()};
+$("sval").oninput=e=>{F.sval=e.target.value;save();beep(440,.03);renderShoe()};
+$("schips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;F.ssys="foot";F.sval=b.dataset.v;$("ssys").value="foot";$("sval").value=b.dataset.v;save();beep(700);renderShoe()};
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>FitSwap · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>

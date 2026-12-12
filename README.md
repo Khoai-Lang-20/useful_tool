@@ -21,6 +21,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 🔋 **ChargeUp** | Ước tính thời gian sạc pin từ dung lượng (mAh), % hiện tại và công suất củ sạc (W). | `chargeup.html` |
 | 🎯 **NestEgg** | Tính thời gian tích lũy mục tiêu hoặc hoàn vốn từ số tiền để dành mỗi tuần/tháng, có lãi suất tùy chọn. | `nestegg.html` |
 | 📊 **GoalBar** | Tính % hoàn thành, số còn lại, thanh tiến độ; lưu nhiều mục tiêu trong trình duyệt, có hạn chót và sao lưu/khôi phục. | `goalbar.html` |
+| 👕 **FitSwap** | Đổi size quần áo, giày dép giữa cỡ chữ (XS–XL), US/UK/EU và chiều dài bàn chân (cm). | `fitswap.html` |
 
 ## 🌟 Tính năng chung
 
@@ -49,6 +50,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── chargeup.html    Công cụ ChargeUp
 ├── nestegg.html     Công cụ NestEgg
 ├── goalbar.html     Công cụ GoalBar
+├── fitswap.html     Công cụ FitSwap
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
