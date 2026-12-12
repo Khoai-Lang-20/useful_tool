@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>NestEgg · Tích lũy &amp; hoàn vốn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--ok:#22a06b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{margin-top:5px;font-size:.78rem;color:var(--muted);min-height:1em}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;padding:10px;border-radius:10px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.seg2 button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;padding:10px;border-radius:10px;cursor:pointer}
+.seg2 button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.prog{margin:16px 0 4px;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.proglbl{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.result{margin-top:14px;padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.result small{opacity:.85}.result .big{font-size:1.9rem;font-weight:700;word-break:break-word;margin-top:4px}
+.result .sm{margin-top:2px;opacity:.9;font-size:.95rem}
+.result .eta{margin-top:8px;opacity:.92;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px}
+.tile b{font-size:.98rem;word-break:break-word}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.rows{display:grid;gap:6px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.9rem}
+.rw .l{min-width:0}.rw .l small{display:block;color:var(--muted);font-size:.74rem}
+.rw .r{color:var(--accent);font-weight:600;text-align:right;white-space:nowrap}
+.rw .r small{display:block;color:var(--ok);font-weight:500;font-size:.74rem}
+.rw.done .r{color:var(--ok)}
+.warn{margin-top:10px;font-size:.82rem;color:#c77a0a;background:rgba(240,150,30,.14);padding:8px 12px;border-radius:10px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}.result .big{font-size:2.5rem}
+.rows.g2{grid-template-columns:1fr 1fr}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🎯</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="seg" id="mode"><button data-m="save" class="on" id="m-save"></button><button data-m="pay" id="m-pay"></button></div>
+
+    <div class="card">
+      <label for="target" id="l-target"></label>
+      <input id="target" type="number" inputmode="decimal" min="0" step="any">
+      <div class="hint" id="f-target"></div>
+
+      <label for="have" id="l-have" class="gap"></label>
+      <input id="have" type="number" inputmode="decimal" min="0" step="any">
+      <div class="hint" id="f-have"></div>
+
+      <div class="two gap">
+        <div><label for="amt" id="l-amt"></label><input id="amt" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div><label id="l-per"></label><div class="seg2" id="per"><button data-p="week" id="p-week"></button><button data-p="month" class="on" id="p-month"></button></div></div>
+      </div>
+      <div class="hint" id="f-amt"></div>
+
+      <div id="rate-wrap">
+        <label for="rate" id="l-rate" class="gap"></label>
+        <input id="rate" type="number" inputmode="decimal" min="0" step="any">
+      </div>
+    </div>
+
+    <div class="prog"><i id="pbar"></i></div>
+    <div class="proglbl"><span id="pl-l"></span><span id="pl-r"></span></div>
+
+    <div class="result"><small id="l-res"></small><div class="big" id="out">–</div><div class="sm" id="sm"></div><div class="eta" id="eta"></div></div>
+    <div id="warn"></div>
+    <div class="tiles">
+      <div class="tile"><small id="k-rem"></small><b id="v-rem">–</b></div>
+      <div class="tile"><small id="k-con"></small><b id="v-con">–</b></div>
+      <div class="tile" id="t-int"><small id="k-int"></small><b id="v-int">–</b></div>
+      <div class="tile"><small id="k-pg"></small><b id="v-pg">–</b></div>
+    </div>
+
+    <h2 id="l-ms"></h2>
+    <div class="rows g2" id="ms"></div>
+    <h2 id="l-wi"></h2>
+    <div class="rows g2" id="wi"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-cur"></span>
+        <select id="cc"><option>VND</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>KRW</option><option>THB</option><option>SGD</option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🎯</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Biết còn bao lâu nữa là chạm đích tiết kiệm hoặc hoàn vốn",mSave:"🎯 Tích lũy mục tiêu",mPay:"💼 Hoàn vốn",
+ target:{save:"Số tiền mục tiêu",pay:"Vốn đầu tư cần thu hồi"},have:{save:"Số tiền hiện có",pay:"Đã thu hồi được (nếu có)"},amt:{save:"Để dành mỗi kỳ",pay:"Lợi nhuận / tiết kiệm mỗi kỳ"},
+ per:"Kỳ",week:"Tuần",month:"Tháng",rate:"Lãi suất tiết kiệm (% mỗi năm, không bắt buộc)",
+ res:{save:"Còn khoảng",pay:"Thời gian hoàn vốn"},eta:{save:"Dự kiến chạm đích vào",pay:"Dự kiến hoàn vốn vào"},
+ reached:{save:"Bạn đã đạt mục tiêu rồi! 🎉",pay:"Đã hoàn vốn rồi! 🎉"},never:"Cần để dành số tiền lớn hơn 0 để có thể chạm đích.",toolong:"Hơn 100 năm, hãy thử tăng khoản để dành mỗi kỳ.",
+ rem:"Còn thiếu",con:"Tổng tiền bạn bỏ thêm",int:"Tiền lãi nhận được",pg:"Đã đạt",from:"đã có",
+ ms:"Các mốc trên đường đi",wi:"Nếu để dành nhiều hơn",faster:"nhanh hơn",nomore:"đã xong",
+ main:"Tính",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",cur:"Đơn vị tiền",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"NestEgg cho biết còn bao lâu nữa bạn chạm mục tiêu tiết kiệm, hoặc bao lâu thì hoàn vốn một khoản đầu tư (ví dụ lắp điện mặt trời, mua máy móc). Nhập số tiền mục tiêu, số tiền đã có và khoản để dành mỗi tuần hoặc mỗi tháng. Nếu nhập lãi suất, mình tính lãi kép theo từng kỳ và coi khoản để dành được gửi vào cuối mỗi kỳ. Ở chế độ hoàn vốn, lãi suất được bỏ qua. Kết quả chỉ mang tính ước tính, không phải lời khuyên tài chính. Đơn vị tiền chỉ để hiển thị, không quy đổi tỷ giá."},
+en:{sub:"See how long until you reach your savings goal or break even",mSave:"🎯 Savings goal",mPay:"💼 Payback",
+ target:{save:"Target amount",pay:"Investment to recover"},have:{save:"Amount you have now",pay:"Already recovered (if any)"},amt:{save:"Saved each period",pay:"Profit / savings each period"},
+ per:"Period",week:"Week",month:"Month",rate:"Savings interest (% per year, optional)",
+ res:{save:"About",pay:"Payback time"},eta:{save:"Expected to reach the goal in",pay:"Expected to break even in"},
+ reached:{save:"You already reached your goal! 🎉",pay:"Already paid back! 🎉"},never:"You need to save an amount above 0 to ever reach the goal.",toolong:"More than 100 years. Try saving more each period.",
+ rem:"Still needed",con:"Total you add",int:"Interest earned",pg:"Reached",from:"saved",
+ ms:"Milestones on the way",wi:"If you save more",faster:"faster",nomore:"done",
+ main:"Calculate",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",cur:"Currency",snd:"Sound",vol:"Volume",
+ atext:"NestEgg shows how long until you reach a savings goal, or how long an investment (solar panels, equipment…) takes to pay itself back. Enter the target, what you have now, and what you set aside each week or month. If you enter an interest rate, interest compounds each period and deposits are made at the end of each period. Payback mode ignores interest. Results are estimates, not financial advice. The currency is for display only and does not convert exchange rates."},
+ja:{sub:"貯金の目標達成や投資回収までの期間を計算",mSave:"🎯 貯金目標",mPay:"💼 投資回収",
+ target:{save:"目標金額",pay:"回収したい投資額"},have:{save:"現在の金額",pay:"回収済みの金額（あれば）"},amt:{save:"1期間あたりの積立額",pay:"1期間あたりの利益・節約額"},
+ per:"期間",week:"週",month:"月",rate:"預金金利（年率％、任意）",
+ res:{save:"目標まで約",pay:"回収期間"},eta:{save:"達成予定",pay:"回収予定"},
+ reached:{save:"すでに目標を達成しています！🎉",pay:"すでに回収済みです！🎉"},never:"目標に到達するには0より大きい積立額が必要です。",toolong:"100年以上かかります。積立額を増やしてみてください。",
+ rem:"あと必要な額",con:"追加で積み立てる合計",int:"受け取る利息",pg:"達成率",from:"貯まっている",
+ ms:"途中の目安",wi:"もっと積み立てたら",faster:"早く",nomore:"達成済み",
+ main:"計算",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",cur:"通貨",snd:"サウンド",vol:"音量",
+ atext:"NestEggは、貯金目標に届くまで、または投資（太陽光発電や設備など）を回収するまでの期間を計算します。目標額、現在の金額、毎週または毎月の積立額を入力してください。金利を入力すると期間ごとの複利で計算し、積立は各期間の終わりに行うものとします。投資回収モードでは金利は無視します。結果は目安で、金融アドバイスではありません。通貨は表示のみで為替換算はしません。"},
+es:{sub:"Descubre cuánto falta para tu meta de ahorro o para recuperar la inversión",mSave:"🎯 Meta de ahorro",mPay:"💼 Retorno",
+ target:{save:"Importe objetivo",pay:"Inversión a recuperar"},have:{save:"Importe actual",pay:"Ya recuperado (si hay)"},amt:{save:"Ahorro por periodo",pay:"Beneficio / ahorro por periodo"},
+ per:"Periodo",week:"Semana",month:"Mes",rate:"Interés del ahorro (% anual, opcional)",
+ res:{save:"Faltan unos",pay:"Tiempo de retorno"},eta:{save:"Alcanzarás la meta en",pay:"Recuperarás la inversión en"},
+ reached:{save:"¡Ya alcanzaste tu meta! 🎉",pay:"¡Ya recuperaste la inversión! 🎉"},never:"Necesitas ahorrar más de 0 para llegar a la meta.",toolong:"Más de 100 años. Prueba a ahorrar más por periodo.",
+ rem:"Aún falta",con:"Total que aportas",int:"Intereses ganados",pg:"Logrado",from:"ahorrado",
+ ms:"Hitos del camino",wi:"Si ahorras más",faster:"antes",nomore:"listo",
+ main:"Calcular",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",cur:"Moneda",snd:"Sonido",vol:"Volumen",
+ atext:"NestEgg muestra cuánto falta para tu meta de ahorro, o cuánto tarda en pagarse una inversión (paneles solares, equipos…). Introduce el objetivo, lo que tienes ahora y lo que apartas cada semana o mes. Si indicas un interés, se capitaliza en cada periodo y los depósitos se hacen al final de cada uno. El modo retorno ignora el interés. Son estimaciones, no asesoramiento financiero. La moneda es solo para mostrar y no convierte tipos de cambio."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,ne:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.ne=Object.assign({mode:"save",target:"50000000",have:"5000000",amt:"3000000",per:"month",rate:"0",cc:"VND"},S.ne||{});
+if(!T[S.lang])S.lang="en";
+const U=S.ne;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+const ZERO=new Set(["VND","JPY","KRW"]);
+function money(n){
+  try{return new Intl.NumberFormat(loc(),{style:"currency",currency:U.cc,maximumFractionDigits:ZERO.has(U.cc)?0:2}).format(n)}
+  catch(e){return Math.round(n).toLocaleString()+" "+U.cc}
+}
+const unitFmt=u=>new Intl.NumberFormat(loc(),{style:"unit",unit:u,unitDisplay:"long"});
+function ym(m){
+  const y=Math.floor(m/12),mo=m%12;
+  try{return [y&&unitFmt("year").format(y),(mo||!y)&&unitFmt("month").format(mo)].filter(Boolean).join(" ")}
+  catch(e){return [y&&y+" y",(mo||!y)&&mo+" m"].filter(Boolean).join(" ")}
+}
+function periodsText(n){
+  /* trả về {big, small} */
+  if(U.per==="month"){return {big:ym(n),small:n>=12?(function(){try{return unitFmt("month").format(n)}catch(e){return n+" m"}})():""}}
+  let wk;try{wk=unitFmt("week").format(n)}catch(e){wk=n+" w"}
+  return {big:wk,small:n>=8?"≈ "+ym(Math.round(n*7/30.4375)):""};
+}
+function dateAfter(n){
+  const d=new Date();
+  if(U.per==="month")d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+7*n);
+  try{return U.per==="month"?d.toLocaleDateString(loc(),{month:"long",year:"numeric"}):d.toLocaleDateString(loc(),{dateStyle:"medium"})}
+  catch(e){return d.toDateString()}
+}
+
+/* Giải số kỳ n (có thể lẻ) để số dư đạt T, gửi cuối kỳ, lãi kép mỗi kỳ r */
+function solveN(T,C,c,r){
+  if(C>=T)return 0;
+  if(r>1e-12){
+    const k=c/r,top=T+k,bot=C+k;
+    if(bot<=0)return Infinity;
+    if(top<=bot)return 0;
+    return Math.log(top/bot)/Math.log(1+r);
+  }
+  if(c<=0)return Infinity;
+  return (T-C)/c;
+}
+function balance(C,c,r,n){
+  if(r>1e-12){const g=Math.pow(1+r,n);return C*g+c*(g-1)/r}
+  return C+c*n;
+}
+
+function calc(){
+  const t=T[S.lang],m=U.mode;
+  const Tg=num(U.target),C=num(U.have),c=num(U.amt);
+  const ppy=U.per==="week"?52:12;
+  const rate=m==="save"?num(U.rate):0;
+  const r=rate>0?Math.pow(1+rate/100,1/ppy)-1:0;
+
+  $("f-target").textContent=Tg?money(Tg):"";
+  $("f-have").textContent=C?money(C):"";
+  $("f-amt").textContent=c?money(c)+" / "+(U.per==="week"?t.week:t.month).toLowerCase():"";
+  const pgv=Tg?Math.min(100,C/Tg*100):0;
+  $("pbar").style.width=pgv+"%";
+  $("pl-l").textContent=money(Math.min(C,Tg||C))+" "+t.from;$("pl-r").textContent=Tg?money(Tg):"";
+  $("v-pg").textContent=pgv.toLocaleString(loc(),{maximumFractionDigits:1})+"%";
+  $("t-int").style.display=r>0?"":"none";
+  $("ms").innerHTML="";$("wi").innerHTML="";$("warn").innerHTML="";$("sm").textContent="";$("eta").textContent="";
+
+  if(!Tg){$("out").textContent="–";$("v-rem").textContent="–";$("v-con").textContent="–";return}
+  $("v-rem").textContent=money(Math.max(0,Tg-C));
+  if(C>=Tg){$("out").textContent="✔";$("sm").textContent=t.reached[m];$("v-con").textContent=money(0);$("v-int").textContent=money(0);return}
+
+  const n=solveN(Tg,C,c,r);
+  if(!isFinite(n)){$("out").textContent="–";$("warn").innerHTML=`<div class="warn">${esc(t.never)}</div>`;$("v-con").textContent="–";$("v-int").textContent="–";return}
+  const N=Math.max(1,Math.ceil(n-1e-9)),maxN=ppy*100;
+  if(N>maxN){$("out").textContent="> 100";$("warn").innerHTML=`<div class="warn">${esc(t.toolong)}</div>`;$("v-con").textContent="–";$("v-int").textContent="–";return}
+
+  const pt=periodsText(N);
+  $("out").textContent=pt.big;$("sm").textContent=pt.small;
+  $("eta").textContent=t.eta[m]+" "+dateAfter(N);
+  const bal=balance(C,c,r,N);
+  $("v-con").textContent=money(c*N);
+  $("v-int").textContent=money(Math.max(0,bal-C-c*N));
+
+  /* các mốc */
+  $("ms").innerHTML=[25,50,75,100].map(p=>{
+    const tp=Tg*p/100;
+    if(C>=tp)return `<div class="rw done"><div class="l">${p}%<small>${esc(money(tp))}</small></div><div class="r">✔</div></div>`;
+    const k=Math.max(1,Math.ceil(solveN(tp,C,c,r)-1e-9));
+    return `<div class="rw"><div class="l">${p}%<small>${esc(money(tp))}</small></div><div class="r">${esc(periodsText(k).big)}<small>${esc(dateAfter(k))}</small></div></div>`;
+  }).join("");
+
+  /* nếu để dành nhiều hơn */
+  $("wi").innerHTML=[1.1,1.25,1.5,2].map(f=>{
+    const nn=Math.max(1,Math.ceil(solveN(Tg,C,c*f,r)-1e-9));
+    const diff=N-nn;
+    const dtxt=diff>0?(U.per==="month"?ym(diff):periodsText(diff).big)+" "+t.faster:"";
+    return `<div class="rw"><div class="l">+${Math.round((f-1)*100)}%<small>${esc(money(c*f))}</small></div><div class="r">${esc(periodsText(nn).big)}<small>${esc(dtxt)}</small></div></div>`;
+  }).join("");
+}
+
+function syncUI(){
+  const t=T[S.lang],m=U.mode;
+  document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  document.querySelectorAll("#per button").forEach(b=>b.classList.toggle("on",b.dataset.p===U.per));
+  $("l-target").textContent=t.target[m];$("l-have").textContent=t.have[m];$("l-amt").textContent=t.amt[m];
+  $("l-res").textContent=t.res[m];
+  $("rate-wrap").style.display=m==="save"?"":"none";
+  $("k-con").textContent=t.con;
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="NestEgg";
+  const m={sub:"sub","m-save":"mSave","m-pay":"mPay","l-per":"per","p-week":"week","p-month":"month","l-rate":"rate","k-rem":"rem","k-int":"int","k-pg":"pg","l-ms":"ms","l-wi":"wi","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-cur":"cur","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  syncUI();calc();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("target").value=U.target;$("have").value=U.have;$("amt").value=U.amt;$("rate").value=U.rate;
+$("lang").value=S.lang;$("theme").value=S.theme;$("cc").value=U.cc;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+function read(){U.target=$("target").value;U.have=$("have").value;U.amt=$("amt").value;U.rate=$("rate").value;save();calc()}
+["target","have","amt","rate"].forEach(id=>$(id).oninput=()=>{beep(440,.03);read()});
+$("mode").onclick=e=>{const b=e.target.closest("button");if(!b)return;U.mode=b.dataset.m;save();beep(640);syncUI();calc()};
+$("per").onclick=e=>{const b=e.target.closest("button");if(!b)return;U.per=b.dataset.p;save();beep(640);syncUI();calc()};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("cc").onchange=e=>{U.cc=e.target.value;save();beep();calc()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>NestEgg · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
