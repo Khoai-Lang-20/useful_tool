@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>JoinQR · QR chia sẻ Wi-Fi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--red:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=password],select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:14px}
+.pw{position:relative}
+.pw input{padding-right:48px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:1.2rem;cursor:pointer;padding:6px 8px;color:var(--text)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+.warn{margin-top:12px;font-size:.82rem;color:#c77a0a;background:rgba(240,150,30,.14);padding:8px 12px;border-radius:10px;line-height:1.45}
+#qrcard{text-align:center}
+.qbox{display:inline-block;background:#fff;border-radius:18px;padding:10px;box-shadow:0 10px 28px rgba(40,60,120,.18);line-height:0}
+#qr{width:min(100%,320px);height:auto;aspect-ratio:1;image-rendering:pixelated;display:block}
+.qempty{padding:36px 12px;color:var(--muted);font-size:.92rem}
+.qcap{margin-top:12px;font-weight:700;font-size:1.05rem;word-break:break-word}
+.qsub{color:var(--muted);font-size:.84rem;margin-top:2px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:12px 10px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.tips{color:var(--muted);font-size:.82rem;line-height:1.55}
+.tips b{color:var(--text)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sethint{font-size:.78rem;color:var(--muted);line-height:1.45;margin:-6px 0 10px}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+@media print{
+body *{visibility:hidden}
+#qrcard,#qrcard *{visibility:visible}
+#qrcard{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0;background:#fff;color:#000}
+#qrcard .acts{display:none}
+.qbox{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">📶</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="card">
+      <label for="ssid" id="l-ssid"></label>
+      <input id="ssid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+
+      <div id="w-pass">
+        <label for="pass" id="l-pass" class="gap"></label>
+        <div class="pw"><input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"><button type="button" id="eye" aria-label="show">👁</button></div>
+      </div>
+
+      <label for="sec" id="l-sec" class="gap"></label>
+      <select id="sec"><option value="WPA"></option><option value="WEP"></option><option value="nopass"></option></select>
+
+      <div class="row gap"><span id="l-hidden"></span><label class="sw"><input type="checkbox" id="hidden"><span></span></label></div>
+      <div id="warn"></div>
+    </div>
+
+    <div class="card" id="qrcard">
+      <div id="qwrap">
+        <div class="qbox"><canvas id="qr"></canvas></div>
+        <div class="qcap" id="qcap"></div>
+        <div class="qsub" id="qsub"></div>
+      </div>
+      <div class="qempty" id="qempty"></div>
+      <div class="acts" id="acts">
+        <button class="btn" id="b-dl"></button>
+        <button class="btn ghost" id="b-print"></button>
+        <button class="btn ghost" id="b-share" style="display:none"></button>
+      </div>
+    </div>
+
+    <div class="card tips" id="tips"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-ecc"></span>
+        <select id="ecc"><option value="L">L</option><option value="M">M</option><option value="Q">Q</option><option value="H">H</option></select></div>
+      <div class="sethint" id="h-ecc"></div>
+      <div class="set"><span id="s-rem"></span><label class="sw"><input type="checkbox" id="rem"><span></span></label></div>
+      <div class="sethint" id="h-rem"></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">📶</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+/* Bộ mã hóa QR tối giản: chế độ byte (UTF-8), phiên bản 1-40, mức sửa lỗi L/M/Q/H. */
+const QR=(function(){
+  const ECC_CPB=[
+    [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NUM_BLK=[
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+  const ORD={L:0,M:1,Q:2,H:3},FMT=[1,0,3,2];
+
+  function rawModules(v){
+    let r=(16*v+128)*v+64;
+    if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}
+    return r;
+  }
+  const dataCw=(v,e)=>Math.floor(rawModules(v)/8)-ECC_CPB[e][v]*NUM_BLK[e][v];
+  const gfMul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  function rsDivisor(deg){
+    const r=new Array(deg).fill(0);r[deg-1]=1;let root=1;
+    for(let i=0;i<deg;i++){
+      for(let j=0;j<deg;j++){r[j]=gfMul(r[j],root);if(j+1<deg)r[j]^=r[j+1]}
+      root=gfMul(root,2);
+    }
+    return r;
+  }
+  function rsRemainder(data,div){
+    const r=div.map(()=>0);
+    for(const b of data){
+      const f=b^r.shift();r.push(0);
+      div.forEach((c,i)=>{r[i]^=gfMul(c,f)});
+    }
+    return r;
+  }
+  function interleave(data,v,e){
+    const nb=NUM_BLK[e][v],eccLen=ECC_CPB[e][v],raw=Math.floor(rawModules(v)/8);
+    const nShort=nb-raw%nb,shortLen=Math.floor(raw/nb);
+    const blocks=[],div=rsDivisor(eccLen);
+    for(let i=0,k=0;i<nb;i++){
+      const dat=data.slice(k,k+shortLen-eccLen+(i<nShort?0:1));k+=dat.length;
+      const ecc=rsRemainder(dat,div);
+      if(i<nShort)dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const out=[];
+    for(let i=0;i<blocks[0].length;i++)
+      blocks.forEach((b,j)=>{if(i!==shortLen-eccLen||j>=nShort)out.push(b[i])});
+    return out;
+  }
+  const bit=(x,i)=>((x>>>i)&1)!==0;
+
+  function encode(text,eccName){
+    const e=ORD[eccName||"M"],bytes=Array.from(new TextEncoder().encode(text));
+    let v,ccBits;
+    for(v=1;;v++){
+      ccBits=v<=9?8:16;
+      if(4+ccBits+bytes.length*8<=dataCw(v,e)*8)break;
+      if(v>=40)throw new Error("too long");
+    }
+    const bits=[];
+    const push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    push(4,4);push(bytes.length,ccBits);bytes.forEach(b=>push(b,8));
+    const cap=dataCw(v,e)*8;
+    push(0,Math.min(4,cap-bits.length));push(0,(8-bits.length%8)%8);
+    for(let pad=0xEC;bits.length<cap;pad^=0xEC^0x11)push(pad,8);
+    const data=[];
+    for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+    const all=interleave(data,v,e);
+
+    const size=v*4+17;
+    const mod=Array.from({length:size},()=>new Array(size).fill(false));
+    const fn=Array.from({length:size},()=>new Array(size).fill(false));
+    const setFn=(x,y,d)=>{mod[y][x]=d;fn[y][x]=true};
+
+    for(let i=0;i<size;i++){setFn(6,i,i%2===0);setFn(i,6,i%2===0)}
+    const finder=(cx,cy)=>{
+      for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+        const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;
+        if(x>=0&&x<size&&y>=0&&y<size)setFn(x,y,d!==2&&d!==4);
+      }
+    };
+    finder(3,3);finder(size-4,3);finder(3,size-4);
+    let pos=[];
+    if(v>1){
+      const n=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2;
+      pos=[6];for(let p=size-7;pos.length<n;p-=step)pos.splice(1,0,p);
+    }
+    pos.forEach((py,i)=>pos.forEach((px,j)=>{
+      if((i===0&&j===0)||(i===0&&j===pos.length-1)||(i===pos.length-1&&j===0))return;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setFn(px+dx,py+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }));
+    const drawFormat=m=>{
+      const d=(FMT[e]<<3)|m;let rem=d;
+      for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+      const b=((d<<10)|rem)^0x5412;
+      for(let i=0;i<=5;i++)setFn(8,i,bit(b,i));
+      setFn(8,7,bit(b,6));setFn(8,8,bit(b,7));setFn(7,8,bit(b,8));
+      for(let i=9;i<15;i++)setFn(14-i,8,bit(b,i));
+      for(let i=0;i<8;i++)setFn(size-1-i,8,bit(b,i));
+      for(let i=8;i<15;i++)setFn(8,size-15+i,bit(b,i));
+      setFn(8,size-8,true);
+    };
+    drawFormat(0);
+    if(v>=7){
+      let rem=v;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);
+      const b=(v<<12)|rem;
+      for(let i=0;i<18;i++){const c=bit(b,i),a=size-11+i%3,bb=Math.floor(i/3);setFn(a,bb,c);setFn(bb,a,c)}
+    }
+    /* đặt dữ liệu theo đường zigzag */
+    let k=0;
+    for(let right=size-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+        if(!fn[y][x]&&k<all.length*8){mod[y][x]=bit(all[k>>>3],7-(k&7));k++}
+      }
+    }
+    const applyMask=m=>{
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        let inv;
+        switch(m){
+          case 0:inv=(x+y)%2===0;break;
+          case 1:inv=y%2===0;break;
+          case 2:inv=x%3===0;break;
+          case 3:inv=(x+y)%3===0;break;
+          case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;
+          case 5:inv=x*y%2+x*y%3===0;break;
+          case 6:inv=(x*y%2+x*y%3)%2===0;break;
+          default:inv=((x+y)%2+x*y%3)%2===0;
+        }
+        if(!fn[y][x]&&inv)mod[y][x]=!mod[y][x];
+      }
+    };
+    const countPat=(s,p)=>{let n=0,i=s.indexOf(p);while(i>=0){n++;i=s.indexOf(p,i+1)}return n};
+    const penalty=()=>{
+      let r=0;
+      const scan=line=>{
+        let p=0,run=1;
+        for(let i=1;i<size;i++){if(line[i]===line[i-1])run++;else{if(run>=5)p+=run-2;run=1}}
+        if(run>=5)p+=run-2;
+        const s=line.map(b=>b?"1":"0").join("");
+        p+=40*(countPat(s,"10111010000")+countPat(s,"00001011101"));
+        return p;
+      };
+      for(let y=0;y<size;y++)r+=scan(mod[y]);
+      for(let x=0;x<size;x++)r+=scan(mod.map(row=>row[x]));
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){
+        const c=mod[y][x];if(c===mod[y][x+1]&&c===mod[y+1][x]&&c===mod[y+1][x+1])r+=3;
+      }
+      let dark=0;mod.forEach(row=>row.forEach(c=>{if(c)dark++}));
+      r+=(Math.ceil(Math.abs(dark*20-size*size*10)/(size*size))-1)*10;
+      return r;
+    };
+    let best=0,bestP=Infinity;
+    for(let m=0;m<8;m++){
+      applyMask(m);drawFormat(m);
+      const p=penalty();if(p<bestP){bestP=p;best=m}
+      applyMask(m);
+    }
+    applyMask(best);drawFormat(best);
+    return {size,version:v,mask:best,modules:mod,bytes:bytes.length};
+  }
+  const maxBytes=(v,e)=>Math.floor((dataCw(v,ORD[e])*8-4-(v<=9?8:16))/8);
+  return {encode,maxBytes};
+})();
+
+</script>
+<script>
+const T={
+vi:{sub:"Tạo mã QR để bạn bè quét là vào Wi-Fi, khỏi đọc từng ký tự mật khẩu",ssid:"Tên mạng Wi-Fi (SSID)",pass:"Mật khẩu Wi-Fi",sec:"Loại bảo mật",secWPA:"WPA / WPA2 / WPA3 (phổ biến)",secWEP:"WEP (cũ)",secNone:"Không có mật khẩu",hidden:"Mạng ẩn (không hiện tên)",
+ cap:"Quét để kết nối Wi-Fi",empty:"Nhập tên mạng Wi-Fi để tạo mã QR",dl:"⬇ Tải ảnh PNG",print:"🖨 In",share:"📤 Chia sẻ",saved:"Đã lưu ảnh",
+ wSsid:"Tên mạng dài quá 32 byte, một số thiết bị sẽ không kết nối được.",wWpa:"Mật khẩu WPA cần từ 8 đến 63 ký tự.",wWep:"Mật khẩu WEP cần 5 hoặc 13 ký tự (hoặc 10, 26 ký tự hex).",wBig:"Nội dung quá dài để tạo mã QR.",
+ tips:"<b>Cách dùng:</b> mở camera điện thoại và đưa vào mã. Hầu hết iPhone và Android đời mới sẽ hiện nút kết nối Wi-Fi.<br><b>Lưu ý bảo mật:</b> ai có mã QR đều vào được Wi-Fi của bạn, nên chỉ chia sẻ với người tin cậy. Mật khẩu chỉ được xử lý trên máy bạn, không gửi đi đâu.",
+ main:"Tạo mã",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",ecc:"Độ bền mã QR",hEcc:"Mức cao hơn thì mã nhiều chấm hơn nhưng vẫn quét được khi bị bẩn hoặc xước. M là mức cân bằng.",rem:"Ghi nhớ mật khẩu trên máy này",hRem:"Mật khẩu sẽ được lưu trong trình duyệt dưới dạng chữ thường. Chỉ bật trên máy cá nhân của bạn. Mặc định chỉ nhớ tên mạng.",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"JoinQR tạo mã QR chứa thông tin Wi-Fi (tên mạng, mật khẩu, loại bảo mật) theo định dạng chuẩn mà camera điện thoại đọc được, để khách chỉ cần quét là kết nối. Mã QR được tạo ngay trên máy bạn bằng mã nguồn có sẵn trong trang, không gửi mật khẩu lên mạng và không dùng thư viện bên ngoài. Bạn có thể tải ảnh PNG, in ra dán ở quán hoặc nhà, hoặc chia sẻ. Nên cân nhắc dùng mạng khách (guest) khi chia sẻ cho nhiều người."},
+en:{sub:"Make a QR code so friends can scan to join your Wi-Fi without reading out the password",ssid:"Wi-Fi network name (SSID)",pass:"Wi-Fi password",sec:"Security type",secWPA:"WPA / WPA2 / WPA3 (common)",secWEP:"WEP (old)",secNone:"No password",hidden:"Hidden network",
+ cap:"Scan to join Wi-Fi",empty:"Enter the network name to create a QR code",dl:"⬇ Download PNG",print:"🖨 Print",share:"📤 Share",saved:"Image saved",
+ wSsid:"The network name is over 32 bytes; some devices won't connect.",wWpa:"A WPA password must be 8 to 63 characters.",wWep:"A WEP key must be 5 or 13 characters (or 10 or 26 hex digits).",wBig:"The content is too long for a QR code.",
+ tips:"<b>How to use:</b> open the phone camera and point it at the code. Most recent iPhones and Android phones will show a join button.<br><b>Security note:</b> anyone with the QR code can join your Wi-Fi, so only share it with people you trust. The password is processed on your device only and never sent anywhere.",
+ main:"Create",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",ecc:"QR error correction",hEcc:"Higher levels add more dots but still scan when dirty or scratched. M is a balanced choice.",rem:"Remember password on this device",hRem:"The password is stored in your browser as plain text. Only turn this on for your own device. By default only the network name is remembered.",snd:"Sound",vol:"Volume",
+ atext:"JoinQR creates a QR code holding your Wi-Fi details (name, password, security type) in the standard format phone cameras can read, so guests just scan to connect. The code is generated on your device by code built into this page, so the password is never uploaded and no outside library is used. You can download a PNG, print it for your cafe or home, or share it. Consider using a guest network when sharing with many people."},
+ja:{sub:"QRコードを作って、パスワードを読み上げずにWi-Fiへ接続",ssid:"Wi-Fiネットワーク名（SSID）",pass:"Wi-Fiパスワード",sec:"セキュリティ方式",secWPA:"WPA / WPA2 / WPA3（一般的）",secWEP:"WEP（旧式）",secNone:"パスワードなし",hidden:"ステルスネットワーク",
+ cap:"スキャンしてWi-Fiに接続",empty:"ネットワーク名を入力するとQRコードを作成します",dl:"⬇ PNGを保存",print:"🖨 印刷",share:"📤 共有",saved:"画像を保存しました",
+ wSsid:"ネットワーク名が32バイトを超えています。接続できない機器があります。",wWpa:"WPAのパスワードは8〜63文字です。",wWep:"WEPキーは5または13文字（または10、26桁の16進数）です。",wBig:"QRコードにするには内容が長すぎます。",
+ tips:"<b>使い方：</b>スマホのカメラでコードを写してください。最近のiPhoneやAndroidなら接続ボタンが表示されます。<br><b>セキュリティ：</b>QRコードを持つ人は誰でもWi-Fiに接続できるため、信頼できる人とだけ共有してください。パスワードは端末内でのみ処理され、送信されません。",
+ main:"作成",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",ecc:"QRの誤り訂正レベル",hEcc:"高いほどドットが増えますが、汚れや傷があっても読み取れます。Mはバランス型です。",rem:"この端末にパスワードを保存",hRem:"パスワードは平文でブラウザに保存されます。自分の端末でのみオンにしてください。初期設定ではネットワーク名のみ保存します。",snd:"サウンド",vol:"音量",
+ atext:"JoinQRは、Wi-Fi情報（名前・パスワード・方式）をスマホのカメラが読める標準形式のQRコードにします。ゲストはスキャンするだけで接続できます。コードはこのページ内のプログラムで端末上で生成され、パスワードはアップロードされず、外部ライブラリも使いません。PNG保存、印刷、共有ができます。多人数に共有する場合はゲスト用ネットワークの利用をおすすめします。"},
+es:{sub:"Crea un código QR para que tus amigos se conecten al Wi-Fi sin dictar la contraseña",ssid:"Nombre de la red Wi-Fi (SSID)",pass:"Contraseña del Wi-Fi",sec:"Tipo de seguridad",secWPA:"WPA / WPA2 / WPA3 (habitual)",secWEP:"WEP (antiguo)",secNone:"Sin contraseña",hidden:"Red oculta",
+ cap:"Escanea para conectarte al Wi-Fi",empty:"Escribe el nombre de la red para crear el código QR",dl:"⬇ Descargar PNG",print:"🖨 Imprimir",share:"📤 Compartir",saved:"Imagen guardada",
+ wSsid:"El nombre de red supera 32 bytes; algunos dispositivos no se conectarán.",wWpa:"Una contraseña WPA debe tener de 8 a 63 caracteres.",wWep:"Una clave WEP debe tener 5 o 13 caracteres (o 10 o 26 dígitos hex).",wBig:"El contenido es demasiado largo para un código QR.",
+ tips:"<b>Cómo usarlo:</b> abre la cámara del móvil y apunta al código. La mayoría de iPhone y Android recientes mostrarán un botón para conectarse.<br><b>Seguridad:</b> cualquiera con el código QR puede entrar en tu Wi-Fi, así que compártelo solo con gente de confianza. La contraseña se procesa solo en tu dispositivo y no se envía a ningún sitio.",
+ main:"Crear",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",ecc:"Corrección de errores QR",hEcc:"Los niveles altos añaden más puntos pero se leen aunque esté sucio o rayado. M es equilibrado.",rem:"Recordar la contraseña en este dispositivo",hRem:"La contraseña se guarda en el navegador como texto plano. Actívalo solo en tu dispositivo. Por defecto solo se recuerda el nombre de la red.",snd:"Sonido",vol:"Volumen",
+ atext:"JoinQR crea un código QR con los datos de tu Wi-Fi (nombre, contraseña, tipo de seguridad) en el formato estándar que leen las cámaras de los móviles, para que los invitados se conecten con solo escanear. El código se genera en tu dispositivo con código incluido en esta página, así que la contraseña no se sube y no se usa ninguna biblioteca externa. Puedes descargar un PNG, imprimirlo o compartirlo. Si lo compartes con mucha gente, valora usar una red de invitados."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,wq:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.wq=Object.assign({ssid:"",pass:"",sec:"WPA",hidden:false,remember:false,ecc:"M"},S.wq||{});
+if(!T[S.lang])S.lang="en";
+const W=S.wq;
+if(!W.remember)W.pass="";
+const save=()=>{
+  const keep=Object.assign({},W);if(!W.remember)keep.pass="";
+  const copy=Object.assign({},S,{wq:keep});
+  try{localStorage.setItem("gbconv",JSON.stringify(copy))}catch(e){}
+};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1700)}
+
+/* ---------- nội dung QR Wi-Fi ---------- */
+const escW=s=>s.replace(/([\\;,:"])/g,"\\$1");
+function payload(){
+  let p="WIFI:T:"+W.sec+";S:"+escW(W.ssid)+";";
+  if(W.sec!=="nopass")p+="P:"+escW(W.pass)+";";
+  if(W.hidden)p+="H:true;";
+  return p+";";
+}
+const bytesLen=s=>new TextEncoder().encode(s).length;
+function warnings(){
+  const t=T[S.lang],w=[];
+  if(bytesLen(W.ssid)>32)w.push(t.wSsid);
+  if(W.sec==="WPA"&&W.pass&&(W.pass.length<8||bytesLen(W.pass)>63))w.push(t.wWpa);
+  if(W.sec==="WEP"&&W.pass){
+    const n=W.pass.length,hex=/^[0-9a-fA-F]+$/.test(W.pass);
+    if(!(n===5||n===13||((n===10||n===26)&&hex)))w.push(t.wWep);
+  }
+  return w;
+}
+
+/* ---------- vẽ QR ---------- */
+function paint(cv,qr,scale,quiet){
+  const n=qr.size,px=(n+2*quiet)*scale;
+  cv.width=px;cv.height=px;
+  const g=cv.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,px,px);
+  g.fillStyle="#000";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.modules[y][x])g.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+}
+let cur=null;
+function render(){
+  const t=T[S.lang],ws=warnings();
+  $("warn").innerHTML=ws.map(x=>`<div class="warn">⚠️ ${esc(x)}</div>`).join("");
+  const has=!!W.ssid;
+  $("qwrap").style.display=has?"":"none";
+  $("acts").style.display=has?"":"none";
+  $("qempty").style.display=has?"none":"";
+  cur=null;
+  if(!has)return;
+  try{
+    cur=QR.encode(payload(),W.ecc);
+    const sc=Math.max(6,Math.floor(720/(cur.size+8)));
+    paint($("qr"),cur,sc,4);
+    $("qcap").textContent=W.ssid;
+    $("qsub").textContent=t.cap;
+  }catch(e){
+    $("qwrap").style.display="none";$("acts").style.display="none";$("qempty").style.display="";$("qempty").textContent=t.wBig;
+  }
+}
+
+/* PNG có chú thích tên mạng bên dưới */
+function makePNG(cb){
+  if(!cur)return;
+  const quiet=4,sc=Math.max(8,Math.floor(900/(cur.size+8))),qpx=(cur.size+2*quiet)*sc,capH=Math.round(qpx*.16);
+  const cv=document.createElement("canvas");cv.width=qpx;cv.height=qpx+capH;
+  const g=cv.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+  g.fillStyle="#000";
+  for(let y=0;y<cur.size;y++)for(let x=0;x<cur.size;x++)if(cur.modules[y][x])g.fillRect((x+quiet)*sc,(y+quiet)*sc,sc,sc);
+  g.textAlign="center";g.textBaseline="middle";
+  let fs=Math.round(capH*.42);
+  const label="Wi-Fi: "+W.ssid;
+  do{g.font=`bold ${fs}px system-ui,-apple-system,Segoe UI,Roboto,sans-serif`;fs-=2}while(g.measureText(label).width>qpx*.92&&fs>12);
+  g.fillStyle="#111";g.fillText(label,qpx/2,qpx+capH*.42);
+  g.font=`${Math.round(capH*.26)}px system-ui,sans-serif`;g.fillStyle="#555";
+  g.fillText(T[S.lang].cap,qpx/2,qpx+capH*.78);
+  cv.toBlob(cb,"image/png");
+}
+const fileName=()=>"wifi-"+(W.ssid.replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,30)||"qr")+".png";
+$("b-dl").onclick=()=>makePNG(blob=>{
+  if(!blob)return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName();
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  beep(880,.07);toast("✔ "+T[S.lang].saved);
+});
+$("b-print").onclick=()=>{beep(700);window.print()};
+$("b-share").onclick=()=>makePNG(async blob=>{
+  if(!blob)return;
+  try{await navigator.share({files:[new File([blob],fileName(),{type:"image/png"})],title:"Wi-Fi "+W.ssid});beep(880,.07)}catch(e){}
+});
+(function(){
+  try{
+    const f=new File([new Blob(["x"])],"a.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))$("b-share").style.display="";
+  }catch(e){}
+})();
+
+/* ---------- giao diện ---------- */
+function syncSec(){
+  $("w-pass").style.display=W.sec==="nopass"?"none":"";
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="JoinQR";
+  const m={sub:"sub","l-ssid":"ssid","l-pass":"pass","l-sec":"sec","l-hidden":"hidden","b-dl":"dl","b-print":"print","b-share":"share","qempty":"empty","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-ecc":"ecc","h-ecc":"hEcc","s-rem":"rem","h-rem":"hRem","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("tips").innerHTML=t.tips;
+  const so=$("sec").options;so[0].text=t.secWPA;so[1].text=t.secWEP;so[2].text=t.secNone;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  syncSec();render();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("ssid").value=W.ssid;$("pass").value=W.pass;$("sec").value=W.sec;$("hidden").checked=W.hidden;
+$("lang").value=S.lang;$("theme").value=S.theme;$("ecc").value=W.ecc;$("rem").checked=W.remember;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+$("ssid").oninput=e=>{W.ssid=e.target.value;save();render()};
+$("pass").oninput=e=>{W.pass=e.target.value;save();render()};
+$("sec").onchange=e=>{W.sec=e.target.value;save();beep(520);syncSec();render()};
+$("hidden").onchange=e=>{W.hidden=e.target.checked;save();beep(780);render()};
+$("eye").onclick=()=>{const p=$("pass"),show=p.type==="password";p.type=show?"text":"password";$("eye").textContent=show?"🙈":"👁";beep(600)};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("ecc").onchange=e=>{W.ecc=e.target.value;save();beep(520);render()};
+$("rem").onchange=e=>{W.remember=e.target.checked;save();beep(780)};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>JoinQR · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
