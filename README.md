@@ -23,6 +23,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 📊 **GoalBar** | Tính % hoàn thành, số còn lại, thanh tiến độ; lưu nhiều mục tiêu trong trình duyệt, có hạn chót và sao lưu/khôi phục. | `goalbar.html` |
 | 👕 **FitSwap** | Đổi size quần áo, giày dép giữa cỡ chữ (XS–XL), US/UK/EU và chiều dài bàn chân (cm). | `fitswap.html` |
 | 📶 **JoinQR** | Tạo mã QR chia sẻ Wi-Fi (tên mạng, mật khẩu, WPA/WEP), tải PNG hoặc in; chạy hoàn toàn trên máy, không gửi mật khẩu đi đâu. | `joinqr.html` |
+| 🔳 **QuickQR** | Tạo mã QR từ link, văn bản, điện thoại, email hoặc thông tin chuyển khoản (chuẩn VietQR); tải PNG/SVG, in, chia sẻ. | `quickqr.html` |
 
 ## 🌟 Tính năng chung
 
@@ -53,6 +54,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── goalbar.html     Công cụ GoalBar
 ├── fitswap.html     Công cụ FitSwap
 ├── joinqr.html      Công cụ JoinQR
+├── quickqr.html     Công cụ QuickQR
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md

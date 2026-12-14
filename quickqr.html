@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>QuickQR · Tạo mã QR nhanh</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=url],input[type=email],input[type=tel],input[type=number],input:not([type]),select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.types{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 6px;scrollbar-width:none}
+.types::-webkit-scrollbar{display:none}
+.tp{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.88rem;padding:9px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.tp.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:600}
+.form{display:none}.form.on{display:block}
+.hint{margin-top:8px;font-size:.78rem;color:var(--muted);line-height:1.5}
+.hint a{color:var(--accent);text-decoration:none}.hint a:hover{text-decoration:underline}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+.warn{margin-top:10px;font-size:.82rem;color:#c77a0a;background:rgba(240,150,30,.14);padding:8px 12px;border-radius:10px;line-height:1.45}
+#qrcard{text-align:center}
+.qbox{display:inline-block;background:#fff;border-radius:18px;padding:10px;box-shadow:0 10px 28px rgba(40,60,120,.18);line-height:0}
+#qr{width:min(100%,320px);height:auto;aspect-ratio:1;image-rendering:pixelated;display:block}
+.qempty{padding:36px 12px;color:var(--muted);font-size:.92rem}
+.qcap{margin-top:12px;line-height:1.45;word-break:break-word}
+.qcap b{display:block;font-size:1.02rem}
+.qcap span{display:block;color:var(--muted);font-size:.86rem}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:12px 10px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sethint{font-size:.78rem;color:var(--muted);line-height:1.45;margin:-6px 0 10px}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.types{flex-wrap:wrap;overflow:visible;margin:0 0 12px;padding:2px 0 6px}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+@media print{
+body *{visibility:hidden}
+#qrcard,#qrcard *{visibility:visible}
+#qrcard{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0;background:#fff;color:#000}
+#qrcard .acts{display:none}
+.qbox{box-shadow:none}
+.qcap span{color:#333}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🔳</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="types" id="types">
+      <button class="tp on" data-t="link"><span>🔗</span><span id="t-link"></span></button>
+      <button class="tp" data-t="text"><span>📝</span><span id="t-text"></span></button>
+      <button class="tp" data-t="bank"><span>🏦</span><span id="t-bank"></span></button>
+      <button class="tp" data-t="phone"><span>📞</span><span id="t-phone"></span></button>
+      <button class="tp" data-t="email"><span>✉️</span><span id="t-email"></span></button>
+    </div>
+
+    <div class="card">
+      <div class="form on" id="f-link">
+        <label for="url" id="l-url"></label>
+        <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com">
+      </div>
+
+      <div class="form" id="f-text">
+        <label for="txt" id="l-txt"></label>
+        <textarea id="txt" spellcheck="false"></textarea>
+      </div>
+
+      <div class="form" id="f-bank">
+        <label for="bank" id="l-bank"></label>
+        <select id="bank"></select>
+        <div id="w-bin" style="display:none"><label for="bin" id="l-bin" class="gap"></label><input id="bin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><div class="hint" id="h-bin"></div></div>
+        <label for="acc" id="l-acc" class="gap"></label>
+        <input id="acc" type="text" inputmode="numeric" maxlength="19" autocomplete="off">
+        <label for="aname" id="l-aname" class="gap"></label>
+        <input id="aname" type="text" maxlength="40" autocomplete="off">
+        <div class="two gap">
+          <div><label for="amt" id="l-amt"></label><input id="amt" type="text" inputmode="numeric" maxlength="13" autocomplete="off"></div>
+          <div><label for="desc" id="l-desc"></label><input id="desc" type="text" maxlength="40" autocomplete="off"></div>
+        </div>
+        <div class="hint" id="h-amt"></div>
+        <div class="hint" id="h-bank"></div>
+      </div>
+
+      <div class="form" id="f-phone">
+        <label for="tel" id="l-tel"></label>
+        <input id="tel" type="tel" inputmode="tel" autocomplete="off">
+      </div>
+
+      <div class="form" id="f-email">
+        <label for="mail" id="l-mail"></label>
+        <input id="mail" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="row gap"><span id="l-cap"></span><label class="sw"><input type="checkbox" id="capsw"><span></span></label></div>
+      <div id="warn"></div>
+    </div>
+
+    <div class="card" id="qrcard">
+      <div id="qwrap">
+        <div class="qbox"><canvas id="qr"></canvas></div>
+        <div class="qcap" id="qcap"></div>
+      </div>
+      <div class="qempty" id="qempty"></div>
+      <div class="acts" id="acts">
+        <button class="btn" id="b-png"></button>
+        <button class="btn ghost" id="b-svg"></button>
+        <button class="btn ghost" id="b-print"></button>
+        <button class="btn ghost" id="b-share" style="display:none"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-ecc"></span>
+        <select id="ecc"><option value="L">L</option><option value="M">M</option><option value="Q">Q</option><option value="H">H</option></select></div>
+      <div class="sethint" id="h-ecc"></div>
+      <div class="set"><span id="s-px"></span>
+        <select id="px"><option value="512">512 px</option><option value="1024">1024 px</option><option value="2048">2048 px</option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🔳</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+/* Bộ mã hóa QR tối giản: chế độ byte (UTF-8), phiên bản 1-40, mức sửa lỗi L/M/Q/H. */
+const QR=(function(){
+  const ECC_CPB=[
+    [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NUM_BLK=[
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+  const ORD={L:0,M:1,Q:2,H:3},FMT=[1,0,3,2];
+
+  function rawModules(v){
+    let r=(16*v+128)*v+64;
+    if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}
+    return r;
+  }
+  const dataCw=(v,e)=>Math.floor(rawModules(v)/8)-ECC_CPB[e][v]*NUM_BLK[e][v];
+  const gfMul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  function rsDivisor(deg){
+    const r=new Array(deg).fill(0);r[deg-1]=1;let root=1;
+    for(let i=0;i<deg;i++){
+      for(let j=0;j<deg;j++){r[j]=gfMul(r[j],root);if(j+1<deg)r[j]^=r[j+1]}
+      root=gfMul(root,2);
+    }
+    return r;
+  }
+  function rsRemainder(data,div){
+    const r=div.map(()=>0);
+    for(const b of data){
+      const f=b^r.shift();r.push(0);
+      div.forEach((c,i)=>{r[i]^=gfMul(c,f)});
+    }
+    return r;
+  }
+  function interleave(data,v,e){
+    const nb=NUM_BLK[e][v],eccLen=ECC_CPB[e][v],raw=Math.floor(rawModules(v)/8);
+    const nShort=nb-raw%nb,shortLen=Math.floor(raw/nb);
+    const blocks=[],div=rsDivisor(eccLen);
+    for(let i=0,k=0;i<nb;i++){
+      const dat=data.slice(k,k+shortLen-eccLen+(i<nShort?0:1));k+=dat.length;
+      const ecc=rsRemainder(dat,div);
+      if(i<nShort)dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const out=[];
+    for(let i=0;i<blocks[0].length;i++)
+      blocks.forEach((b,j)=>{if(i!==shortLen-eccLen||j>=nShort)out.push(b[i])});
+    return out;
+  }
+  const bit=(x,i)=>((x>>>i)&1)!==0;
+
+  function encode(text,eccName){
+    const e=ORD[eccName||"M"],bytes=Array.from(new TextEncoder().encode(text));
+    let v,ccBits;
+    for(v=1;;v++){
+      ccBits=v<=9?8:16;
+      if(4+ccBits+bytes.length*8<=dataCw(v,e)*8)break;
+      if(v>=40)throw new Error("too long");
+    }
+    const bits=[];
+    const push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    push(4,4);push(bytes.length,ccBits);bytes.forEach(b=>push(b,8));
+    const cap=dataCw(v,e)*8;
+    push(0,Math.min(4,cap-bits.length));push(0,(8-bits.length%8)%8);
+    for(let pad=0xEC;bits.length<cap;pad^=0xEC^0x11)push(pad,8);
+    const data=[];
+    for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+    const all=interleave(data,v,e);
+
+    const size=v*4+17;
+    const mod=Array.from({length:size},()=>new Array(size).fill(false));
+    const fn=Array.from({length:size},()=>new Array(size).fill(false));
+    const setFn=(x,y,d)=>{mod[y][x]=d;fn[y][x]=true};
+
+    for(let i=0;i<size;i++){setFn(6,i,i%2===0);setFn(i,6,i%2===0)}
+    const finder=(cx,cy)=>{
+      for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+        const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;
+        if(x>=0&&x<size&&y>=0&&y<size)setFn(x,y,d!==2&&d!==4);
+      }
+    };
+    finder(3,3);finder(size-4,3);finder(3,size-4);
+    let pos=[];
+    if(v>1){
+      const n=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2;
+      pos=[6];for(let p=size-7;pos.length<n;p-=step)pos.splice(1,0,p);
+    }
+    pos.forEach((py,i)=>pos.forEach((px,j)=>{
+      if((i===0&&j===0)||(i===0&&j===pos.length-1)||(i===pos.length-1&&j===0))return;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setFn(px+dx,py+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }));
+    const drawFormat=m=>{
+      const d=(FMT[e]<<3)|m;let rem=d;
+      for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+      const b=((d<<10)|rem)^0x5412;
+      for(let i=0;i<=5;i++)setFn(8,i,bit(b,i));
+      setFn(8,7,bit(b,6));setFn(8,8,bit(b,7));setFn(7,8,bit(b,8));
+      for(let i=9;i<15;i++)setFn(14-i,8,bit(b,i));
+      for(let i=0;i<8;i++)setFn(size-1-i,8,bit(b,i));
+      for(let i=8;i<15;i++)setFn(8,size-15+i,bit(b,i));
+      setFn(8,size-8,true);
+    };
+    drawFormat(0);
+    if(v>=7){
+      let rem=v;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);
+      const b=(v<<12)|rem;
+      for(let i=0;i<18;i++){const c=bit(b,i),a=size-11+i%3,bb=Math.floor(i/3);setFn(a,bb,c);setFn(bb,a,c)}
+    }
+    /* đặt dữ liệu theo đường zigzag */
+    let k=0;
+    for(let right=size-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+        if(!fn[y][x]&&k<all.length*8){mod[y][x]=bit(all[k>>>3],7-(k&7));k++}
+      }
+    }
+    const applyMask=m=>{
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        let inv;
+        switch(m){
+          case 0:inv=(x+y)%2===0;break;
+          case 1:inv=y%2===0;break;
+          case 2:inv=x%3===0;break;
+          case 3:inv=(x+y)%3===0;break;
+          case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;
+          case 5:inv=x*y%2+x*y%3===0;break;
+          case 6:inv=(x*y%2+x*y%3)%2===0;break;
+          default:inv=((x+y)%2+x*y%3)%2===0;
+        }
+        if(!fn[y][x]&&inv)mod[y][x]=!mod[y][x];
+      }
+    };
+    const countPat=(s,p)=>{let n=0,i=s.indexOf(p);while(i>=0){n++;i=s.indexOf(p,i+1)}return n};
+    const penalty=()=>{
+      let r=0;
+      const scan=line=>{
+        let p=0,run=1;
+        for(let i=1;i<size;i++){if(line[i]===line[i-1])run++;else{if(run>=5)p+=run-2;run=1}}
+        if(run>=5)p+=run-2;
+        const s=line.map(b=>b?"1":"0").join("");
+        p+=40*(countPat(s,"10111010000")+countPat(s,"00001011101"));
+        return p;
+      };
+      for(let y=0;y<size;y++)r+=scan(mod[y]);
+      for(let x=0;x<size;x++)r+=scan(mod.map(row=>row[x]));
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){
+        const c=mod[y][x];if(c===mod[y][x+1]&&c===mod[y+1][x]&&c===mod[y+1][x+1])r+=3;
+      }
+      let dark=0;mod.forEach(row=>row.forEach(c=>{if(c)dark++}));
+      r+=(Math.ceil(Math.abs(dark*20-size*size*10)/(size*size))-1)*10;
+      return r;
+    };
+    let best=0,bestP=Infinity;
+    for(let m=0;m<8;m++){
+      applyMask(m);drawFormat(m);
+      const p=penalty();if(p<bestP){bestP=p;best=m}
+      applyMask(m);
+    }
+    applyMask(best);drawFormat(best);
+    return {size,version:v,mask:best,modules:mod,bytes:bytes.length};
+  }
+  const maxBytes=(v,e)=>Math.floor((dataCw(v,ORD[e])*8-4-(v<=9?8:16))/8);
+  return {encode,maxBytes};
+})();
+
+</script>
+<script>
+const T={
+vi:{sub:"Nhập link, văn bản hoặc thông tin chuyển khoản để tạo mã QR và tải về ngay",
+ link:"Link",text:"Văn bản",bank:"Chuyển khoản",phone:"Điện thoại",email:"Email",
+ url:"Đường dẫn (link)",txt:"Nội dung văn bản",bankL:"Ngân hàng",bin:"Mã BIN ngân hàng (6 số)",hBin:"Tra mã BIN tại trang của Ngân hàng Nhà nước:",acc:"Số tài khoản",aname:"Tên chủ tài khoản (hiện trên ảnh, không bắt buộc)",amt:"Số tiền VND (không bắt buộc)",desc:"Nội dung chuyển khoản (không bắt buộc)",
+ hAmt:"Để trống số tiền thì người quét tự nhập. Nội dung được bỏ dấu và tối đa 25 ký tự để các app ngân hàng đọc được.",hBank:"Mã tuân theo chuẩn VietQR (NAPAS), quét được bằng app ngân hàng và ví hỗ trợ VietQR. Hãy quét thử và kiểm tra đúng tên người nhận trước khi chia sẻ.",otherBank:"Khác (nhập mã BIN)",
+ tel:"Số điện thoại",mail:"Địa chỉ email",capSw:"Thêm chú thích dưới mã khi tải ảnh",empty:"Nhập nội dung để tạo mã QR",
+ png:"⬇ PNG",svg:"⬇ SVG",print:"🖨 In",share:"📤 Chia sẻ",saved:"Đã lưu ảnh",
+ wSpace:"Link có khoảng trắng, hãy kiểm tra lại.",wAcc:"Số tài khoản thường gồm 6 đến 19 chữ số.",wBin:"Mã BIN gồm đúng 6 chữ số.",wDesc:"Nội dung dài hơn 25 ký tự sẽ bị cắt bớt.",wMail:"Địa chỉ email chưa hợp lệ.",wBig:"Nội dung quá dài để tạo mã QR.",
+ main:"Tạo mã",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",ecc:"Độ bền mã QR",hEcc:"Mức cao hơn thì mã nhiều chấm hơn nhưng vẫn quét được khi bị bẩn hoặc xước. M là mức cân bằng.",px:"Kích thước ảnh PNG",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"QuickQR tạo mã QR từ link, văn bản, số điện thoại, email hoặc thông tin chuyển khoản ngân hàng theo chuẩn VietQR. Mã được tạo ngay trên máy bạn, không gửi nội dung lên mạng và không dùng thư viện bên ngoài. Bạn có thể tải ảnh PNG, tải SVG (vector, in to không bị vỡ), in hoặc chia sẻ. Với chuyển khoản, hãy luôn quét thử bằng app ngân hàng trước khi dùng thật."},
+en:{sub:"Enter a link, text or bank transfer details to make a QR code and download it instantly",
+ link:"Link",text:"Text",bank:"Bank transfer",phone:"Phone",email:"Email",
+ url:"Web address (link)",txt:"Text content",bankL:"Bank",bin:"Bank BIN code (6 digits)",hBin:"Look up BIN codes on the State Bank of Vietnam site:",acc:"Account number",aname:"Account holder name (shown on the image, optional)",amt:"Amount in VND (optional)",desc:"Transfer note (optional)",
+ hAmt:"Leave the amount empty so the scanner enters it. The note is stripped of accents and capped at 25 characters so banking apps can read it.",hBank:"The code follows the VietQR (NAPAS) standard and scans in banking apps and wallets that support VietQR. Test-scan it and check the recipient name before sharing.",otherBank:"Other (enter BIN code)",
+ tel:"Phone number",mail:"Email address",capSw:"Add a caption under the code in downloads",empty:"Enter some content to create a QR code",
+ png:"⬇ PNG",svg:"⬇ SVG",print:"🖨 Print",share:"📤 Share",saved:"Image saved",
+ wSpace:"The link contains spaces, please check it.",wAcc:"Account numbers are usually 6 to 19 digits.",wBin:"A BIN code has exactly 6 digits.",wDesc:"A note over 25 characters will be cut.",wMail:"The email address looks invalid.",wBig:"The content is too long for a QR code.",
+ main:"Create",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",ecc:"QR error correction",hEcc:"Higher levels add more dots but still scan when dirty or scratched. M is a balanced choice.",px:"PNG image size",snd:"Sound",vol:"Volume",
+ atext:"QuickQR creates QR codes from a link, text, phone number, email or bank transfer details in the VietQR standard. Codes are generated on your device, nothing is uploaded and no outside library is used. You can download a PNG, an SVG (vector, stays sharp when printed large), print it or share it. For bank transfers, always test-scan with your banking app before real use."},
+ja:{sub:"リンク・テキスト・振込情報を入力してQRコードを作成、すぐ保存",
+ link:"リンク",text:"テキスト",bank:"銀行振込",phone:"電話",email:"メール",
+ url:"URL（リンク）",txt:"テキスト内容",bankL:"銀行",bin:"銀行BINコード（6桁）",hBin:"BINコードはベトナム国家銀行のサイトで確認できます：",acc:"口座番号",aname:"口座名義（画像に表示、任意）",amt:"金額（VND、任意）",desc:"振込メモ（任意）",
+ hAmt:"金額を空欄にすると読み取った人が入力します。メモはアクセント記号を除去し25文字までに制限されます。",hBank:"このコードはVietQR（NAPAS）規格に準拠し、VietQR対応の銀行アプリやウォレットで読み取れます。共有前に必ず試し読みして受取人名を確認してください。",otherBank:"その他（BINコードを入力）",
+ tel:"電話番号",mail:"メールアドレス",capSw:"保存画像にキャプションを追加",empty:"内容を入力するとQRコードを作成します",
+ png:"⬇ PNG",svg:"⬇ SVG",print:"🖨 印刷",share:"📤 共有",saved:"画像を保存しました",
+ wSpace:"リンクに空白が含まれています。",wAcc:"口座番号は通常6〜19桁です。",wBin:"BINコードは6桁です。",wDesc:"25文字を超えるメモは切り捨てられます。",wMail:"メールアドレスが正しくありません。",wBig:"QRコードにするには内容が長すぎます。",
+ main:"作成",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",ecc:"QRの誤り訂正レベル",hEcc:"高いほどドットが増えますが、汚れや傷があっても読み取れます。Mはバランス型です。",px:"PNG画像サイズ",snd:"サウンド",vol:"音量",
+ atext:"QuickQRは、リンク、テキスト、電話番号、メール、VietQR規格の銀行振込情報からQRコードを作成します。コードは端末上で生成され、内容は送信されず外部ライブラリも使いません。PNG、SVG（ベクター）の保存、印刷、共有ができます。銀行振込は実際に使う前に必ず銀行アプリで試し読みしてください。"},
+es:{sub:"Introduce un enlace, texto o datos de transferencia para crear un QR y descargarlo al instante",
+ link:"Enlace",text:"Texto",bank:"Transferencia",phone:"Teléfono",email:"Email",
+ url:"Dirección web (enlace)",txt:"Contenido del texto",bankL:"Banco",bin:"Código BIN del banco (6 dígitos)",hBin:"Consulta los códigos BIN en la web del Banco Estatal de Vietnam:",acc:"Número de cuenta",aname:"Titular de la cuenta (se muestra en la imagen, opcional)",amt:"Importe en VND (opcional)",desc:"Concepto (opcional)",
+ hAmt:"Si dejas el importe vacío, lo introduce quien escanea. El concepto se escribe sin acentos y con un máximo de 25 caracteres para que las apps lo lean.",hBank:"El código sigue el estándar VietQR (NAPAS) y se lee en apps bancarias y monederos compatibles. Pruébalo y comprueba el nombre del destinatario antes de compartirlo.",otherBank:"Otro (introduce el BIN)",
+ tel:"Número de teléfono",mail:"Correo electrónico",capSw:"Añadir un pie bajo el código al descargar",empty:"Escribe algo para crear el código QR",
+ png:"⬇ PNG",svg:"⬇ SVG",print:"🖨 Imprimir",share:"📤 Compartir",saved:"Imagen guardada",
+ wSpace:"El enlace tiene espacios, revísalo.",wAcc:"Los números de cuenta suelen tener de 6 a 19 dígitos.",wBin:"Un código BIN tiene exactamente 6 dígitos.",wDesc:"Un concepto de más de 25 caracteres se recortará.",wMail:"El correo no parece válido.",wBig:"El contenido es demasiado largo para un código QR.",
+ main:"Crear",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",ecc:"Corrección de errores QR",hEcc:"Los niveles altos añaden más puntos pero se leen aunque esté sucio o rayado. M es equilibrado.",px:"Tamaño de la imagen PNG",snd:"Sonido",vol:"Volumen",
+ atext:"QuickQR crea códigos QR a partir de un enlace, texto, teléfono, email o datos de transferencia bancaria en el estándar VietQR. Los códigos se generan en tu dispositivo, no se sube nada y no se usa ninguna biblioteca externa. Puedes descargar PNG, SVG (vectorial, nítido al imprimir en grande), imprimir o compartir. En transferencias, prueba siempre con tu app bancaria antes de usarlo."}
+};
+/* Mã BIN đã đối chiếu với nhiều nguồn công khai (NHNN, NAPAS, tài liệu VietQR). Ngân hàng khác: nhập tay. */
+const BANKS=[["VCB","Vietcombank","970436"],["ICB","VietinBank","970415"],["BIDV","BIDV","970418"],["VBA","Agribank","970405"],["TCB","Techcombank","970407"],["MB","MB Bank","970422"],["ACB","ACB","970416"],["VPB","VPBank","970432"],["TPB","TPBank","970423"],["STB","Sacombank","970403"],["VIB","VIB","970441"],["HDB","HDBank","970437"],["MSB","MSB","970426"],["DAB","DongA Bank","970406"],["BAB","Bac A Bank","970409"],["ABB","ABBANK","970425"],["NCB","NCB","970419"],["CIMB","CIMB Việt Nam","422589"]];
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+
+let S={lang:"vi",theme:"auto",ecc:"M",px:"1024",snd:true,vol:50,qk:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.qk=Object.assign({type:"link",url:"",txt:"",bank:"VCB",bin:"",acc:"",aname:"",amt:"",desc:"",tel:"",mail:"",cap:true},S.qk||{});
+if(!T[S.lang])S.lang="en";
+const K=S.qk;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1700)}
+
+/* ---------- VietQR (chuẩn NAPAS / EMVCo) ---------- */
+function crc16(s){
+  let c=0xFFFF;
+  for(const ch of new TextEncoder().encode(s)){
+    c^=ch<<8;
+    for(let i=0;i<8;i++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);
+    c&=0xFFFF;
+  }
+  return c.toString(16).toUpperCase().padStart(4,"0");
+}
+const tlv=(id,v)=>id+String(v.length).padStart(2,"0")+v;
+const noAccent=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^A-Za-z0-9 .,_\-]/g,"").replace(/\s+/g," ").trim();
+function vietqr(bin,acc,amount,desc){
+  const mai=tlv("00","A000000727")+tlv("01",tlv("00",bin)+tlv("01",acc))+tlv("02","QRIBFTTA");
+  let p=tlv("00","01")+tlv("01",amount?"12":"11")+tlv("38",mai)+tlv("53","704");
+  if(amount)p+=tlv("54",String(amount));
+  p+=tlv("58","VN");
+  if(desc)p+=tlv("62",tlv("08",desc));
+  p+="6304";
+  return p+crc16(p);
+}
+const fmtVND=n=>(+n).toLocaleString(loc())+" ₫";
+const bankInfo=()=>{
+  if(K.bank==="OTHER")return {name:T[S.lang].otherBank.split(" (")[0],bin:K.bin.replace(/\D/g,"")};
+  const b=BANKS.find(x=>x[0]===K.bank)||BANKS[0];
+  return {name:b[1],bin:b[2]};
+};
+
+/* ---------- nội dung & chú thích theo loại ---------- */
+function build(){
+  const t=T[S.lang],w=[];
+  let text="",lines=[];
+  switch(K.type){
+    case "link":{
+      let u=K.url.trim();
+      if(u){
+        if(!/^[a-z][a-z0-9+.\-]*:/i.test(u))u="https://"+u;
+        if(/\s/.test(u))w.push(t.wSpace);
+        text=u;lines=[{b:true,t:u.replace(/^https?:\/\//i,"")}];
+      }
+      break;}
+    case "text":
+      text=K.txt;
+      if(text.trim())lines=[{b:true,t:text.trim().split(/\r?\n/)[0]}];
+      else text="";
+      break;
+    case "phone":{
+      const n=K.tel.replace(/[^\d+]/g,"");
+      if(n){text="tel:"+n;lines=[{b:true,t:K.tel.trim()}]}
+      break;}
+    case "email":{
+      const m=K.mail.trim();
+      if(m){
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))w.push(t.wMail);
+        text="mailto:"+m;lines=[{b:true,t:m}];
+      }
+      break;}
+    case "bank":{
+      const bk=bankInfo(),acc=K.acc.replace(/\D/g,""),amt=K.amt.replace(/\D/g,"").replace(/^0+/,"");
+      const d=noAccent(K.desc);
+      if(acc){
+        if(bk.bin.length!==6){w.push(t.wBin)}
+        else{
+          if(acc.length<6||acc.length>19)w.push(t.wAcc);
+          if(d.length>25)w.push(t.wDesc);
+          text=vietqr(bk.bin,acc,amt?amt:"",d.slice(0,25));
+          lines=[{b:true,t:bk.name+" · "+acc}];
+          if(K.aname.trim())lines.push({t:K.aname.trim()});
+          if(amt)lines.push({t:fmtVND(amt)});
+          if(d)lines.push({t:d.slice(0,25)});
+        }
+      }
+      break;}
+  }
+  return {text,lines,warns:w};
+}
+
+/* ---------- vẽ & xuất ---------- */
+function paint(cv,qr,scale,quiet){
+  const n=qr.size,px=(n+2*quiet)*scale;
+  cv.width=px;cv.height=px;
+  const g=cv.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,px,px);
+  g.fillStyle="#000";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.modules[y][x])g.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+}
+let cur=null,curLines=[];
+function render(){
+  const t=T[S.lang],b=build();
+  $("warn").innerHTML=b.warns.map(x=>`<div class="warn">⚠️ ${esc(x)}</div>`).join("");
+  cur=null;curLines=b.lines;
+  const has=!!b.text;
+  $("qwrap").style.display=has?"":"none";$("acts").style.display=has?"":"none";
+  $("qempty").style.display=has?"none":"";$("qempty").textContent=t.empty;
+  if(!has)return;
+  try{
+    cur=QR.encode(b.text,S.ecc);
+    paint($("qr"),cur,Math.max(6,Math.floor(720/(cur.size+8))),4);
+    $("qcap").innerHTML=b.lines.map(l=>l.b?`<b>${esc(l.t)}</b>`:`<span>${esc(l.t)}</span>`).join("");
+  }catch(e){
+    cur=null;$("qwrap").style.display="none";$("acts").style.display="none";$("qempty").style.display="";$("qempty").textContent=t.wBig;
+  }
+}
+function fitText(g,str,maxW,size,bold){
+  let fs=size;
+  do{g.font=`${bold?"bold ":""}${fs}px system-ui,-apple-system,Segoe UI,Roboto,sans-serif`;fs-=2}while(g.measureText(str).width>maxW&&fs>10);
+  return str;
+}
+function makePNG(cb){
+  if(!cur)return;
+  const target=+S.px||1024,quiet=4,sc=Math.max(4,Math.ceil(target/(cur.size+2*quiet))),qpx=(cur.size+2*quiet)*sc;
+  const lines=K.cap?curLines.slice(0,4):[];
+  const fs=Math.round(qpx*.04),lh=Math.round(fs*1.55),capH=lines.length?lines.length*lh+Math.round(fs*.9):0;
+  const cv=document.createElement("canvas");cv.width=qpx;cv.height=qpx+capH;
+  const g=cv.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+  g.fillStyle="#000";
+  for(let y=0;y<cur.size;y++)for(let x=0;x<cur.size;x++)if(cur.modules[y][x])g.fillRect((x+quiet)*sc,(y+quiet)*sc,sc,sc);
+  g.textAlign="center";g.textBaseline="middle";
+  lines.forEach((l,i)=>{
+    let s=l.t;
+    fitText(g,s,qpx*.92,l.b?Math.round(fs*1.25):fs,!!l.b);
+    while(g.measureText(s).width>qpx*.92&&s.length>4)s=s.slice(0,-2);
+    if(s!==l.t)s=s.replace(/\s*$/,"")+"…";
+    g.fillStyle=l.b?"#111":"#555";
+    g.fillText(s,qpx/2,qpx+Math.round(fs*.5)+lh*(i+.5));
+  });
+  cv.toBlob(cb,"image/png");
+}
+function makeSVG(){
+  const n=cur.size,q=4,d=[];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(cur.modules[y][x])d.push(`M${x+q} ${y+q}h1v1h-1z`);
+  const s=n+2*q;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${s*10}" height="${s*10}" shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d.join("")}" fill="#000"/></svg>`;
+}
+const slug=()=>{
+  const first=(curLines[0]&&curLines[0].t)||"qr";
+  return "qr-"+(first.replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,30)||"code");
+};
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  beep(880,.07);toast("✔ "+T[S.lang].saved);
+}
+$("b-png").onclick=()=>makePNG(b=>{if(b)download(b,slug()+".png")});
+$("b-svg").onclick=()=>{if(cur)download(new Blob([makeSVG()],{type:"image/svg+xml"}),slug()+".svg")};
+$("b-print").onclick=()=>{beep(700);window.print()};
+$("b-share").onclick=()=>makePNG(async b=>{
+  if(!b)return;
+  try{await navigator.share({files:[new File([b],slug()+".png",{type:"image/png"})],title:"QR"});beep(880,.07)}catch(e){}
+});
+(function(){
+  try{
+    const f=new File([new Blob(["x"])],"a.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))$("b-share").style.display="";
+  }catch(e){}
+})();
+
+/* ---------- giao diện ---------- */
+function syncType(){
+  document.querySelectorAll("#types .tp").forEach(b=>b.classList.toggle("on",b.dataset.t===K.type));
+  ["link","text","bank","phone","email"].forEach(k=>$("f-"+k).classList.toggle("on",k===K.type));
+}
+function buildBanks(){
+  const t=T[S.lang];
+  $("bank").innerHTML=BANKS.map(b=>`<option value="${b[0]}">${esc(b[1])} (${b[2]})</option>`).join("")+`<option value="OTHER">${esc(t.otherBank)}</option>`;
+  $("bank").value=K.bank;
+  $("w-bin").style.display=K.bank==="OTHER"?"":"none";
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="QuickQR";
+  const m={sub:"sub","t-link":"link","t-text":"text","t-bank":"bank","t-phone":"phone","t-email":"email","l-url":"url","l-txt":"txt","l-bank":"bankL","l-bin":"bin","l-acc":"acc","l-aname":"aname","l-amt":"amt","l-desc":"desc","h-amt":"hAmt","h-bank":"hBank","l-tel":"tel","l-mail":"mail","l-cap":"capSw","b-png":"png","b-svg":"svg","b-print":"print","b-share":"share","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-ecc":"ecc","h-ecc":"hEcc","s-px":"px","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("h-bin").innerHTML=esc(t.hBin)+' <a href="https://sbv.gov.vn/vi/w/bank-identification-numbers" target="_blank" rel="noopener">sbv.gov.vn</a>';
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  buildBanks();syncType();render();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("url").value=K.url;$("txt").value=K.txt;$("bin").value=K.bin;$("acc").value=K.acc;$("aname").value=K.aname;$("amt").value=K.amt;$("desc").value=K.desc;$("tel").value=K.tel;$("mail").value=K.mail;$("capsw").checked=K.cap;
+$("lang").value=S.lang;$("theme").value=S.theme;$("ecc").value=S.ecc;$("px").value=S.px;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+const bind=(id,key)=>$(id).oninput=e=>{K[key]=e.target.value;save();render()};
+bind("url","url");bind("txt","txt");bind("bin","bin");bind("acc","acc");bind("aname","aname");bind("amt","amt");bind("desc","desc");bind("tel","tel");bind("mail","mail");
+$("types").onclick=e=>{const b=e.target.closest(".tp");if(!b)return;K.type=b.dataset.t;save();beep(640);syncType();render()};
+$("bank").onchange=e=>{K.bank=e.target.value;save();beep(520);$("w-bin").style.display=K.bank==="OTHER"?"":"none";render()};
+$("capsw").onchange=e=>{K.cap=e.target.checked;save();beep(780)};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("ecc").onchange=e=>{S.ecc=e.target.value;save();beep(520);render()};
+$("px").onchange=e=>{S.px=e.target.value;save();beep(520)};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>QuickQR · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
