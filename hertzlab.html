@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HertzLab · Đo tần số quét màn hình</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--ok:#22a06b;--amber:#f5a524;--red:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hero{padding:20px 16px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center;margin-bottom:12px}
+.hero small{opacity:.88}
+.hero .big{font-size:3.2rem;font-weight:800;line-height:1.1;margin:4px 0}
+.hero .raw{opacity:.9;font-size:.88rem;min-height:1.2em}
+.chip{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.22);font-weight:700;font-size:.9rem}
+.bigbtn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-size:1.1rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;box-shadow:0 8px 20px rgba(79,109,245,.35);transition:transform .1s}
+.bigbtn:active{transform:scale(.98)}
+.bigbtn.stop{background:linear-gradient(135deg,#e5484d,#f0744a);box-shadow:0 8px 20px rgba(229,72,77,.3)}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.7rem;margin-bottom:2px;line-height:1.25}
+.tile b{font-size:1.02rem;word-break:break-word}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+h2 button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer}
+#chart{width:100%;height:120px;display:block;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.76rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.track{position:relative;height:56px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.mover{position:absolute;left:0;top:10px;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 16px rgba(124,92,240,.55);will-change:transform;transform:translate3d(-40px,0,0)}
+#load{display:none;margin-top:10px;width:100%;height:80px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text);width:100%}
+.btn:hover{border-color:var(--accent)}
+.note{margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(240,150,30,.13);color:#b8700a;font-size:.8rem;line-height:1.5}
+:root[data-theme="dark"] .note{color:#f0b35a}
+.hist .h{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.hist .h:last-child{border:0}.hist .h small{color:var(--muted)}
+.hist .none{color:var(--muted);font-size:.88rem}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}.hero .big{font-size:4rem}
+.tiles{grid-template-columns:repeat(6,1fr)}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🎞️</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="hero">
+      <small id="l-hz"></small>
+      <div class="big" id="hz">–</div>
+      <div class="raw" id="hzsub"></div>
+      <div class="chip" id="verdict" style="display:none"></div>
+    </div>
+
+    <button class="bigbtn" id="start"></button>
+
+    <div class="tiles">
+      <div class="tile"><small id="k-fps"></small><b id="v-fps">–</b></div>
+      <div class="tile"><small id="k-low"></small><b id="v-low">–</b></div>
+      <div class="tile"><small id="k-jit"></small><b id="v-jit">–</b></div>
+      <div class="tile"><small id="k-drop"></small><b id="v-drop">–</b></div>
+      <div class="tile"><small id="k-score"></small><b id="v-score">–</b></div>
+      <div class="tile"><small id="k-res"></small><b id="v-res">–</b></div>
+    </div>
+
+    <h2><span id="l-chart"></span></h2>
+    <div class="card" style="padding:12px">
+      <canvas id="chart"></canvas>
+      <div class="legend"><span><i style="background:var(--ok)"></i><span id="lg-ok"></span></span><span><i style="background:var(--amber)"></i><span id="lg-warn"></span></span><span><i style="background:var(--red)"></i><span id="lg-bad"></span></span></div>
+    </div>
+
+    <h2><span id="l-test"></span></h2>
+    <div class="card">
+      <div class="row"><span id="l-motion"></span><label class="sw"><input type="checkbox" id="motion"><span></span></label></div>
+      <div class="track" id="track"><div class="mover" id="mover"></div></div>
+      <div class="two">
+        <div><label for="speed" id="l-speed"></label><select id="speed"><option value="300">300 px/s</option><option value="600">600 px/s</option><option value="1200">1200 px/s</option></select></div>
+        <div><label for="load" id="l-loadsel"></label><select id="loadsel"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option></select></div>
+      </div>
+      <canvas id="load" width="440" height="160"></canvas>
+      <div class="note" id="note"></div>
+    </div>
+
+    <div style="margin-top:0">
+      <button class="btn" id="copy"></button>
+    </div>
+
+    <h2><span id="l-hist"></span><button id="hclear"></button></h2>
+    <div class="card hist" id="hist" style="padding:6px 16px"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🎞️</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Đo tần số quét (Hz) thực tế và độ mượt của màn hình đang dùng",hz:"Tần số quét ước tính",start:"▶ Bắt đầu đo",stop:"■ Dừng đo",wait:"Bấm “Bắt đầu đo” và giữ yên màn hình vài giây",measuring:"Đang đo… cần vài giây để ra kết quả",raw:n=>`Đo thô: ${n} Hz`,loadHeld:n=>`Đang tải thử. Giữ kết quả không tải: ${n} Hz`,
+ fps:"FPS trung bình",low:"1% thấp nhất (FPS)",jit:"Độ lệch khung",drop:"Khung bị rớt",score:"Độ mượt",res:"Màn hình",
+ v:["Rất mượt","Mượt","Tạm ổn","Hơi giật"],chart:"Thời gian mỗi khung hình (120 khung gần nhất)",lgOk:"Đúng nhịp",lgWarn:"Chậm nhẹ",lgBad:"Rớt khung",
+ test:"Thử độ mượt bằng mắt",motion:"Khối chuyển động",speed:"Tốc độ khối",loadsel:"Tải thử",loads:["Tắt","Vừa","Nặng","Rất nặng"],
+ note:"Nếu máy có màn hình 90/120 Hz mà chỉ đo ra 60 Hz: tắt chế độ tiết kiệm pin, bật tần số quét cao trong Cài đặt màn hình và dùng trình duyệt bản mới. Khi bật “Tải thử”, kết quả Hz được giữ ở giá trị đo lúc không tải.",
+ copy:"📋 Sao chép kết quả",copied:"Đã sao chép kết quả",hist:"Lịch sử đo",hclear:"Xóa",none:"Chưa có lần đo nào",histLoad:"có tải thử",
+ main:"Đo màn hình",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"HertzLab đo tần số quét thực tế của màn hình bằng cách đếm khoảng thời gian giữa các khung hình do trình duyệt vẽ (requestAnimationFrame), rồi làm tròn về mốc quen thuộc như 60, 90, 120, 144 Hz. Ngoài ra còn tính FPS trung bình, 1% thấp nhất, độ lệch khung, số khung bị rớt và điểm độ mượt. Lưu ý: kết quả là nhịp mà trình duyệt chạy khung hình, có thể thấp hơn tần số thật của màn hình khi bật tiết kiệm pin, bị trình duyệt giới hạn hoặc màn hình dùng tần số quét thích ứng. Hãy giữ màn hình sáng và để tab ở phía trước khi đo."},
+en:{sub:"Measure your screen's real refresh rate (Hz) and smoothness",hz:"Estimated refresh rate",start:"▶ Start measuring",stop:"■ Stop",wait:"Tap “Start measuring” and keep the screen still for a few seconds",measuring:"Measuring… it takes a few seconds",raw:n=>`Raw: ${n} Hz`,loadHeld:n=>`Stress test on. Holding the no-load result: ${n} Hz`,
+ fps:"Average FPS",low:"1% low (FPS)",jit:"Frame jitter",drop:"Dropped frames",score:"Smoothness",res:"Screen",
+ v:["Very smooth","Smooth","Okay","A bit choppy"],chart:"Frame time (latest 120 frames)",lgOk:"On pace",lgWarn:"Slightly slow",lgBad:"Dropped",
+ test:"Visual smoothness test",motion:"Moving block",speed:"Block speed",loadsel:"Stress test",loads:["Off","Medium","Heavy","Extreme"],
+ note:"If your phone has a 90/120 Hz screen but measures 60 Hz: turn off battery saver, enable the high refresh rate in display settings and use a recent browser. With “Stress test” on, the Hz result is held at the value measured without load.",
+ copy:"📋 Copy results",copied:"Results copied",hist:"Measurement history",hclear:"Clear",none:"No measurements yet",histLoad:"stress test",
+ main:"Measure",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",snd:"Sound",vol:"Volume",
+ atext:"HertzLab measures your screen's real refresh rate by timing the frames the browser draws (requestAnimationFrame) and rounding to familiar values such as 60, 90, 120 or 144 Hz. It also shows average FPS, 1% low, frame jitter, dropped frames and a smoothness score. Note: the result is the pace at which the browser runs frames; it can be lower than the panel's true rate with battery saver, browser limits or adaptive refresh. Keep the screen on and the tab in front while measuring."},
+ja:{sub:"画面の実際のリフレッシュレート（Hz）と滑らかさを計測",hz:"推定リフレッシュレート",start:"▶ 計測開始",stop:"■ 停止",wait:"「計測開始」を押して数秒間そのままお待ちください",measuring:"計測中…結果が出るまで数秒かかります",raw:n=>`実測値：${n} Hz`,loadHeld:n=>`負荷テスト中。無負荷の結果を保持：${n} Hz`,
+ fps:"平均FPS",low:"下位1%（FPS）",jit:"フレームのばらつき",drop:"ドロップしたフレーム",score:"滑らかさ",res:"画面",
+ v:["とても滑らか","滑らか","まずまず","ややカクつく"],chart:"フレーム時間（直近120フレーム）",lgOk:"正常",lgWarn:"やや遅い",lgBad:"ドロップ",
+ test:"目で見る滑らかさテスト",motion:"動くブロック",speed:"ブロックの速度",loadsel:"負荷テスト",loads:["オフ","中","高","最大"],
+ note:"90/120 Hz対応の画面なのに60 Hzと出る場合：省電力モードをオフにし、画面設定で高リフレッシュレートを有効にして、新しいブラウザをお使いください。「負荷テスト」中のHzは無負荷時の値を保持します。",
+ copy:"📋 結果をコピー",copied:"結果をコピーしました",hist:"計測履歴",hclear:"消去",none:"まだ計測がありません",histLoad:"負荷テスト",
+ main:"計測",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",snd:"サウンド",vol:"音量",
+ atext:"HertzLabは、ブラウザが描画するフレームの間隔（requestAnimationFrame）を計測して、画面の実際のリフレッシュレートを60、90、120、144 Hzなどの一般的な値に丸めて表示します。平均FPS、下位1%、フレームのばらつき、ドロップしたフレーム数、滑らかさスコアも表示します。注意：結果はブラウザがフレームを実行する速さで、省電力モード、ブラウザの制限、可変リフレッシュレートにより実際のパネル性能より低くなることがあります。計測中は画面を点灯させ、タブを前面に保ってください。"},
+es:{sub:"Mide la frecuencia de actualización real (Hz) y la fluidez de tu pantalla",hz:"Frecuencia estimada",start:"▶ Empezar a medir",stop:"■ Detener",wait:"Toca “Empezar a medir” y deja la pantalla quieta unos segundos",measuring:"Midiendo… tarda unos segundos",raw:n=>`Medida bruta: ${n} Hz`,loadHeld:n=>`Prueba de carga activa. Se mantiene el resultado sin carga: ${n} Hz`,
+ fps:"FPS medios",low:"1% más bajo (FPS)",jit:"Variación de fotogramas",drop:"Fotogramas perdidos",score:"Fluidez",res:"Pantalla",
+ v:["Muy fluida","Fluida","Aceptable","Algo entrecortada"],chart:"Tiempo por fotograma (últimos 120)",lgOk:"A ritmo",lgWarn:"Algo lento",lgBad:"Perdido",
+ test:"Prueba visual de fluidez",motion:"Bloque en movimiento",speed:"Velocidad del bloque",loadsel:"Prueba de carga",loads:["Apagada","Media","Alta","Extrema"],
+ note:"Si tu móvil tiene pantalla de 90/120 Hz pero mide 60 Hz: desactiva el ahorro de batería, activa la frecuencia alta en los ajustes de pantalla y usa un navegador reciente. Con la “Prueba de carga” activa, el resultado en Hz se mantiene en el valor medido sin carga.",
+ copy:"📋 Copiar resultados",copied:"Resultados copiados",hist:"Historial de mediciones",hclear:"Borrar",none:"Aún no hay mediciones",histLoad:"con carga",
+ main:"Medir",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",snd:"Sonido",vol:"Volumen",
+ atext:"HertzLab mide la frecuencia de actualización real de tu pantalla cronometrando los fotogramas que dibuja el navegador (requestAnimationFrame) y redondeando a valores conocidos como 60, 90, 120 o 144 Hz. También muestra FPS medios, el 1 % más bajo, variación de fotogramas, fotogramas perdidos y una puntuación de fluidez. Ojo: el resultado es el ritmo al que el navegador ejecuta fotogramas y puede ser menor que el real del panel con ahorro de batería, límites del navegador o frecuencia adaptativa. Mantén la pantalla encendida y la pestaña al frente mientras mides."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,hz:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.hz=Object.assign({hist:[]},S.hz||{});
+if(!Array.isArray(S.hz.hist))S.hz.hist=[];
+if(!T[S.lang])S.lang="en";
+const H=S.hz;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+const nf=(n,d=1)=>(+n).toLocaleString(loc(),{maximumFractionDigits:d});
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1700)}
+
+/* ---------- phân tích khoảng thời gian giữa các khung ---------- */
+const STD=[24,25,30,48,50,60,72,75,90,100,120,125,144,165,180,200,240,300,360,480];
+function snap(hz){
+  let best=null,err=1;
+  STD.forEach(s=>{const e=Math.abs(hz-s)/s;if(e<err){err=e;best=s}});
+  return err<0.04?best:Math.round(hz);
+}
+function analyze(d){
+  const n=d.length;
+  if(n<20)return null;
+  const s=d.slice().sort((a,b)=>a-b),med=s[n>>1];
+  const mean=d.reduce((a,b)=>a+b,0)/n;
+  const sd=Math.sqrt(d.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+  const drops=d.filter(x=>x>1.5*med).length;
+  const p99=s[Math.min(n-1,Math.floor(n*.99))];
+  const dropPct=drops/n*100,rel=sd/med;
+  let score=100-Math.min(60,rel*150)-Math.min(40,dropPct*2);
+  score=Math.max(0,Math.round(score));
+  return {n,med,hz:1000/med,std:snap(1000/med),fps:1000/mean,low1:1000/p99,sd,drops,dropPct,score};
+}
+
+/* ---------- vòng lặp requestAnimationFrame ---------- */
+const MAXN=600;
+let deltas=[],running=false,paused=false,last=0,warm=0,raf=0,tickId=0,hzEst=0,hzRaw=0,loadLevel=0,motion=false,speed=600,lastA=null;
+const lc=$("load"),lg=lc.getContext("2d");
+function stress(){
+  const n=[0,300,1500,5000][loadLevel];
+  lg.clearRect(0,0,lc.width,lc.height);
+  for(let i=0;i<n;i++){
+    lg.fillStyle="hsl("+((i*7+last/12)%360)+" 80% 55%)";
+    lg.fillRect(Math.random()*lc.width,Math.random()*lc.height,12,12);
+  }
+}
+function moveStep(t){
+  const w=$("track").clientWidth;
+  $("mover").style.transform="translate3d("+(((t/1000*speed)%(w+40))-40)+"px,0,0)";
+}
+function frame(t){
+  if(!running)return;
+  if(last){
+    const d=t-last;
+    if(d>=250)warm=0;
+    else if(d>0){if(warm<5)warm++;else{deltas.push(d);if(deltas.length>MAXN)deltas.shift()}}
+  }
+  last=t;
+  if(motion)moveStep(t);
+  if(loadLevel)stress();
+  raf=requestAnimationFrame(frame);
+}
+function resetBuf(){deltas=[];last=0;warm=0}
+
+/* ---------- hiển thị ---------- */
+function draw(a){
+  const cv=$("chart"),g=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth||300,h=cv.clientHeight||120;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  if(!a||!deltas.length)return;
+  const N=Math.min(deltas.length,120),sl=deltas.slice(-N),exp=a.med,ymax=exp*3,bw=w/120;
+  sl.forEach((d,i)=>{
+    const r=d/exp;
+    g.fillStyle=r<1.3?"#22a06b":r<2?"#f5a524":"#e5484d";
+    const bh=Math.min(1,d/ymax)*h;
+    g.fillRect((120-N+i)*bw,h-bh,Math.max(1,bw-1),bh);
+  });
+  g.strokeStyle="rgba(120,130,160,.8)";g.lineWidth=1;g.setLineDash([4,4]);
+  const y=h-exp/ymax*h;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.setLineDash([]);
+}
+function update(){
+  const t=T[S.lang],a=analyze(deltas);lastA=a;
+  if(!a){
+    $("hz").textContent=hzEst?"≈ "+hzEst+" Hz":"…";
+    $("hzsub").textContent=running?t.measuring:(hzEst?"":t.wait);
+    $("verdict").style.display="none";draw(null);return;
+  }
+  hzRaw=a.hz;
+  if(loadLevel===0)hzEst=a.std;
+  $("hz").textContent="≈ "+hzEst+" Hz";
+  $("hzsub").textContent=loadLevel?t.loadHeld(hzEst):t.raw(nf(a.hz,1));
+  $("v-fps").textContent=nf(a.fps,1);
+  $("v-low").textContent=nf(a.low1,1);
+  $("v-jit").textContent=nf(a.sd,2)+" ms";
+  $("v-drop").textContent=a.drops+" ("+nf(a.dropPct,1)+"%)";
+  $("v-score").textContent=a.score+"/100";
+  const vi=a.score>=90?0:a.score>=75?1:a.score>=55?2:3;
+  const v=$("verdict");v.style.display="";v.textContent=t.v[vi];
+  draw(a);
+}
+function screenInfo(){
+  const dpr=window.devicePixelRatio||1;
+  return `${screen.width}×${screen.height} @${nf(dpr,2)}x`;
+}
+function renderHist(){
+  const t=T[S.lang];
+  $("hist").innerHTML=H.hist.length?H.hist.map(h=>{
+    let tm="";try{tm=new Date(h.at).toLocaleString(loc(),{dateStyle:"short",timeStyle:"short"})}catch(e){}
+    return `<div class="h"><span><b>${esc(h.hz)} Hz</b> · ${esc(nf(h.fps,0))} FPS · ${esc(h.score)}/100${h.load?" · "+esc(t.histLoad):""}</span><small>${esc(tm)}</small></div>`;
+  }).join(""):`<div class="none">${esc(t.none)}</div>`;
+}
+
+function start(){
+  if(running)return;
+  running=true;paused=false;resetBuf();
+  $("start").textContent=T[S.lang].stop;$("start").classList.add("stop");
+  raf=requestAnimationFrame(frame);tickId=setInterval(update,300);update();beep(700);
+}
+function stop(){
+  if(!running)return;
+  running=false;cancelAnimationFrame(raf);clearInterval(tickId);
+  $("start").textContent=T[S.lang].start;$("start").classList.remove("stop");
+  const a=analyze(deltas);
+  if(a&&deltas.length>=60){
+    H.hist.unshift({at:Date.now(),hz:hzEst||a.std,fps:a.fps,score:a.score,load:loadLevel});
+    H.hist=H.hist.slice(0,6);save();renderHist();
+  }
+  update();beep(520);
+}
+$("start").onclick=()=>running?stop():start();
+$("motion").onchange=e=>{motion=e.target.checked;beep(780);if(!motion)$("mover").style.transform="translate3d(-40px,0,0)";resetBuf()};
+$("speed").onchange=e=>{speed=+e.target.value;beep(520)};
+$("loadsel").onchange=e=>{
+  loadLevel=+e.target.value;beep(520);resetBuf();
+  $("load").style.display=loadLevel?"block":"none";
+  if(!loadLevel)lg.clearRect(0,0,lc.width,lc.height);
+};
+$("copy").onclick=async()=>{
+  const a=lastA;if(!a){toast(T[S.lang].wait);return}
+  const txt=`≈ ${hzEst} Hz (${nf(a.hz,1)} Hz) · ${nf(a.fps,1)} FPS · 1% low ${nf(a.low1,1)} · jitter ${nf(a.sd,2)} ms · drops ${a.drops} (${nf(a.dropPct,1)}%) · ${a.score}/100 · ${screenInfo()}`;
+  try{await navigator.clipboard.writeText(txt);beep(880,.07);toast("✔ "+T[S.lang].copied)}catch(e){toast("✖")}
+};
+$("hclear").onclick=()=>{H.hist=[];save();renderHist();beep(500)};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&running){cancelAnimationFrame(raf);paused=true}
+  else if(!document.hidden&&paused&&running){paused=false;resetBuf();raf=requestAnimationFrame(frame)}
+});
+window.addEventListener("resize",()=>draw(lastA));
+
+/* ---------- giao diện chung ---------- */
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="HertzLab";
+  const m={sub:"sub","l-hz":"hz","k-fps":"fps","k-low":"low","k-jit":"jit","k-drop":"drop","k-score":"score","k-res":"res","l-chart":"chart","lg-ok":"lgOk","lg-warn":"lgWarn","lg-bad":"lgBad","l-test":"test","l-motion":"motion","l-speed":"speed","l-loadsel":"loadsel",note:"note",copy:"copy","l-hist":"hist",hclear:"hclear","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("start").textContent=running?t.stop:t.start;
+  const lo=$("loadsel").options;t.loads.forEach((x,i)=>lo[i].text=x);
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  $("v-res").textContent=screenInfo();
+  renderHist();update();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("speed").value="600";$("loadsel").value="0";
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme();draw(lastA)};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+  if(b.dataset.p==="main")draw(lastA);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>HertzLab · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
