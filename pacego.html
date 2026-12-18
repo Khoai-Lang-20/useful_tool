@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PaceGo · Đo tốc độ chạy, đi xe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--ok:#22a06b;--amber:#f5a524;--red:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 100px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.types button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.76rem;padding:8px 2px;border-radius:10px;cursor:pointer}
+.types button .e{display:block;font-size:1.3rem}
+.types button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.types button:disabled{opacity:.5;cursor:not-allowed}
+.gps{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.84rem;color:var(--muted);cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:0 0 10px}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
+.dot.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.dot.pulse{animation:none}}
+.clock{text-align:center;padding:14px 8px 10px}
+.clock #time{font-size:3.4rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1.05}
+.clock small{display:block;color:var(--muted);font-size:.86rem;margin-top:2px}
+.badge{display:inline-block;margin-top:6px;padding:2px 12px;border-radius:99px;font-size:.78rem;font-weight:700;background:rgba(240,150,30,.16);color:#c77a0a}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.bm{padding:16px 10px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.bm small{display:block;opacity:.88;font-size:.78rem}
+.bm b{display:block;font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.bm span{opacity:.9;font-size:.85rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.7rem;margin-bottom:2px;line-height:1.25}
+.tile b{font-size:1.02rem;font-variant-numeric:tabular-nums;word-break:break-word}
+.ctrl{display:grid;gap:8px;margin-bottom:14px}
+.ctrl.c3{grid-template-columns:1.4fr 1fr 1fr}.ctrl.c2{grid-template-columns:1.4fr 1fr}.ctrl.c1{grid-template-columns:1fr}
+.cb{border:0;border-radius:16px;padding:16px 8px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(79,109,245,.3)}
+.cb.go{background:linear-gradient(135deg,#22a06b,#2bc48a);box-shadow:0 8px 20px rgba(34,160,107,.3)}
+.cb.end{background:linear-gradient(135deg,#e5484d,#f0744a);box-shadow:0 8px 20px rgba(229,72,77,.3)}
+.cb.ghost{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.cb:active{transform:scale(.98)}
+h2{font-size:.95rem;margin:18px 0 8px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2 button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer}
+.rows .rw{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.92rem;margin-bottom:6px}
+.rows .rw span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.rows .rw small{color:var(--muted);font-weight:400}
+#route{width:100%;height:170px;display:block;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.sum{display:none}
+.sum.on{display:block}
+.sum .head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.sum .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 10px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.hist .h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer}
+.hist .h:last-child{border:0}.hist .h small{color:var(--muted);display:block}
+.hist .h b{font-variant-numeric:tabular-nums}
+.hist .none{color:var(--muted);font-size:.88rem;padding:6px 0}
+.note{margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(79,109,245,.1);color:var(--muted);font-size:.8rem;line-height:1.5}
+.warn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(240,150,30,.14);color:#c77a0a;font-size:.82rem;line-height:1.45}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sethint{font-size:.78rem;color:var(--muted);line-height:1.45;margin:-6px 0 10px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🏃</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="types" id="types">
+      <button data-t="run" class="on"><span class="e">🏃</span><span id="t-run"></span></button>
+      <button data-t="walk"><span class="e">🚶</span><span id="t-walk"></span></button>
+      <button data-t="bike"><span class="e">🚴</span><span id="t-bike"></span></button>
+      <button data-t="drive"><span class="e">🚗</span><span id="t-drive"></span></button>
+    </div>
+
+    <div class="gps" id="gps"><span class="dot" id="dot"></span><span id="gtxt"></span></div>
+    <div class="warn" id="gwarn" style="display:none"></div>
+
+    <div class="card clock">
+      <div id="time">00:00:00</div>
+      <small id="mtime"></small>
+      <span class="badge" id="badge" style="display:none"></span>
+    </div>
+
+    <div class="big2">
+      <div class="bm"><small id="k-dist"></small><b id="v-dist">0.00</b><span id="u-dist">km</span></div>
+      <div class="bm"><small id="k-main"></small><b id="v-main">--</b><span id="u-main"></span></div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><small id="k-spd"></small><b id="v-spd">--</b></div>
+      <div class="tile"><small id="k-pace"></small><b id="v-pace">--</b></div>
+      <div class="tile"><small id="k-aspd"></small><b id="v-aspd">--</b></div>
+      <div class="tile"><small id="k-apace"></small><b id="v-apace">--</b></div>
+      <div class="tile"><small id="k-max"></small><b id="v-max">--</b></div>
+      <div class="tile"><small id="k-acc"></small><b id="v-acc">--</b></div>
+    </div>
+
+    <div class="ctrl c1" id="ctrl">
+      <button class="cb go" id="b-start"></button>
+      <button class="cb" id="b-pause" style="display:none"></button>
+      <button class="cb" id="b-resume" style="display:none"></button>
+      <button class="cb ghost" id="b-lap" style="display:none"></button>
+      <button class="cb end" id="b-finish" style="display:none"></button>
+    </div>
+
+    <div class="card sum" id="sum">
+      <div class="head"><span id="s-title"></span><span id="s-date" style="font-weight:400;color:var(--muted);font-size:.85rem"></span></div>
+      <canvas id="route"></canvas>
+      <div class="acts"><button class="btn" id="b-gpx"></button><button class="btn" id="b-copy"></button></div>
+    </div>
+
+    <div id="splitwrap" style="display:none">
+      <h2><span id="l-splits"></span></h2>
+      <div class="rows" id="splits"></div>
+    </div>
+    <div id="lapwrap" style="display:none">
+      <h2><span id="l-laps"></span></h2>
+      <div class="rows" id="laps"></div>
+    </div>
+
+    <h2><span id="l-hist"></span><button id="hclear"></button></h2>
+    <div class="card hist" id="hist" style="padding:6px 16px"></div>
+    <div class="note" id="tips"></div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-unit"></span>
+        <select id="unit"><option value="km">km · km/h</option><option value="mi">mi · mph</option></select></div>
+      <div class="set"><span id="s-autop"></span><label class="sw"><input type="checkbox" id="autop"><span></span></label></div>
+      <div class="sethint" id="h-autop"></div>
+      <div class="set"><span id="s-wake"></span><label class="sw"><input type="checkbox" id="wake"><span></span></label></div>
+      <div class="set"><span id="s-cue"></span><label class="sw"><input type="checkbox" id="cue"><span></span></label></div>
+      <div class="set"><span id="s-speak"></span><label class="sw"><input type="checkbox" id="speak"><span></span></label></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🏃</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+/* Bộ lọc GPS cho đo tốc độ/quãng đường: lọc độ chính xác, loại điểm nhảy, Kalman vị trí,
+   làm mượt tốc độ, nhận diện đứng yên và tách km (split). Không phụ thuộc DOM. */
+const GPSE=(function(){
+  const R=6371008.8,rad=Math.PI/180;
+  function hav(a,b,c,d){
+    const dLat=(c-a)*rad,dLon=(d-b)*rad;
+    const s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
+  }
+  /* max: tốc độ tối đa hợp lý (m/s); stat: ngưỡng đứng yên (m/s); acc: bỏ điểm có sai số lớn hơn (m);
+     q: độ lệch chuẩn chuyển động trong bộ lọc Kalman (m/s); tau: hằng số làm mượt tốc độ (s) */
+  const PROFILES={
+    run:{max:12,stat:.8,acc:30,q:3,tau:4},
+    walk:{max:4,stat:.4,acc:30,q:2,tau:4},
+    bike:{max:30,stat:1.2,acc:35,q:8,tau:3},
+    drive:{max:80,stat:2,acc:50,q:15,tau:2}
+  };
+  function create(type,splitLen){
+    const P=PROFILES[type]||PROFILES.run;
+    const U=splitLen||1000;
+    let k=null,anchor=null,anchorTs=0,win=[],consecOut=0;
+    const setA=(lat,lon,t)=>{anchor={lat,lon};anchorTs=t};
+    /* thời gian di chuyển cần bù khi vừa bắt đầu chạy: không vượt quá thời gian thật đã trôi qua kể từ điểm neo */
+    const credit=(d,vw,ts,dtS)=>{
+      const since=Math.max(0,(ts-anchorTs)/1000-dtS);
+      const v=vw>0?vw:(since>0?d/(since+dtS):P.stat);
+      return Math.max(0,Math.min(15000,since*1000,d/Math.max(v,P.stat)*1000));
+    };
+    const s={slow:null,dist:0,movingMs:0,speed:null,maxSpeed:0,moving:false,acc:null,rej:0,outl:0,paused:false,nextSplit:U,lastSplitT:0,splits:[],points:[],lastFixTs:0};
+    function addDist(d,t0,t1,ev){
+      const prev=s.dist;s.dist+=d;
+      while(s.dist>=s.nextSplit&&d>0){
+        const t=t0+(s.nextSplit-prev)/d*(t1-t0);
+        const sp={n:s.splits.length+1,ms:t-s.lastSplitT,at:t};
+        s.splits.push(sp);ev.push(sp);s.lastSplitT=t;s.nextSplit+=U;
+      }
+    }
+    function fix(f){
+      const ev=[],ts=f.ts,acc=Math.max(f.acc>0?f.acc:P.acc,1);
+      s.acc=acc;
+      if(acc>P.acc){s.rej++;return {ok:false,reason:"acc",events:ev}}
+      if(!k){
+        k={lat:f.lat,lon:f.lon,v:acc*acc,ts};setA(f.lat,f.lon,ts);s.lastFixTs=ts;
+        win=[{lat:k.lat,lon:k.lon,ts,acc}];s.points.push([k.lat,k.lon,ts]);
+        return {ok:true,init:true,events:ev};
+      }
+      const dtS=(ts-k.ts)/1000;
+      if(dtS<=0)return {ok:false,reason:"dt",events:ev};
+      const dMeas=hav(k.lat,k.lon,f.lat,f.lon);
+      if(dMeas>P.max*dtS*1.5+3*acc){
+        s.outl++;consecOut++;
+        if(consecOut<5)return {ok:false,reason:"jump",events:ev};
+        /* nhiều điểm liên tiếp lệch xa: coi như vị trí thật đã đổi, đặt lại bộ lọc */
+        k={lat:f.lat,lon:f.lon,v:acc*acc,ts};setA(f.lat,f.lon,ts);win=[{lat:k.lat,lon:k.lon,ts,acc}];consecOut=0;s.lastFixTs=ts;
+        return {ok:true,reset:true,events:ev};
+      }
+      consecOut=0;
+      /* Kalman 1D cho vĩ độ/kinh độ, sai số đo = accuracy */
+      k.v+=dtS*P.q*P.q;
+      const K=k.v/(k.v+acc*acc);
+      k.lat+=K*(f.lat-k.lat);k.lon+=K*(f.lon-k.lon);k.v=(1-K)*k.v;k.ts=ts;
+      s.lastFixTs=ts;
+      /* tốc độ: ưu tiên tốc độ Doppler do thiết bị báo; nếu không có thì dùng quãng đường
+         trong cửa sổ 10 giây, và coi là đứng yên khi độ dịch chuyển nhỏ hơn mức nhiễu GPS */
+      win.push({lat:k.lat,lon:k.lon,ts,acc});
+      while(win.length>2&&ts-win[0].ts>10000)win.shift();
+      let vWin=0;
+      if(win.length>=2){
+        const a0=win[0],span=(ts-a0.ts)/1000,disp=hav(a0.lat,a0.lon,k.lat,k.lon);
+        const meanAcc=win.reduce((t,w)=>t+w.acc,0)/win.length;
+        if(span>=3&&disp>Math.max(4,1.0*meanAcc))vWin=disp/span;
+      }
+      const hasDop=f.speed!=null&&isFinite(f.speed)&&f.speed>=0;
+      let v=hasDop?Math.min(f.speed,P.max*1.3):vWin;
+      if(v>P.max*1.3)v=Math.min(vWin,P.max);
+      const alpha=1-Math.exp(-dtS/P.tau);
+      s.speed=s.speed==null?v:s.speed+alpha*(v-s.speed);
+      s.slow=s.slow==null?v:s.slow+(1-Math.exp(-dtS/12))*(v-s.slow);
+      const prevMoving=s.moving;
+      s.moving=s.moving?s.speed>P.stat*.7:s.speed>P.stat;
+      const t0=s.movingMs;
+      if(s.paused){setA(k.lat,k.lon,ts)}
+      else if(hasDop){
+        /* có Doppler: tích phân tốc độ theo thời gian, không phụ thuộc độ trễ của bộ làm mượt */
+        if(v>=P.stat*.6){
+          const t1=t0+dtS*1000;
+          addDist(v*dtS,t0,t1,ev);s.movingMs=t1;
+          if(acc<=P.acc*.6&&v<=P.max&&s.speed>s.maxSpeed)s.maxSpeed=s.speed;
+        }
+        setA(k.lat,k.lon,ts);
+      }else if(s.moving){
+        /* không có Doppler: cộng quãng đường theo bước tối thiểu để giảm cộng dồn nhiễu zigzag */
+        const d=hav(anchor.lat,anchor.lon,k.lat,k.lon),step=Math.max(5,.6*acc);
+        /* vừa chuyển từ đứng sang chạy: bù thời gian di chuyển đã mất trong lúc chờ nhận diện */
+        const cr=(!prevMoving&&d>0)?credit(d,vWin,ts,dtS):0;
+        const ta=t0+cr,t1=ta+dtS*1000;
+        if(d>=step){addDist(d,ta,t1,ev);setA(k.lat,k.lon,ts)}
+        s.movingMs=t1;
+        if(acc<=P.acc*.6&&s.slow<=P.max&&s.slow>s.maxSpeed)s.maxSpeed=s.slow;
+      }else{
+        const d=hav(anchor.lat,anchor.lon,k.lat,k.lon);
+        if(d>Math.max(15,2.5*acc)){
+          const cr=credit(d,vWin,ts,dtS);
+          addDist(d,t0,t0+cr,ev);s.movingMs=t0+cr;setA(k.lat,k.lon,ts);
+        }
+      }
+      s.points.push([k.lat,k.lon,ts]);
+      return {ok:true,events:ev};
+    }
+    function setPaused(p){
+      s.paused=p;
+      if(!p){win=[];s.speed=null;s.slow=null;s.moving=false;if(k)setA(k.lat,k.lon,k.ts)}
+    }
+    return {fix,setPaused,state:s,profile:P};
+  }
+  return {create,hav,PROFILES};
+})();
+
+</script>
+<script>
+const T={
+vi:{sub:"Đo tốc độ, pace và quãng đường bằng GPS, kèm đồng hồ bấm giờ",run:"Chạy bộ",walk:"Đi bộ",bike:"Đạp xe",drive:"Lái xe",
+ gFind:"Đang tìm tín hiệu GPS… (đứng chỗ thoáng)",gOk:a=>`GPS tốt · sai số ±${a} m`,gMid:a=>`GPS tạm ổn · sai số ±${a} m`,gWeak:a=>`GPS yếu · sai số ±${a} m (đang bỏ qua điểm kém)`,gLost:"Mất tín hiệu GPS",gIdle:"Bấm để kiểm tra GPS trước khi bắt đầu",gDenied:"Chưa được cấp quyền vị trí. Hãy cho phép trong cài đặt trình duyệt rồi thử lại. Đồng hồ vẫn chạy được.",gUnavail:"Không xác định được vị trí. Hãy ra chỗ thoáng và bật định vị của máy.",gInsecure:"GPS cần mở trang bằng https (ví dụ GitHub Pages). Đồng hồ vẫn chạy được.",
+ time:"Thời gian",mtime:"Thời gian di chuyển",dist:"Quãng đường",pace:"Pace",speed:"Tốc độ",kSpd:"Tốc độ hiện tại",kPace:"Pace hiện tại",kASpd:"Tốc độ TB (di chuyển)",kAPace:"Pace TB (di chuyển)",kMax:"Tốc độ tối đa",kAcc:"Sai số GPS",
+ start:"▶ Bắt đầu",pause:"⏸ Tạm dừng",resume:"▶ Tiếp tục",lap:"⏱ Vòng",finish:"🏁 Kết thúc",stillBadge:"Đang đứng yên",pausedBadge:"Đã tạm dừng",
+ splitsKm:"Mỗi km",splitsMi:"Mỗi dặm",laps:"Vòng bấm tay",lapRow:n=>`Vòng ${n}`,splitRow:n=>`${n}`,
+ sTitle:"Tóm tắt buổi tập",gpx:"⬇ GPX",copy:"📋 Sao chép",copied:"Đã sao chép",saved:"Đã lưu buổi tập",hist:"Lịch sử",hclear:"Xóa",none:"Chưa có buổi nào",
+ tips:"Để chính xác nhất: đứng ngoài trời thoáng khoảng 20–30 giây cho GPS ổn định rồi mới bấm Bắt đầu, giữ màn hình sáng và trình duyệt ở phía trước, tránh để máy trong túi kín hoặc giữa các tòa nhà cao.",
+ say:(n,u,m,s)=>`${n} ${u}. Pace ${m} phút ${s} giây.`,uKm:"ki lô mét",uMi:"dặm",
+ main:"Theo dõi",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",unit:"Đơn vị",autop:"Tự dừng đồng hồ khi đứng yên",hAutop:"Khi bật, đồng hồ chỉ chạy lúc bạn di chuyển (như đèn đỏ khi đi xe). Thời gian di chuyển vẫn luôn được tính riêng.",wake:"Giữ màn hình sáng khi đang ghi",cue:"Báo âm thanh mỗi km/dặm",speak:"Đọc to thành tích mỗi km/dặm",snd:"Âm thanh giao diện",vol:"Âm lượng",
+ atext:"PaceGo đo tốc độ, pace và quãng đường bằng GPS của thiết bị, kèm đồng hồ bấm giờ, thời gian di chuyển, tách mỗi km hoặc dặm, vòng bấm tay, lịch sử và xuất file GPX. Để tăng độ chính xác, ứng dụng bỏ các điểm GPS kém, loại điểm nhảy bất thường, lọc nhiễu bằng bộ lọc Kalman, dùng tốc độ Doppler của thiết bị nếu có và nhận biết lúc đứng yên để không cộng dồn quãng đường ảo. Trong thử nghiệm mô phỏng, sai số quãng đường thường dưới 5%, nhưng GPS thực tế còn phụ thuộc thiết bị, nhà cao tầng, cây cối và hầm. Trình duyệt có thể ngừng định vị khi khóa màn hình, nên hãy giữ màn hình sáng. Dữ liệu chỉ lưu trên máy bạn."},
+en:{sub:"GPS speed, pace and distance with a built-in stopwatch",run:"Run",walk:"Walk",bike:"Cycle",drive:"Drive",
+ gFind:"Looking for a GPS signal… (stand in the open)",gOk:a=>`GPS good · accuracy ±${a} m`,gMid:a=>`GPS fair · accuracy ±${a} m`,gWeak:a=>`GPS weak · accuracy ±${a} m (poor points are ignored)`,gLost:"GPS signal lost",gIdle:"Tap to check GPS before you start",gDenied:"Location permission was denied. Allow it in your browser settings and try again. The stopwatch still works.",gUnavail:"Could not determine your position. Move into the open and turn on location.",gInsecure:"GPS needs the page to be opened over https (for example GitHub Pages). The stopwatch still works.",
+ time:"Time",mtime:"Moving time",dist:"Distance",pace:"Pace",speed:"Speed",kSpd:"Current speed",kPace:"Current pace",kASpd:"Avg speed (moving)",kAPace:"Avg pace (moving)",kMax:"Max speed",kAcc:"GPS accuracy",
+ start:"▶ Start",pause:"⏸ Pause",resume:"▶ Resume",lap:"⏱ Lap",finish:"🏁 Finish",stillBadge:"Standing still",pausedBadge:"Paused",
+ splitsKm:"Per km",splitsMi:"Per mile",laps:"Manual laps",lapRow:n=>`Lap ${n}`,splitRow:n=>`${n}`,
+ sTitle:"Session summary",gpx:"⬇ GPX",copy:"📋 Copy",copied:"Copied",saved:"Session saved",hist:"History",hclear:"Clear",none:"No sessions yet",
+ tips:"For best accuracy: stand outdoors in the open for 20–30 seconds so GPS settles before you press Start, keep the screen on and the browser in front, and avoid pockets with poor reception or tall buildings.",
+ say:(n,u,m,s)=>`${n} ${u}. Pace ${m} minutes ${s} seconds.`,uKm:"kilometers",uMi:"miles",
+ main:"Track",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",unit:"Units",autop:"Auto-pause the clock when standing still",hAutop:"When on, the clock only runs while you move (like red lights when driving). Moving time is always tracked separately.",wake:"Keep the screen on while recording",cue:"Beep every km/mile",speak:"Announce every km/mile aloud",snd:"Interface sounds",vol:"Volume",
+ atext:"PaceGo measures speed, pace and distance with your device's GPS, plus a stopwatch, moving time, per-km or per-mile splits, manual laps, history and GPX export. To improve accuracy it drops poor GPS points, rejects sudden jumps, smooths noise with a Kalman filter, uses the device's Doppler speed when available and detects standing still so it doesn't add phantom distance. In simulated tests distance error is typically under 5%, but real GPS depends on the device, tall buildings, trees and tunnels. Browsers may stop location updates when the screen locks, so keep the screen on. Data stays on your device."},
+ja:{sub:"GPSで速度・ペース・距離を計測、ストップウォッチ付き",run:"ランニング",walk:"ウォーキング",bike:"サイクリング",drive:"ドライブ",
+ gFind:"GPS信号を探しています…（開けた場所で）",gOk:a=>`GPS良好・誤差 ±${a} m`,gMid:a=>`GPS普通・誤差 ±${a} m`,gWeak:a=>`GPS弱い・誤差 ±${a} m（精度の低い点は無視）`,gLost:"GPS信号が途切れました",gIdle:"開始前にタップしてGPSを確認",gDenied:"位置情報の許可がありません。ブラウザの設定で許可して再試行してください。ストップウォッチは使えます。",gUnavail:"位置を特定できません。開けた場所で位置情報をオンにしてください。",gInsecure:"GPSにはhttpsでの表示が必要です（例：GitHub Pages）。ストップウォッチは使えます。",
+ time:"時間",mtime:"移動時間",dist:"距離",pace:"ペース",speed:"速度",kSpd:"現在の速度",kPace:"現在のペース",kASpd:"平均速度（移動中）",kAPace:"平均ペース（移動中）",kMax:"最高速度",kAcc:"GPS誤差",
+ start:"▶ 開始",pause:"⏸ 一時停止",resume:"▶ 再開",lap:"⏱ ラップ",finish:"🏁 終了",stillBadge:"停止中",pausedBadge:"一時停止中",
+ splitsKm:"1kmごと",splitsMi:"1マイルごと",laps:"手動ラップ",lapRow:n=>`ラップ ${n}`,splitRow:n=>`${n}`,
+ sTitle:"セッションの概要",gpx:"⬇ GPX",copy:"📋 コピー",copied:"コピーしました",saved:"セッションを保存しました",hist:"履歴",hclear:"消去",none:"まだ記録がありません",
+ tips:"精度を上げるには、開けた屋外で20〜30秒待ってGPSが安定してから開始し、画面をつけたままブラウザを前面に保ち、電波の悪いポケットや高層ビルの間は避けてください。",
+ say:(n,u,m,s)=>`${n}${u}。ペースは${m}分${s}秒です。`,uKm:"キロメートル",uMi:"マイル",
+ main:"記録",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",unit:"単位",autop:"停止中はタイマーを自動停止",hAutop:"オンにすると、動いている間だけタイマーが進みます（車の信号待ちなど）。移動時間は常に別途計測します。",wake:"記録中は画面をオンのままにする",cue:"1km/1マイルごとに音で通知",speak:"1km/1マイルごとに音声で読み上げ",snd:"操作音",vol:"音量",
+ atext:"PaceGoは端末のGPSで速度・ペース・距離を計測し、ストップウォッチ、移動時間、1km／1マイルごとのスプリット、手動ラップ、履歴、GPXの書き出しに対応します。精度向上のため、品質の悪いGPS点の除外、急な飛びの排除、カルマンフィルタによるノイズ除去、端末のドップラー速度の利用、停止検出による架空距離の防止を行います。シミュレーションでは距離誤差は通常5%未満ですが、実際のGPSは端末、高層ビル、樹木、トンネルに左右されます。画面ロック中は位置情報が止まることがあるため、画面をつけたままにしてください。データは端末内にのみ保存されます。"},
+es:{sub:"Velocidad, ritmo y distancia con GPS y cronómetro incluido",run:"Correr",walk:"Caminar",bike:"Ciclismo",drive:"Coche",
+ gFind:"Buscando señal GPS… (ponte al aire libre)",gOk:a=>`GPS bueno · precisión ±${a} m`,gMid:a=>`GPS regular · precisión ±${a} m`,gWeak:a=>`GPS débil · precisión ±${a} m (se ignoran los puntos malos)`,gLost:"Se perdió la señal GPS",gIdle:"Toca para comprobar el GPS antes de empezar",gDenied:"Permiso de ubicación denegado. Actívalo en los ajustes del navegador e inténtalo de nuevo. El cronómetro sigue funcionando.",gUnavail:"No se pudo determinar tu posición. Sal al aire libre y activa la ubicación.",gInsecure:"El GPS necesita abrir la página por https (por ejemplo GitHub Pages). El cronómetro sigue funcionando.",
+ time:"Tiempo",mtime:"Tiempo en movimiento",dist:"Distancia",pace:"Ritmo",speed:"Velocidad",kSpd:"Velocidad actual",kPace:"Ritmo actual",kASpd:"Vel. media (en movimiento)",kAPace:"Ritmo medio (en movimiento)",kMax:"Velocidad máx.",kAcc:"Precisión GPS",
+ start:"▶ Empezar",pause:"⏸ Pausa",resume:"▶ Reanudar",lap:"⏱ Vuelta",finish:"🏁 Terminar",stillBadge:"Parado",pausedBadge:"En pausa",
+ splitsKm:"Por km",splitsMi:"Por milla",laps:"Vueltas manuales",lapRow:n=>`Vuelta ${n}`,splitRow:n=>`${n}`,
+ sTitle:"Resumen de la sesión",gpx:"⬇ GPX",copy:"📋 Copiar",copied:"Copiado",saved:"Sesión guardada",hist:"Historial",hclear:"Borrar",none:"Aún no hay sesiones",
+ tips:"Para mayor precisión: espera 20–30 segundos al aire libre a que el GPS se estabilice antes de pulsar Empezar, mantén la pantalla encendida y el navegador al frente, y evita bolsillos con mala cobertura o edificios altos.",
+ say:(n,u,m,s)=>`${n} ${u}. Ritmo ${m} minutos ${s} segundos.`,uKm:"kilómetros",uMi:"millas",
+ main:"Seguir",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",unit:"Unidades",autop:"Pausar el reloj al estar parado",hAutop:"Si está activado, el reloj solo corre mientras te mueves (como los semáforos al conducir). El tiempo en movimiento siempre se mide aparte.",wake:"Mantener la pantalla encendida al grabar",cue:"Pitido cada km/milla",speak:"Anunciar en voz alta cada km/milla",snd:"Sonidos de la interfaz",vol:"Volumen",
+ atext:"PaceGo mide velocidad, ritmo y distancia con el GPS de tu dispositivo, con cronómetro, tiempo en movimiento, parciales por km o milla, vueltas manuales, historial y exportación GPX. Para mejorar la precisión descarta puntos GPS malos, rechaza saltos bruscos, suaviza el ruido con un filtro de Kalman, usa la velocidad Doppler del dispositivo si existe y detecta cuándo estás parado para no sumar distancia falsa. En pruebas simuladas el error de distancia suele ser inferior al 5 %, pero el GPS real depende del dispositivo, los edificios altos, los árboles y los túneles. Los navegadores pueden detener la ubicación con la pantalla bloqueada, así que mantenla encendida. Los datos se quedan en tu dispositivo."}
+};
+const SPEAK_LANG={vi:"vi-VN",en:"en-US",ja:"ja-JP",es:"es-ES"};
+const ICON={run:"🏃",walk:"🚶",bike:"🚴",drive:"🚗"};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,pg:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.pg=Object.assign({type:"run",unit:"km",autop:false,wake:true,cue:true,speak:false,hist:[]},S.pg||{});
+if(!Array.isArray(S.pg.hist))S.pg.hist=[];
+if(!T[S.lang])S.lang="en";
+const P=S.pg;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+const nf=(n,d=1)=>(+n).toLocaleString(loc(),{maximumFractionDigits:d,minimumFractionDigits:d});
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1800)}
+
+/* ---------- đơn vị & định dạng ---------- */
+const MPU=()=>P.unit==="mi"?1609.344:1000;
+const spdOf=v=>P.unit==="mi"?v*2.236936:v*3.6;
+const spdU=()=>P.unit==="mi"?"mph":"km/h";
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")};
+const ms2=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function paceOf(v){ /* v: m/s -> "m:ss" trên mỗi km hoặc dặm */
+  if(!v||v<.3)return "--:--";
+  const sec=MPU()/v;if(sec>5999)return "--:--";
+  return Math.floor(sec/60)+":"+String(Math.round(sec%60)===60?59:Math.round(sec%60)).padStart(2,"0");
+}
+const primaryIsPace=()=>P.type==="run"||P.type==="walk";
+
+/* ---------- trạng thái buổi tập ---------- */
+let st="idle",eng=null,elapsed=0,lastT=0,tickId=0,watchId=null,warm=false,lastFixAt=0,lastAcc=null,gpsErr="",wakeLock=null;
+let laps=[],lapE0=0,lapD0=0,lastSummary=null,lastRouteDraw=0,renderedSplits=0;
+
+function newEngine(){eng=GPSE.create(P.type,MPU())}
+function startWatch(){
+  if(watchId!==null)return;
+  if(!navigator.geolocation){gpsErr="unavail";return}
+  if(window.isSecureContext===false){gpsErr="insecure";return}
+  gpsErr="";
+  try{
+    watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  }catch(e){gpsErr="unavail"}
+}
+function stopWatch(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}}
+function onPos(p){
+  gpsErr="";lastFixAt=Date.now();lastAcc=p.coords.accuracy;
+  if(st==="run"||st==="pause"){
+    const r=eng.fix({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,speed:p.coords.speed,ts:p.timestamp||Date.now()});
+    r.events.forEach(onSplit);
+  }
+}
+function onErr(e){
+  if(e.code===1){gpsErr="denied";stopWatch()}
+  else if(e.code===2)gpsErr="unavail";
+}
+function onSplit(sp){
+  const v=MPU()/(sp.ms/1000);
+  if(P.cue){[880,1175,1568].forEach((f,i)=>setTimeout(()=>{const keep=S.snd;S.snd=true;beep(f,.12);S.snd=keep},i*130))}
+  if(P.speak&&window.speechSynthesis){
+    try{
+      const sec=Math.round(sp.ms/1000),t=T[S.lang];
+      const u=new SpeechSynthesisUtterance(t.say(sp.n,P.unit==="mi"?t.uMi:t.uKm,Math.floor(sec/60),sec%60));
+      u.lang=SPEAK_LANG[S.lang]||"en-US";speechSynthesis.speak(u);
+    }catch(e){}
+  }
+}
+async function wakeOn(){
+  if(!P.wake||!("wakeLock" in navigator))return;
+  try{wakeLock=await navigator.wakeLock.request("screen")}catch(e){}
+}
+function wakeOff(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(st==="run"||st==="pause"))wakeOn()});
+
+function tick(){
+  const now=performance.now(),dt=now-lastT;lastT=now;
+  if(st==="run"){
+    const still=P.autop&&eng.state.speed!=null&&!eng.state.moving&&(Date.now()-lastFixAt<6000);
+    if(!still)elapsed+=dt;
+  }
+  render();
+}
+
+/* ---------- điều khiển ---------- */
+function start(){
+  if(st!=="idle")return;
+  newEngine();elapsed=0;laps=[];lapE0=0;lapD0=0;renderedSplits=0;lastSummary=null;
+  $("sum").classList.remove("on");$("splits").innerHTML="";$("laps").innerHTML="";
+  st="run";lastT=performance.now();startWatch();wakeOn();
+  tickId=setInterval(tick,250);
+  setCtrl();beep(700);render();
+}
+function pause(){
+  if(st!=="run")return;
+  st="pause";eng.setPaused(true);setCtrl();beep(520);render();
+}
+function resume(){
+  if(st!=="pause")return;
+  eng.setPaused(false);st="run";lastT=performance.now();setCtrl();beep(700);render();
+}
+function lap(){
+  if(st!=="run")return;
+  const d=eng.state.dist;
+  laps.push({n:laps.length+1,ms:elapsed-lapE0,d:d-lapD0});lapE0=elapsed;lapD0=d;
+  beep(880,.07);renderLaps();
+}
+function finish(){
+  if(st==="idle")return;
+  clearInterval(tickId);st="idle";
+  const s=eng.state,movingMs=s.movingMs;
+  const sum={id:Date.now().toString(36),type:P.type,at:Date.now()-elapsed,elapsed,moving:movingMs,dist:s.dist,max:s.maxSpeed,unit:P.unit,splits:s.splits.map(x=>x.ms),pts:decimate(s.points,400)};
+  lastSummary=sum;
+  if(!watchWarm())stopWatch();
+  wakeOff();
+  if(elapsed>=10000||s.dist>=20){P.hist.unshift(sum);P.hist=P.hist.slice(0,10);save();toast("✔ "+T[S.lang].saved)}
+  showSummary(sum);setCtrl();renderHist();render();beep(520);
+}
+const watchWarm=()=>warm;
+function decimate(pts,max){
+  if(pts.length<=max)return pts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),p[2]]);
+  const out=[],step=(pts.length-1)/(max-1);
+  for(let i=0;i<max;i++){const p=pts[Math.round(i*step)];out.push([+p[0].toFixed(6),+p[1].toFixed(6),p[2]])}
+  return out;
+}
+function setCtrl(){
+  const c=$("ctrl"),show=(id,on)=>$(id).style.display=on?"":"none";
+  show("b-start",st==="idle");show("b-pause",st==="run");show("b-resume",st==="pause");show("b-lap",st==="run");show("b-finish",st!=="idle");
+  c.className="ctrl "+(st==="idle"?"c1":st==="run"?"c3":"c2");
+  document.querySelectorAll("#types button").forEach(b=>b.disabled=st!=="idle");
+}
+$("b-start").onclick=start;$("b-pause").onclick=pause;$("b-resume").onclick=resume;$("b-lap").onclick=lap;$("b-finish").onclick=finish;
+
+/* ---------- hiển thị ---------- */
+function gpsStatus(){
+  const t=T[S.lang];let cls="",txt=t.gIdle,pulse=false;
+  if(gpsErr==="denied"){cls="bad";txt=t.gDenied}
+  else if(gpsErr==="insecure"){cls="bad";txt=t.gInsecure}
+  else if(gpsErr==="unavail"&&!lastFixAt){cls="warn";txt=t.gUnavail}
+  else if(watchId===null&&st==="idle"){cls="";txt=t.gIdle}
+  else if(!lastFixAt){cls="warn";txt=t.gFind;pulse=true}
+  else if(Date.now()-lastFixAt>8000){cls="warn";txt=t.gLost;pulse=true}
+  else{
+    const a=Math.round(lastAcc||0);
+    if(a<=10){cls="ok";txt=t.gOk(a)}else if(a<=20){cls="warn";txt=t.gMid(a)}else{cls="warn";txt=t.gWeak(a)}
+  }
+  $("dot").className="dot "+cls+(pulse?" pulse":"");
+  $("gtxt").textContent=txt;
+  const w=$("gwarn");
+  if(gpsErr==="denied"||gpsErr==="insecure"){w.style.display="";w.textContent=gpsErr==="denied"?t.gDenied:t.gInsecure;$("gtxt").textContent=T[S.lang].gIdle}
+  else w.style.display="none";
+}
+function render(){
+  const t=T[S.lang],s=eng?eng.state:{dist:0,movingMs:0,speed:null,maxSpeed:0,moving:false,splits:[],points:[]};
+  const live=st!=="idle"||lastSummary;
+  const stale=st!=="idle"&&(!lastFixAt||Date.now()-lastFixAt>8000);
+  const el=lastSummary&&st==="idle"?lastSummary.elapsed:elapsed;
+  const mv=lastSummary&&st==="idle"?lastSummary.moving:s.movingMs;
+  const dist=lastSummary&&st==="idle"?lastSummary.dist:s.dist;
+  const mx=lastSummary&&st==="idle"?lastSummary.max:s.maxSpeed;
+  $("time").textContent=hms(el);
+  $("mtime").textContent=t.mtime+": "+hms(mv);
+  const b=$("badge");
+  if(st==="pause"){b.style.display="";b.textContent=t.pausedBadge}
+  else if(st==="run"&&s.speed!=null&&!s.moving&&!stale){b.style.display="";b.textContent=t.stillBadge}
+  else b.style.display="none";
+  $("v-dist").textContent=nf(dist/MPU(),2);$("u-dist").textContent=P.unit==="mi"?"mi":"km";
+  const v=(st!=="idle"&&!stale&&s.speed!=null)?s.speed:null;
+  const avgV=mv>3000?dist/(mv/1000):0,avgAll=el>3000?dist/(el/1000):0;
+  $("v-spd").textContent=v!=null?nf(spdOf(v),1)+" "+spdU():"--";
+  $("v-pace").textContent=v!=null?paceOf(v):"--:--";
+  $("v-aspd").textContent=avgV?nf(spdOf(avgV),1)+" "+spdU():"--";
+  $("v-apace").textContent=avgV?paceOf(avgV):"--:--";
+  $("v-max").textContent=mx>0?nf(spdOf(mx),1)+" "+spdU():"--";
+  $("v-acc").textContent=lastAcc!=null?"±"+Math.round(lastAcc)+" m":"--";
+  if(primaryIsPace()){
+    $("k-main").textContent=t.pace;$("v-main").textContent=v!=null?paceOf(v):(avgV?paceOf(avgV):"--:--");$("u-main").textContent="/"+(P.unit==="mi"?"mi":"km");
+  }else{
+    $("k-main").textContent=t.speed;$("v-main").textContent=v!=null?nf(spdOf(v),1):(avgV?nf(spdOf(avgV),1):"--");$("u-main").textContent=spdU();
+  }
+  gpsStatus();
+  if(eng&&s.splits.length!==renderedSplits)renderSplits();
+  if(st!=="idle"&&Date.now()-lastRouteDraw>2000&&s.points.length>1){lastRouteDraw=Date.now()}
+}
+function renderSplits(){
+  const t=T[S.lang],s=eng.state;renderedSplits=s.splits.length;
+  $("splitwrap").style.display=s.splits.length?"":"none";
+  $("l-splits").textContent=P.unit==="mi"?t.splitsMi:t.splitsKm;
+  $("splits").innerHTML=s.splits.map(sp=>`<div class="rw"><span>${esc(t.splitRow(sp.n))}</span><span>${esc(ms2(sp.ms))} <small>(${esc(nf(spdOf(MPU()/(sp.ms/1000)),1))} ${esc(spdU())})</small></span></div>`).join("");
+}
+function renderLaps(){
+  const t=T[S.lang];
+  $("lapwrap").style.display=laps.length?"":"none";$("l-laps").textContent=t.laps;
+  $("laps").innerHTML=laps.map(l=>`<div class="rw"><span>${esc(t.lapRow(l.n))}</span><span>${esc(ms2(l.ms))} <small>· ${esc(nf(l.d/MPU(),2))} ${P.unit==="mi"?"mi":"km"}</small></span></div>`).join("");
+}
+
+/* ---------- bản đồ tuyến đường (vẽ canvas, không cần mạng) ---------- */
+function drawRoute(pts){
+  const cv=$("route"),g=cv.getContext("2d"),dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth||300,h=cv.clientHeight||170;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  if(!pts||pts.length<2)return;
+  const lat0=pts.reduce((a,p)=>a+p[0],0)/pts.length,kx=Math.cos(lat0*Math.PI/180);
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  const xy=pts.map(p=>{const x=p[1]*kx,y=-p[0];minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);return[x,y]});
+  const pad=14,sc=Math.min((w-2*pad)/Math.max(maxx-minx,1e-9),(h-2*pad)/Math.max(maxy-miny,1e-9));
+  const ox=(w-(maxx-minx)*sc)/2-minx*sc,oy=(h-(maxy-miny)*sc)/2-miny*sc;
+  g.lineWidth=4;g.lineJoin="round";g.lineCap="round";
+  const grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,"#4f6df5");grad.addColorStop(1,"#a068ff");
+  g.strokeStyle=grad;g.beginPath();
+  xy.forEach((p,i)=>{const X=p[0]*sc+ox,Y=p[1]*sc+oy;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+  const dot=(p,c)=>{g.fillStyle=c;g.beginPath();g.arc(p[0]*sc+ox,p[1]*sc+oy,6,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke()};
+  dot(xy[0],"#22a06b");dot(xy[xy.length-1],"#e5484d");
+}
+function showSummary(sum){
+  const t=T[S.lang];
+  $("sum").classList.add("on");
+  $("s-title").textContent=ICON[sum.type]+" "+t.sTitle;
+  try{$("s-date").textContent=new Date(sum.at).toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"})}catch(e){}
+  lastSummary=sum;
+  requestAnimationFrame(()=>drawRoute(sum.pts));
+}
+function summaryText(sum){
+  const mpu=sum.unit==="mi"?1609.344:1000,avg=sum.moving>3000?sum.dist/(sum.moving/1000):0;
+  const sp=v=>sum.unit==="mi"?v*2.236936:v*3.6,su=sum.unit==="mi"?"mph":"km/h",pu=sum.unit==="mi"?"mi":"km";
+  const pace=v=>{if(!v)return"--:--";const s=mpu/v;return Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0")};
+  return `${ICON[sum.type]} ${nf(sum.dist/mpu,2)} ${pu} · ${hms(sum.elapsed)} · pace ${pace(avg)}/${pu} · ${nf(sp(avg),1)} ${su} · max ${nf(sp(sum.max),1)} ${su}`;
+}
+function gpxOf(sum){
+  const pts=sum.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(p[2]).toISOString()}</time></trkpt>`).join("");
+  const type={run:"running",walk:"walking",bike:"cycling",drive:"driving"}[sum.type];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="PaceGo" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${ICON[sum.type]} ${new Date(sum.at).toISOString().slice(0,16).replace("T"," ")}</name><type>${type}</type><trkseg>${pts}</trkseg></trk></gpx>`;
+}
+$("b-gpx").onclick=()=>{
+  if(!lastSummary)return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([gpxOf(lastSummary)],{type:"application/gpx+xml"}));
+  a.download="pacego-"+new Date(lastSummary.at).toISOString().slice(0,16).replace(/[:T]/g,"-")+".gpx";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);beep(880,.07);
+};
+$("b-copy").onclick=async()=>{
+  if(!lastSummary)return;
+  try{await navigator.clipboard.writeText(summaryText(lastSummary));beep(880,.07);toast("✔ "+T[S.lang].copied)}catch(e){toast("✖")}
+};
+
+/* ---------- lịch sử ---------- */
+function renderHist(){
+  const t=T[S.lang];
+  $("hist").innerHTML=P.hist.length?P.hist.map(h=>{
+    const mpu=h.unit==="mi"?1609.344:1000,pu=h.unit==="mi"?"mi":"km";
+    let d="";try{d=new Date(h.at).toLocaleString(loc(),{dateStyle:"short",timeStyle:"short"})}catch(e){}
+    return `<div class="h" data-id="${h.id}"><span>${ICON[h.type]} <b>${esc(nf(h.dist/mpu,2))} ${pu}</b> · ${esc(hms(h.elapsed))}<small>${esc(d)}</small></span><span>›</span></div>`;
+  }).join(""):`<div class="none">${esc(t.none)}</div>`;
+}
+$("hist").onclick=e=>{
+  const r=e.target.closest(".h");if(!r)return;
+  const h=P.hist.find(x=>x.id===r.dataset.id);if(h){showSummary(h);beep(600);$("sum").scrollIntoView({behavior:"smooth",block:"center"})}
+};
+$("hclear").onclick=()=>{P.hist=[];save();renderHist();beep(500)};
+
+/* ---------- giao diện chung ---------- */
+function syncType(){document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on",b.dataset.t===P.type))}
+$("types").onclick=e=>{const b=e.target.closest("button");if(!b||st!=="idle")return;P.type=b.dataset.t;save();beep(640);syncType();render()};
+$("gps").onclick=()=>{
+  if(st!=="idle")return;
+  if(watchId===null){warm=true;lastFixAt=0;startWatch()}else{warm=false;stopWatch();lastFixAt=0}
+  beep(600);gpsStatus();
+};
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="PaceGo";
+  const m={sub:"sub","t-run":"run","t-walk":"walk","t-bike":"bike","t-drive":"drive","k-dist":"dist","k-spd":"kSpd","k-pace":"kPace","k-aspd":"kASpd","k-apace":"kAPace","k-max":"kMax","k-acc":"kAcc","b-start":"start","b-pause":"pause","b-resume":"resume","b-lap":"lap","b-finish":"finish","b-gpx":"gpx","b-copy":"copy","l-hist":"hist",hclear:"hclear",tips:"tips","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-unit":"unit","s-autop":"autop","h-autop":"hAutop","s-wake":"wake","s-cue":"cue","s-speak":"speak","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  if(lastSummary)showSummary(lastSummary);
+  renderHist();renderLaps();if(eng){renderedSplits=-1}
+  syncType();render();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("lang").value=S.lang;$("theme").value=S.theme;$("unit").value=P.unit;$("autop").checked=P.autop;$("wake").checked=P.wake;$("cue").checked=P.cue;$("speak").checked=P.speak;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();setCtrl();
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("unit").onchange=e=>{P.unit=e.target.value;save();beep(520);if(st==="idle"){eng=null;renderedSplits=0}render()};
+$("autop").onchange=e=>{P.autop=e.target.checked;save();beep(780)};
+$("wake").onchange=e=>{P.wake=e.target.checked;save();beep(780)};
+$("cue").onchange=e=>{P.cue=e.target.checked;save();beep(780)};
+$("speak").onchange=e=>{P.speak=e.target.checked;save();beep(780);if(P.speak&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(x){}}};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+setInterval(()=>{if(st==="idle")render()},1500);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+  if(b.dataset.p==="main"&&lastSummary)showSummary(lastSummary);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>PaceGo · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>

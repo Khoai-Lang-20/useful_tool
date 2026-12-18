@@ -25,6 +25,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 📶 **JoinQR** | Tạo mã QR chia sẻ Wi-Fi (tên mạng, mật khẩu, WPA/WEP), tải PNG hoặc in; chạy hoàn toàn trên máy, không gửi mật khẩu đi đâu. | `joinqr.html` |
 | 🔳 **QuickQR** | Tạo mã QR từ link, văn bản, điện thoại, email hoặc thông tin chuyển khoản (chuẩn VietQR); tải PNG/SVG, in, chia sẻ. | `quickqr.html` |
 | 🎞️ **HertzLab** | Đo tần số quét (Hz) thực tế, FPS, độ lệch khung và độ mượt của màn hình bằng requestAnimationFrame. | `hertzlab.html` |
+| 🏃 **PaceGo** | Đo tốc độ, pace, quãng đường bằng GPS khi chạy bộ, đi bộ, đạp xe, lái xe; có đồng hồ bấm giờ, tách km, vòng, lịch sử và xuất GPX. | `pacego.html` |
 
 ## 🌟 Tính năng chung
 
@@ -57,6 +58,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── joinqr.html      Công cụ JoinQR
 ├── quickqr.html     Công cụ QuickQR
 ├── hertzlab.html    Công cụ HertzLab
+├── pacego.html      Công cụ PaceGo (cần HTTPS để dùng GPS)
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
