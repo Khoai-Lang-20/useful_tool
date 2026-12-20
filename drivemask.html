@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>DriveMask · Tính giá trị NoDrives ẩn ổ đĩa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--ok:#22a06b;--red:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input[type=text].mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.5px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gap{margin-top:14px}
+.hint{margin-top:6px;font-size:.78rem;color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.dr{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-weight:700;font-size:.95rem;padding:10px 0;border-radius:10px;cursor:pointer}
+.dr.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.82rem;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.hero{padding:18px 14px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center;margin-bottom:12px}
+.hero small{opacity:.88}
+.hero .big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800;letter-spacing:1px;margin:4px 0;word-break:break-all}
+.hero .dec{opacity:.95;font-size:1rem}
+.hero .lets{margin-top:8px;font-size:.88rem;opacity:.92;min-height:1.2em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 10px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+.hero .two .btn{background:rgba(255,255,255,.2);color:#fff;border:0}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.bin{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;color:var(--muted);text-align:center;margin-top:-4px;margin-bottom:12px;word-break:break-all}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.86rem;padding:9px;border-radius:10px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.tabs{display:flex;gap:6px;margin:12px 0 8px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-size:.84rem;font-weight:600;padding:8px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+pre{margin:0;padding:12px;border-radius:12px;background:#0f1320;color:#e6ebff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.5;overflow-x:auto;white-space:pre}
+.warn{margin-top:12px;font-size:.82rem;color:#c77a0a;background:rgba(240,150,30,.14);padding:9px 12px;border-radius:10px;line-height:1.45}
+.note{margin-top:12px;font-size:.8rem;color:var(--muted);background:rgba(79,109,245,.1);padding:9px 12px;border-radius:10px;line-height:1.5}
+details{margin-top:4px}
+summary{cursor:pointer;font-size:.9rem;font-weight:600;padding:6px 0}
+table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}
+th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.76rem}
+td:first-child{font-weight:700}
+tr.sel td{background:rgba(79,109,245,.12);font-weight:600}
+tfoot td{font-weight:800;color:var(--accent);border-bottom:0}
+.dec-out{margin-top:10px;font-size:.9rem;line-height:1.6;word-break:break-word}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}
+.grid{grid-template-columns:repeat(13,1fr)}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">💽</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="card">
+      <label for="txt" id="l-txt"></label>
+      <input id="txt" type="text" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder=",a,b,t,m,l,">
+      <div class="hint" id="h-txt"></div>
+      <div class="grid" id="grid"></div>
+      <div class="chips" id="presets"></div>
+      <div id="ign"></div>
+    </div>
+
+    <div class="hero">
+      <small id="l-hex"></small>
+      <div class="big" id="hex">00000000</div>
+      <div class="dec"><span id="l-dec"></span>: <b id="dec">0</b></div>
+      <div class="lets" id="lets"></div>
+      <div class="two">
+        <button class="btn" id="c-hex"></button>
+        <button class="btn" id="c-dec"></button>
+      </div>
+    </div>
+    <div class="bin" id="bin"></div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px" id="l-cmd"></h2>
+      <div class="seg" id="act"><button data-a="hide" class="on" id="a-hide"></button><button data-a="show" id="a-show"></button></div>
+      <div class="gap"><label for="target" id="l-target"></label>
+        <select id="target"><option value="hkcu"></option><option value="hklm"></option></select></div>
+      <div class="tabs" id="tabs"><button data-k="reg" class="on">.reg</button><button data-k="cmd">CMD</button><button data-k="ps">PowerShell</button></div>
+      <pre id="code"></pre>
+      <div class="two">
+        <button class="btn pri" id="b-copy"></button>
+        <button class="btn" id="b-dl"></button>
+      </div>
+      <div class="note" id="n-cmd"></div>
+    </div>
+
+    <div class="card">
+      <details id="tbl">
+        <summary id="l-table"></summary>
+        <table>
+          <thead><tr><th id="th-d"></th><th id="th-b"></th><th id="th-h"></th><th id="th-r"></th></tr></thead>
+          <tbody id="tbody"></tbody>
+          <tfoot><tr><td id="tf-l" colspan="3" style="text-align:right"></td><td id="tf-v">0</td></tr></tfoot>
+        </table>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px" id="l-decode"></h2>
+      <div class="seg" id="dm"><button data-m="hex" class="on">Hex</button><button data-m="dec" id="dm-dec"></button></div>
+      <input id="din" type="text" class="mono gap" autocomplete="off" spellcheck="false" placeholder="00081803">
+      <div class="dec-out" id="dout"></div>
+      <button class="btn gap" id="b-apply" style="display:none;width:100%"></button>
+    </div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-pre"></span><label class="sw"><input type="checkbox" id="pre"><span></span></label></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <p id="a-credit" style="line-height:1.55;font-weight:600"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">💽</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Chọn ổ cần ẩn để ra giá trị NoDrives (hex 8 ký tự và thập phân) cho Windows",
+ txt:"Tên ổ muốn ẩn",hTxt:"Nhập chữ ổ cách nhau bằng dấu phẩy, ví dụ  ,A,B,C,D,  (không phân biệt hoa thường). Hoặc bấm chọn bên dưới.",
+ pAB:"A, B",pC:"C",pD:"D",pABC:"A, B, C",pABCD:"A–D",pAll:"Tất cả A–Z",pNone:"Bỏ chọn",
+ ignore:l=>`Đã bỏ qua: ${l}. Hãy ngăn cách từng chữ ổ bằng dấu phẩy.`,
+ hex:"Giá trị Hex 8 ký tự",dec:"Kết quả (thập phân)",none:"Chưa chọn ổ nào",count:(n,l)=>`${n} ổ: ${l}`,
+ cHex:"Sao chép Hex",cDec:"Sao chép số",copied:"Đã sao chép",
+ cmd:"Lệnh ghi vào Registry",aHide:"Ẩn ổ",aShow:"Hiện lại tất cả",target:"Áp dụng cho",tUser:"Người dùng hiện tại (HKCU)",tMachine:"Mọi người dùng trên máy (HKLM, cần quyền Admin)",
+ copy:"📋 Sao chép lệnh",dl:"⬇ Tải file",
+ nCmd:"Cần đăng xuất rồi đăng nhập lại hoặc khởi động lại Explorer để có hiệu lực. Chỉ ẩn biểu tượng ổ trong Explorer, người dùng vẫn có thể gõ đường dẫn (ví dụ D:\\) để mở. Nếu máy đã đặt chính sách nhóm (GPO) thì GPO sẽ đè giá trị này. Hãy sao lưu Registry trước khi áp dụng.",
+ nZero:"Chưa chọn ổ nào nên giá trị bằng 0, tức không ẩn ổ nào.",
+ table:"Bảng bitmask từng ổ (giống file Excel)",thD:"Ổ",thB:"Bitmask",thH:"Số ẩn ổ",thR:"Kết quả",tf:"Kết quả",
+ decode:"Giải mã ngược: từ giá trị ra tên ổ",dmDec:"Thập phân",dout:l=>`Ẩn các ổ: ${l}`,dnone:"Không ẩn ổ nào",dbad:"Giá trị không hợp lệ",dover:"Có bit vượt quá ổ Z, phần đó được bỏ qua.",apply:"Dùng danh sách này cho ô chọn",
+ main:"Tính",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",pre:"Hiện tiền tố 0x trước giá trị hex",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"DriveMask tính giá trị NoDrives, giá trị Registry dùng để ẩn ổ đĩa trong Explorer cho người dùng Windows. Mỗi ổ từ A đến Z tương ứng một bit: A = 1, B = 2, C = 4, D = 8, và cứ thế nhân đôi đến Z = 33554432. Công cụ cộng các bit của những ổ bạn chọn, rồi đổi ra hex 8 ký tự và số thập phân, đúng cách file Excel gốc làm. Ngoài ra còn có lệnh .reg, CMD, PowerShell và phần giải mã ngược. Công cụ chạy hoàn toàn trên máy bạn, không ghi gì vào Registry; bạn tự chạy lệnh sau khi kiểm tra.",
+ acredit:"Ý tưởng bảng tính: KLPC-QNOVA"},
+en:{sub:"Pick the drives to hide and get the NoDrives value (8-digit hex and decimal) for Windows",
+ txt:"Drives to hide",hTxt:"Type drive letters separated by commas, for example  ,A,B,C,D,  (case-insensitive). Or tap the buttons below.",
+ pAB:"A, B",pC:"C",pD:"D",pABC:"A, B, C",pABCD:"A–D",pAll:"All A–Z",pNone:"Clear",
+ ignore:l=>`Ignored: ${l}. Separate each drive letter with a comma.`,
+ hex:"8-digit hex value",dec:"Result (decimal)",none:"No drives selected",count:(n,l)=>`${n} drive(s): ${l}`,
+ cHex:"Copy hex",cDec:"Copy number",copied:"Copied",
+ cmd:"Registry commands",aHide:"Hide drives",aShow:"Show all again",target:"Apply to",tUser:"Current user (HKCU)",tMachine:"All users on this PC (HKLM, needs Admin)",
+ copy:"📋 Copy commands",dl:"⬇ Download file",
+ nCmd:"Sign out and back in, or restart Explorer, for it to take effect. It only hides the drive icons in Explorer; users can still type a path (such as D:\\) to open them. If a Group Policy (GPO) is set it overrides this value. Back up the Registry before applying.",
+ nZero:"No drives are selected, so the value is 0, meaning no drive is hidden.",
+ table:"Per-drive bitmask table (like the Excel file)",thD:"Drive",thB:"Bitmask",thH:"Hidden",thR:"Result",tf:"Result",
+ decode:"Reverse decode: from a value to drive letters",dmDec:"Decimal",dout:l=>`Hides drives: ${l}`,dnone:"No drives hidden",dbad:"Invalid value",dover:"Some bits are beyond drive Z and were ignored.",apply:"Use this list in the selector",
+ main:"Calculate",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",pre:"Show 0x prefix before hex",snd:"Sound",vol:"Volume",
+ atext:"DriveMask calculates the NoDrives value, the Registry value used to hide drives in Explorer for Windows users. Each drive from A to Z is one bit: A = 1, B = 2, C = 4, D = 8, doubling up to Z = 33554432. The tool adds the bits of the drives you pick, then converts the total to 8-digit hex and decimal, exactly as the original Excel file does. It also gives .reg, CMD and PowerShell commands and a reverse decoder. It runs entirely on your device and writes nothing to the Registry; you run the commands yourself after checking them.",
+ acredit:"Spreadsheet idea: KLPC-QNOVA"},
+ja:{sub:"隠したいドライブを選んでWindows用のNoDrives値（8桁の16進と10進）を取得",
+ txt:"隠すドライブ",hTxt:"ドライブ文字をカンマ区切りで入力（例： ,A,B,C,D, ）。大文字小文字は区別しません。下のボタンでも選べます。",
+ pAB:"A, B",pC:"C",pD:"D",pABC:"A, B, C",pABCD:"A〜D",pAll:"すべて A〜Z",pNone:"クリア",
+ ignore:l=>`無視しました：${l}。ドライブ文字はカンマで区切ってください。`,
+ hex:"8桁の16進値",dec:"結果（10進）",none:"ドライブが選択されていません",count:(n,l)=>`${n}ドライブ：${l}`,
+ cHex:"16進をコピー",cDec:"数値をコピー",copied:"コピーしました",
+ cmd:"レジストリのコマンド",aHide:"ドライブを隠す",aShow:"すべて再表示",target:"適用先",tUser:"現在のユーザー（HKCU）",tMachine:"このPCの全ユーザー（HKLM、管理者権限が必要）",
+ copy:"📋 コマンドをコピー",dl:"⬇ ファイルをダウンロード",
+ nCmd:"反映にはサインアウトして再サインイン、またはエクスプローラーの再起動が必要です。エクスプローラー上のアイコンを隠すだけで、パス（例：D:\\）を入力すれば開けます。グループポリシー（GPO）が設定されている場合はそちらが優先されます。適用前にレジストリをバックアップしてください。",
+ nZero:"ドライブが選択されていないため値は0で、隠されるドライブはありません。",
+ table:"ドライブごとのビットマスク表（Excelファイルと同じ）",thD:"ドライブ",thB:"ビットマスク",thH:"隠す",thR:"結果",tf:"結果",
+ decode:"逆変換：値からドライブ文字へ",dmDec:"10進",dout:l=>`隠れるドライブ：${l}`,dnone:"隠れるドライブはありません",dbad:"無効な値です",dover:"Zを超えるビットは無視しました。",apply:"このリストを選択欄に使う",
+ main:"計算",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",pre:"16進に0xを付ける",snd:"サウンド",vol:"音量",
+ atext:"DriveMaskは、Windowsユーザー向けにエクスプローラーでドライブを隠すレジストリ値NoDrivesを計算します。AからZの各ドライブが1ビットに対応し、A=1、B=2、C=4、D=8と倍になり、Z=33554432です。選んだドライブのビットを合計して8桁の16進と10進に変換します（元のExcelファイルと同じ方法）。.reg、CMD、PowerShellのコマンドと逆変換も備えています。すべて端末内で動作しレジストリには何も書き込みません。内容を確認してからご自身で実行してください。",
+ acredit:"表計算のアイデア：KLPC-QNOVA"},
+es:{sub:"Elige las unidades a ocultar y obtén el valor NoDrives (hex de 8 dígitos y decimal) para Windows",
+ txt:"Unidades a ocultar",hTxt:"Escribe las letras separadas por comas, por ejemplo  ,A,B,C,D,  (sin distinguir mayúsculas). O toca los botones de abajo.",
+ pAB:"A, B",pC:"C",pD:"D",pABC:"A, B, C",pABCD:"A–D",pAll:"Todas A–Z",pNone:"Borrar",
+ ignore:l=>`Ignorado: ${l}. Separa cada letra con una coma.`,
+ hex:"Valor hex de 8 dígitos",dec:"Resultado (decimal)",none:"No hay unidades seleccionadas",count:(n,l)=>`${n} unidad(es): ${l}`,
+ cHex:"Copiar hex",cDec:"Copiar número",copied:"Copiado",
+ cmd:"Comandos del Registro",aHide:"Ocultar unidades",aShow:"Mostrar todas de nuevo",target:"Aplicar a",tUser:"Usuario actual (HKCU)",tMachine:"Todos los usuarios del equipo (HKLM, requiere Admin)",
+ copy:"📋 Copiar comandos",dl:"⬇ Descargar archivo",
+ nCmd:"Cierra sesión y vuelve a entrar, o reinicia el Explorador, para que surta efecto. Solo oculta los iconos de las unidades en el Explorador; los usuarios aún pueden escribir una ruta (como D:\\) para abrirlas. Si hay una directiva de grupo (GPO), esta prevalece. Haz una copia del Registro antes de aplicar.",
+ nZero:"No hay unidades seleccionadas, así que el valor es 0 y no se oculta ninguna.",
+ table:"Tabla de bitmask por unidad (como en el Excel)",thD:"Unidad",thB:"Bitmask",thH:"Ocultar",thR:"Resultado",tf:"Resultado",
+ decode:"Decodificar: de un valor a letras de unidad",dmDec:"Decimal",dout:l=>`Oculta las unidades: ${l}`,dnone:"No oculta ninguna unidad",dbad:"Valor no válido",dover:"Hay bits más allá de la unidad Z y se ignoraron.",apply:"Usar esta lista en el selector",
+ main:"Calcular",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",pre:"Mostrar el prefijo 0x en el hex",snd:"Sonido",vol:"Volumen",
+ atext:"DriveMask calcula el valor NoDrives, el valor del Registro que oculta unidades en el Explorador para los usuarios de Windows. Cada unidad de la A a la Z es un bit: A = 1, B = 2, C = 4, D = 8, duplicando hasta Z = 33554432. La herramienta suma los bits de las unidades elegidas y convierte el total a hex de 8 dígitos y decimal, igual que el Excel original. También da comandos .reg, CMD y PowerShell y un decodificador inverso. Funciona por completo en tu dispositivo y no escribe nada en el Registro; ejecuta tú los comandos tras revisarlos.",
+ acredit:"Idea de la hoja de cálculo: KLPC-QNOVA"}
+};
+
+/* ---------- lõi tính toán (giống công thức Excel) ---------- */
+const LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const BIT=i=>Math.pow(2,i);                       /* cột Bitmask: A=1, B=2, ..., Z=33554432 */
+function parseLetters(txt){
+  /* mỗi mảnh đúng 1 chữ cái là một ổ; nếu chỉ có một mảnh dài như "abt" thì mỗi chữ là một ổ */
+  const pieces=String(txt).split(/[^A-Za-z]+/).filter(Boolean),set=new Set(),ignored=[];
+  if(pieces.length===1&&pieces[0].length>1){pieces[0].toUpperCase().split("").forEach(c=>set.add(c))}
+  else pieces.forEach(p=>{if(p.length===1)set.add(p.toUpperCase());else ignored.push(p)});
+  return {set,ignored};
+}
+const maskOf=set=>LETTERS.reduce((a,L,i)=>a+(set.has(L)?BIT(i):0),0);      /* =SUM(Bitmask × Số Ẩn Ổ) */
+const hex8=m=>m.toString(16).toUpperCase().padStart(8,"0");                 /* =DEC2HEX(tổng,8) */
+const lettersOf=m=>LETTERS.filter((L,i)=>((m>>>i)&1)===1);
+const MAXMASK=0x3FFFFFF;
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,dm:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+S.dm=Object.assign({text:",a,b,t,m,l,",target:"hkcu",action:"hide",tab:"reg",pre:false,dmode:"hex"},S.dm||{});
+if(!T[S.lang])S.lang="en";
+const D=S.dm;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1600)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);beep(880,.07);toast("✔ "+T[S.lang].copied)}
+  catch(e){
+    try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();beep(880,.07);toast("✔ "+T[S.lang].copied)}catch(e2){toast("✖")}
+  }
+}
+
+/* ---------- lệnh Registry ---------- */
+function regPaths(){
+  return D.target==="hklm"
+    ?{reg:"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",cmd:"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",ps:"HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"}
+    :{reg:"HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",cmd:"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",ps:"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"};
+}
+function build(mask){
+  const p=regPaths(),hide=D.action==="hide";
+  if(D.tab==="reg"){
+    return ["Windows Registry Editor Version 5.00","","["+p.reg+"]",hide?`"NoDrives"=dword:${hex8(mask).toLowerCase()}`:`"NoDrives"=-`,""].join("\r\n");
+  }
+  if(D.tab==="cmd"){
+    return hide?`reg add "${p.cmd}" /v NoDrives /t REG_DWORD /d ${mask} /f`:`reg delete "${p.cmd}" /v NoDrives /f`;
+  }
+  return hide
+    ?[`$p = '${p.ps}'`,`if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }`,`New-ItemProperty -Path $p -Name NoDrives -PropertyType DWord -Value ${mask} -Force | Out-Null`].join("\n")
+    :[`$p = '${p.ps}'`,`Remove-ItemProperty -Path $p -Name NoDrives -ErrorAction SilentlyContinue`].join("\n");
+}
+
+/* ---------- hiển thị ---------- */
+let sel=new Set();
+function syncFromText(){const r=parseLetters(D.text);sel=r.set;return r}
+function textFromSel(){return sel.size?","+LETTERS.filter(L=>sel.has(L)).join(",")+",":""}
+function render(){
+  const t=T[S.lang],r=syncFromText(),mask=maskOf(sel),hx=hex8(mask),pre=D.pre?"0x":"";
+  $("hex").textContent=pre+hx;$("dec").textContent=mask.toLocaleString("en-US").replace(/,/g,"");
+  const ls=LETTERS.filter(L=>sel.has(L));
+  $("lets").textContent=ls.length?t.count(ls.length,ls.join(", ")):t.none;
+  $("bin").textContent=(mask>>>0).toString(2).padStart(32,"0").replace(/(\d{8})(?=\d)/g,"$1 ");
+  document.querySelectorAll("#grid .dr").forEach(b=>b.classList.toggle("on",sel.has(b.dataset.l)));
+  $("ign").innerHTML=r.ignored.length?`<div class="warn">⚠️ ${esc(t.ignore(r.ignored.join(", ")))}</div>`:"";
+  $("code").textContent=build(mask);
+  $("n-cmd").textContent=t.nCmd+(mask===0&&D.action==="hide"?" "+t.nZero:"");
+  /* bảng giống Excel */
+  $("tbody").innerHTML=LETTERS.map((L,i)=>{const h=sel.has(L)?1:0;return `<tr class="${h?"sel":""}"><td>${L}</td><td>${BIT(i)}</td><td>${h}</td><td>${BIT(i)*h}</td></tr>`}).join("");
+  $("tf-v").textContent=mask;
+  document.querySelectorAll("#act button").forEach(b=>b.classList.toggle("on",b.dataset.a===D.action));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===D.tab));
+  $("target").value=D.target;
+}
+function setSel(set){sel=set;D.text=textFromSel();$("txt").value=D.text;save();render()}
+
+/* giải mã ngược */
+let decoded=[];
+function renderDecode(){
+  const t=T[S.lang],raw=$("din").value.trim().replace(/^0x/i,"");
+  const out=$("dout"),ap=$("b-apply");decoded=[];ap.style.display="none";
+  if(!raw){out.textContent="";return}
+  const ok=D.dmode==="hex"?/^[0-9a-f]{1,8}$/i.test(raw):/^\d{1,10}$/.test(raw);
+  const m=ok?(D.dmode==="hex"?parseInt(raw,16):parseInt(raw,10)):NaN;
+  if(!ok||!isFinite(m)||m>0xFFFFFFFF){out.innerHTML=`<span style="color:var(--red)">${esc(t.dbad)}</span>`;return}
+  decoded=lettersOf(m);
+  let h=decoded.length?esc(t.dout(decoded.join(", "))):esc(t.dnone);
+  if(m>MAXMASK)h+=`<br><span style="color:#c77a0a">⚠️ ${esc(t.dover)}</span>`;
+  out.innerHTML=h;ap.style.display="";
+}
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="DriveMask";
+  const m={sub:"sub","l-txt":"txt","h-txt":"hTxt","l-hex":"hex","l-dec":"dec","c-hex":"cHex","c-dec":"cDec","l-cmd":"cmd","a-hide":"aHide","a-show":"aShow","l-target":"target","b-copy":"copy","b-dl":"dl","l-table":"table","th-d":"thD","th-b":"thB","th-h":"thH","th-r":"thR","tf-l":"tf","l-decode":"decode","dm-dec":"dmDec","b-apply":"apply","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-pre":"pre","s-snd":"snd","s-vol":"vol","a-text":"atext","a-credit":"acredit"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const to=$("target").options;to[0].text=t.tUser;to[1].text=t.tMachine;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  $("presets").innerHTML=[["AB",t.pAB],["C",t.pC],["D",t.pD],["ABC",t.pABC],["ABCD",t.pABCD],["ALL",t.pAll],["NONE",t.pNone]].map(([k,l])=>`<button class="chip" data-p="${k}">${esc(l)}</button>`).join("");
+  render();renderDecode();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+
+$("grid").innerHTML=LETTERS.map(L=>`<button class="dr" data-l="${L}">${L}</button>`).join("");
+$("txt").value=D.text;$("din").value="";
+$("lang").value=S.lang;$("theme").value=S.theme;$("pre").checked=D.pre;$("snd").checked=S.snd;$("vol").value=S.vol;
+document.querySelectorAll("#dm button").forEach(b=>b.classList.toggle("on",b.dataset.m===D.dmode));
+applyTheme();applyLang();
+
+$("txt").oninput=e=>{D.text=e.target.value;save();render()};
+$("grid").onclick=e=>{
+  const b=e.target.closest(".dr");if(!b)return;
+  const n=new Set(sel);n.has(b.dataset.l)?n.delete(b.dataset.l):n.add(b.dataset.l);
+  beep(n.has(b.dataset.l)?700:520,.05);setSel(n);
+};
+$("presets").onclick=e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  const k=b.dataset.p;beep(640);
+  setSel(k==="ALL"?new Set(LETTERS):k==="NONE"?new Set():new Set(k.split("")));
+};
+$("c-hex").onclick=()=>copy((D.pre?"0x":"")+hex8(maskOf(sel)));
+$("c-dec").onclick=()=>copy(String(maskOf(sel)));
+$("act").onclick=e=>{const b=e.target.closest("button");if(!b)return;D.action=b.dataset.a;save();beep(640);render()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;D.tab=b.dataset.k;save();beep(600);render()};
+$("target").onchange=e=>{D.target=e.target.value;save();beep(520);render()};
+$("b-copy").onclick=()=>copy($("code").textContent);
+$("b-dl").onclick=()=>{
+  const ext={reg:"reg",cmd:"bat",ps:"ps1"}[D.tab],name="nodrives-"+(D.action==="hide"?"hide":"show")+"."+ext;
+  let txt=$("code").textContent;
+  if(D.tab==="cmd")txt="@echo off\r\n"+txt+"\r\n";
+  if(D.tab==="ps"||D.tab==="cmd")txt=txt.replace(/\r?\n/g,"\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);beep(880,.07);
+};
+$("dm").onclick=e=>{const b=e.target.closest("button");if(!b)return;D.dmode=b.dataset.m;save();beep(600);document.querySelectorAll("#dm button").forEach(x=>x.classList.toggle("on",x===b));$("din").placeholder=D.dmode==="hex"?"00081803":"530435";renderDecode()};
+$("din").placeholder=D.dmode==="hex"?"00081803":"530435";
+$("din").oninput=renderDecode;
+$("b-apply").onclick=()=>{beep(780);setSel(new Set(decoded));window.scrollTo({top:0,behavior:"smooth"})};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("pre").onchange=e=>{D.pre=e.target.checked;save();beep(780);render()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>DriveMask · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
