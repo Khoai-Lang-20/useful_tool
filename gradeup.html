@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>GradeUp · Tính điểm trung bình, GPA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--ok:#22a06b;--amber:#f5a524;--red:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+input.bad{border-color:var(--red);background:rgba(229,72,77,.08)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gap{margin-top:14px}
+.head,.row{display:grid;grid-template-columns:1fr 78px 66px 38px;gap:6px;align-items:center}
+.head{font-size:.72rem;color:var(--muted);margin-bottom:6px;padding:0 2px}
+.row{margin-bottom:8px}
+.row .del{border:0;background:transparent;font-size:1.1rem;cursor:pointer;padding:6px;border-radius:10px;color:var(--muted)}
+.row .del:hover{background:rgba(229,72,77,.12);color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.84rem;padding:7px 13px;border-radius:99px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;font-weight:600}
+.hero{margin-top:14px;padding:18px 14px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:center}
+.hero small{opacity:.88}
+.hero .big{font-size:3.2rem;font-weight:800;line-height:1.1;margin:2px 0;font-variant-numeric:tabular-nums}
+.hero .big span{font-size:1.2rem;font-weight:600;opacity:.85}
+.hero .tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.hero .tags b{background:rgba(255,255,255,.22);padding:4px 12px;border-radius:99px;font-size:.84rem}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.3);margin:12px 6px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .4s}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.7rem;margin-bottom:2px;line-height:1.25}
+.tile b{font-size:1.02rem;font-variant-numeric:tabular-nums}
+h2{font-size:.95rem;margin:20px 0 8px;color:var(--muted);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.88rem;padding:9px;border-radius:10px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.res{margin-top:12px;padding:14px;border-radius:14px;text-align:center;background:rgba(79,109,245,.1);line-height:1.5}
+.res b{font-size:1.6rem;display:block;font-variant-numeric:tabular-nums}
+.res.ok{background:rgba(34,160,107,.13)}.res.ok b{color:var(--ok)}
+.res.no{background:rgba(229,72,77,.12)}.res.no b{color:var(--red)}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:6px}
+.rw small{color:var(--muted);display:block;font-size:.74rem}
+.rw .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.rw .v.ok{color:var(--ok)}.rw .v.no{color:var(--red)}
+.warn{margin-top:10px;font-size:.82rem;color:#c77a0a;background:rgba(240,150,30,.14);padding:8px 12px;border-radius:10px;line-height:1.45}
+.note{margin-top:10px;font-size:.78rem;color:var(--muted);line-height:1.5}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:720px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:28px}.hero .big{font-size:4rem}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🎓</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="card">
+      <div class="two">
+        <div><label for="scale" id="l-scale"></label>
+          <select id="scale"><option value="10"></option><option value="100"></option><option value="4"></option></select></div>
+        <div id="w-conv"><label for="conv" id="l-conv"></label>
+          <select id="conv"><option value="8"></option><option value="4"></option></select></div>
+      </div>
+
+      <div class="head gap"><span id="h-name"></span><span id="h-score"></span><span id="h-w"></span><span></span></div>
+      <div id="rows"></div>
+      <div class="chips">
+        <button class="chip pri" id="add"></button>
+        <button class="chip" id="preset"></button>
+        <button class="chip" id="clear"></button>
+      </div>
+      <div id="warn"></div>
+    </div>
+
+    <div class="hero">
+      <small id="l-avg"></small>
+      <div class="big"><span id="avg">–</span><span id="avgmax"></span></div>
+      <div class="tags" id="tags"></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><small id="k-w"></small><b id="v-w">–</b></div>
+      <div class="tile"><small id="k-n"></small><b id="v-n">–</b></div>
+      <div class="tile"><small id="k-sum"></small><b id="v-sum">–</b></div>
+    </div>
+
+    <h2 id="l-goal"></h2>
+    <div class="card">
+      <div class="seg" id="gmode"><button data-m="avg" class="on" id="gm-avg"></button><button data-m="gpa" id="gm-gpa"></button></div>
+      <div class="two">
+        <div><label for="tgt" id="l-tgt"></label><input id="tgt" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="rem" id="l-rem"></label><input id="rem" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div class="res" id="gres"></div>
+      <h2 id="l-levels" style="margin-top:16px"></h2>
+      <div id="levels"></div>
+      <div class="note" id="n-goal"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-dec"></span>
+        <select id="dec"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🎓</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Tính điểm trung bình có hệ số hoặc GPA, và xem cần bao nhiêu điểm nữa để đạt mục tiêu",
+ scale:"Thang điểm",s10:"Hệ 10",s100:"Hệ 100",s4:"Hệ 4 (GPA)",conv:"Quy đổi sang hệ 4",c8:"8 mức: A, B+, B, C+, C, D+, D, F",c4:"4 mức: A, B, C, D, F",
+ hName:"Môn / đầu điểm",hScore:"Điểm",hW:"Hệ số/TC",namePh:"Tên môn",add:"＋ Thêm môn",preset:"Hệ số THPT",clear:"Xóa hết",
+ presetRows:[["Điểm miệng",1],["15 phút",1],["1 tiết",2],["Cuối kỳ",3]],sample:[["Toán",8,3],["Ngữ văn",7.5,2],["Tiếng Anh",9,1]],
+ wRange:n=>`${n} dòng có điểm ngoài khoảng cho phép nên chưa được tính.`,
+ lAvg:"Điểm trung bình",kW:"Tổng hệ số / tín chỉ",kN:"Số môn đã tính",kSum:"Tổng điểm × hệ số",
+ gpa:v=>`GPA hệ 4: ${v}`,letter:v=>`Điểm chữ: ${v}`,rank:v=>v,
+ goal:"Còn cần bao nhiêu điểm nữa?",gAvg:"Theo điểm TB",gGpa:"Theo GPA hệ 4",tgtAvg:"Mục tiêu điểm TB",tgtGpa:"Mục tiêu GPA",rem:"Hệ số / tín chỉ còn lại",
+ needAvg:(v,m)=>`Điểm trung bình các môn còn lại cần đạt ít nhất`,needSub:(r)=>`trên ${r} hệ số/tín chỉ còn lại`,
+ already:"Bạn đã chắc chắn đạt mục tiêu, kể cả khi các môn còn lại bị 0 điểm.",impossible:(v,m)=>`Không thể đạt: cần trung bình ${v} nhưng tối đa chỉ là ${m}.`,noRem:"Nhập hệ số/tín chỉ còn lại lớn hơn 0.",
+ approx:l=>`Tương đương khoảng điểm chữ ${l} trở lên`,
+ levels:"Để lên từng mức xếp loại (điểm TB còn lại cần đạt)",levelRow:r=>`mốc ${r}`,ok:"Đã đạt",no:"Không thể",
+ nGoal:"Xếp loại và quy đổi chỉ mang tính tham khảo theo thang phổ biến ở nhiều trường Việt Nam. Mỗi trường có thể dùng thang khác, hãy đối chiếu với quy chế của trường bạn.",
+ ranks10:[["Xuất sắc",9],["Giỏi",8],["Khá",7],["Trung bình khá",6],["Trung bình",5],["Yếu",4],["Kém",0]],
+ ranks4:[["Xuất sắc",3.6],["Giỏi",3.2],["Khá",2.5],["Trung bình",2.0],["Yếu",1.0],["Kém",0]],
+ main:"Tính điểm",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",dec:"Số chữ số thập phân",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"GradeUp tính điểm trung bình có trọng số: tổng (điểm × hệ số hoặc tín chỉ) chia cho tổng hệ số. Hỗ trợ thang 10, thang 100 và nhập thẳng điểm hệ 4. Với thang 10 và 100, công cụ quy đổi từng môn sang điểm chữ và hệ 4 rồi tính GPA theo tín chỉ. Phần mục tiêu cho biết điểm trung bình các môn còn lại phải đạt bao nhiêu: cần = (mục tiêu × (tổng hệ số hiện có + còn lại) − tổng điểm hiện có) ÷ hệ số còn lại. Dữ liệu chỉ lưu trên máy bạn."},
+en:{sub:"Weighted average or GPA, and what you still need to reach your goal",
+ scale:"Grading scale",s10:"Out of 10",s100:"Out of 100",s4:"4.0 (GPA)",conv:"Convert to 4.0",c8:"8 levels: A, B+, B, C+, C, D+, D, F",c4:"4 levels: A, B, C, D, F",
+ hName:"Course / item",hScore:"Score",hW:"Weight/Credits",namePh:"Course name",add:"＋ Add course",preset:"School weights",clear:"Clear all",
+ presetRows:[["Oral",1],["Quiz",1],["Test",2],["Final",3]],sample:[["Math",8,3],["Literature",7.5,2],["English",9,1]],
+ wRange:n=>`${n} row(s) have a score outside the allowed range and are not counted.`,
+ lAvg:"Average",kW:"Total weight / credits",kN:"Courses counted",kSum:"Sum of score × weight",
+ gpa:v=>`4.0 GPA: ${v}`,letter:v=>`Letter: ${v}`,rank:v=>v,
+ goal:"How much more do you need?",gAvg:"By average",gGpa:"By 4.0 GPA",tgtAvg:"Target average",tgtGpa:"Target GPA",rem:"Remaining weight / credits",
+ needAvg:(v,m)=>`Average needed on the remaining courses, at least`,needSub:(r)=>`over the remaining ${r} weight/credits`,
+ already:"You're already certain to reach the goal, even with 0 on every remaining course.",impossible:(v,m)=>`Not reachable: you'd need an average of ${v} but the maximum is ${m}.`,noRem:"Enter a remaining weight/credits above 0.",
+ approx:l=>`About letter grade ${l} or better`,
+ levels:"To reach each level (average needed on the rest)",levelRow:r=>`threshold ${r}`,ok:"Reached",no:"Not possible",
+ nGoal:"Rankings and conversions are a guide based on common Vietnamese school scales. Schools may use different scales, so check your school's rules.",
+ ranks10:[["Excellent",9],["Very good",8],["Good",7],["Fairly average",6],["Average",5],["Weak",4],["Poor",0]],
+ ranks4:[["Excellent",3.6],["Very good",3.2],["Good",2.5],["Average",2.0],["Weak",1.0],["Poor",0]],
+ main:"Grades",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",dec:"Decimal places",snd:"Sound",vol:"Volume",
+ atext:"GradeUp computes a weighted average: the sum of (score × weight or credits) divided by the total weight. It supports 10-point, 100-point and direct 4.0 entry. For 10- and 100-point scales each course is converted to a letter grade and 4.0 points, then GPA is weighted by credits. The goal section tells you the average you need on the remaining courses: needed = (target × (current weight + remaining) − current points) ÷ remaining weight. Data stays on your device."},
+ja:{sub:"加重平均またはGPAを計算し、目標までに必要な点数を確認",
+ scale:"評価尺度",s10:"10点満点",s100:"100点満点",s4:"4.0（GPA）",conv:"4.0への換算",c8:"8段階：A, B+, B, C+, C, D+, D, F",c4:"4段階：A, B, C, D, F",
+ hName:"科目・項目",hScore:"点数",hW:"重み/単位",namePh:"科目名",add:"＋ 科目を追加",preset:"学校の重み",clear:"すべて削除",
+ presetRows:[["口頭",1],["小テスト",1],["中間",2],["期末",3]],sample:[["数学",8,3],["国語",7.5,2],["英語",9,1]],
+ wRange:n=>`${n}行は点数が範囲外のため計算に含まれていません。`,
+ lAvg:"平均点",kW:"重み・単位の合計",kN:"計算した科目数",kSum:"点数×重みの合計",
+ gpa:v=>`GPA（4.0）：${v}`,letter:v=>`評価：${v}`,rank:v=>v,
+ goal:"あとどれくらい必要？",gAvg:"平均点で",gGpa:"GPAで",tgtAvg:"目標の平均点",tgtGpa:"目標GPA",rem:"残りの重み／単位",
+ needAvg:(v,m)=>`残りの科目で必要な平均点（最低）`,needSub:(r)=>`残り ${r} の重み／単位に対して`,
+ already:"残りがすべて0点でも目標は達成できます。",impossible:(v,m)=>`達成不可：平均${v}が必要ですが、上限は${m}です。`,noRem:"残りの重み／単位は0より大きい値を入力してください。",
+ approx:l=>`評価 ${l} 以上が目安`,
+ levels:"各ランクに必要な点数（残りの平均）",levelRow:r=>`基準 ${r}`,ok:"達成済み",no:"不可",
+ nGoal:"ランクと換算はベトナムの学校で一般的な尺度に基づく目安です。学校ごとに尺度が異なる場合があるため、各校の規則をご確認ください。",
+ ranks10:[["優秀",9],["優",8],["良",7],["やや良",6],["普通",5],["可",4],["不可",0]],
+ ranks4:[["優秀",3.6],["優",3.2],["良",2.5],["普通",2.0],["可",1.0],["不可",0]],
+ main:"成績",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",dec:"小数桁数",snd:"サウンド",vol:"音量",
+ atext:"GradeUpは加重平均（点数×重みまたは単位の合計÷重みの合計）を計算します。10点満点、100点満点、4.0の直接入力に対応。10点・100点では各科目を評価（A〜F）と4.0に換算し、単位で加重してGPAを出します。目標欄では、残りの科目で必要な平均を「必要＝(目標×(現在の重み＋残り)−現在の合計点)÷残りの重み」で計算します。データは端末内にのみ保存されます。"},
+es:{sub:"Media ponderada o GPA, y lo que aún necesitas para llegar a tu meta",
+ scale:"Escala",s10:"Sobre 10",s100:"Sobre 100",s4:"4.0 (GPA)",conv:"Convertir a 4.0",c8:"8 niveles: A, B+, B, C+, C, D+, D, F",c4:"4 niveles: A, B, C, D, F",
+ hName:"Asignatura / ítem",hScore:"Nota",hW:"Peso/Créditos",namePh:"Asignatura",add:"＋ Añadir asignatura",preset:"Pesos escolares",clear:"Borrar todo",
+ presetRows:[["Oral",1],["Control",1],["Examen",2],["Final",3]],sample:[["Mates",8,3],["Lengua",7.5,2],["Inglés",9,1]],
+ wRange:n=>`${n} fila(s) tienen una nota fuera del rango permitido y no se cuentan.`,
+ lAvg:"Media",kW:"Peso / créditos totales",kN:"Asignaturas contadas",kSum:"Suma nota × peso",
+ gpa:v=>`GPA 4.0: ${v}`,letter:v=>`Letra: ${v}`,rank:v=>v,
+ goal:"¿Cuánto te falta?",gAvg:"Por media",gGpa:"Por GPA 4.0",tgtAvg:"Media objetivo",tgtGpa:"GPA objetivo",rem:"Peso / créditos restantes",
+ needAvg:(v,m)=>`Media necesaria en el resto de asignaturas, como mínimo`,needSub:(r)=>`sobre los ${r} de peso/créditos restantes`,
+ already:"Ya tienes asegurada la meta, incluso con 0 en todo lo que falta.",impossible:(v,m)=>`No alcanzable: necesitarías una media de ${v} pero el máximo es ${m}.`,noRem:"Introduce un peso/créditos restante mayor que 0.",
+ approx:l=>`Equivale a la letra ${l} o más`,
+ levels:"Para llegar a cada nivel (media necesaria en lo que falta)",levelRow:r=>`umbral ${r}`,ok:"Logrado",no:"Imposible",
+ nGoal:"Las clasificaciones y conversiones son orientativas según escalas habituales en escuelas vietnamitas. Cada centro puede usar otra escala, así que consulta su normativa.",
+ ranks10:[["Excelente",9],["Muy bien",8],["Bien",7],["Bastante bien",6],["Regular",5],["Débil",4],["Muy deficiente",0]],
+ ranks4:[["Excelente",3.6],["Muy bien",3.2],["Bien",2.5],["Regular",2.0],["Débil",1.0],["Muy deficiente",0]],
+ main:"Notas",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",dec:"Decimales",snd:"Sonido",vol:"Volumen",
+ atext:"GradeUp calcula una media ponderada: la suma de (nota × peso o créditos) dividida por el peso total. Admite escala de 10, de 100 y entrada directa en 4.0. En escalas de 10 y 100 cada asignatura se convierte a letra y puntos 4.0 y el GPA se pondera por créditos. La sección de meta indica la media necesaria en lo que falta: necesario = (objetivo × (peso actual + restante) − puntos actuales) ÷ peso restante. Los datos se quedan en tu dispositivo."}
+};
+
+/* ---------- lõi tính toán ---------- */
+const GRADES={
+  8:[[8.5,"A",4],[8.0,"B+",3.5],[7.0,"B",3],[6.5,"C+",2.5],[5.5,"C",2],[5.0,"D+",1.5],[4.0,"D",1],[0,"F",0]],
+  4:[[8.5,"A",4],[7.0,"B",3],[5.5,"C",2],[4.0,"D",1],[0,"F",0]]
+};
+const SMAX={10:10,100:100,4:4};
+const toTen=(score,scale)=>scale==="100"?score/10:score;                    /* về thang 10 */
+function gradeOf(score10,conv){const t=GRADES[conv];return t.find(r=>score10>=r[0]-1e-9)}
+function minScoreForPoints(p,conv){                                         /* điểm hệ 10 tối thiểu để đạt >= p điểm hệ 4 */
+  const t=GRADES[conv];let best=null;
+  for(const r of t){if(r[2]>=p-1e-9)best=r}
+  return best;                                                              /* hàng thấp nhất vẫn đạt */
+}
+function stats(rows,scale,conv){
+  const max=SMAX[scale];let W=0,S=0,P=0,n=0,bad=0;
+  rows.forEach(r=>{
+    const s=parseFloat(r.s),w=parseFloat(r.w);
+    if(!isFinite(s)||!isFinite(w)||w<=0)return;
+    if(s<0||s>max){bad++;return}
+    W+=w;S+=s*w;n++;
+    P+=(scale==="4"?s:gradeOf(toTen(s,scale),conv)[2])*w;
+  });
+  return {W,S,P,n,bad,avg:W>0?S/W:null,gpa:W>0?P/W:null};
+}
+function needed(target,curSum,curW,remW){return (target*(curW+remW)-curSum)/remW}
+function rankOf(v,table){return table.find(r=>v>=r[1]-1e-9)[0]}
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",dec:"2",snd:true,vol:50,gp:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+S.gp=Object.assign({scale:"10",conv:"8",rows:null,gmode:"avg",tgt:"",rem:"3"},S.gp||{});
+const G=S.gp;
+if(!Array.isArray(G.rows))G.rows=T[S.lang].sample.map(x=>({n:x[0],s:String(x[1]),w:String(x[2])}));
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+const loc=()=>S.lang==="vi"?"vi-VN":S.lang;
+const nf=(n,d)=>(+n).toLocaleString(loc(),{minimumFractionDigits:d==null?+S.dec:d,maximumFractionDigits:d==null?+S.dec:d});
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+
+/* ---------- hiển thị ---------- */
+const defaultTarget=()=>G.scale==="100"?"80":G.scale==="4"?"3.2":"8";
+function renderRows(){
+  const t=T[S.lang],max=SMAX[G.scale];
+  $("rows").innerHTML=G.rows.map((r,i)=>`<div class="row" data-i="${i}">
+    <input class="n" type="text" maxlength="40" value="${esc(r.n)}" placeholder="${esc(t.namePh)}" aria-label="${esc(t.hName)}">
+    <input class="s" type="number" inputmode="decimal" step="any" min="0" max="${max}" value="${esc(r.s)}" aria-label="${esc(t.hScore)}">
+    <input class="w" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.w)}" aria-label="${esc(t.hW)}">
+    <button class="del" aria-label="x">✕</button></div>`).join("");
+  markBad();
+}
+function markBad(){
+  const max=SMAX[G.scale];
+  document.querySelectorAll("#rows .row").forEach(row=>{
+    const s=row.querySelector(".s"),v=parseFloat(s.value);
+    s.classList.toggle("bad",s.value!==""&&(isFinite(v)&&(v<0||v>max)));
+  });
+}
+function calc(){
+  const t=T[S.lang],st=stats(G.rows,G.scale,G.conv),max=SMAX[G.scale];
+  $("warn").innerHTML=st.bad?`<div class="warn">⚠️ ${esc(t.wRange(st.bad))}</div>`:"";
+  markBad();
+  const has=st.avg!=null;
+  $("avg").textContent=has?nf(st.avg):"–";
+  $("avgmax").textContent=G.scale==="4"?" / 4":" / "+max;
+  const tags=[];
+  if(has){
+    if(G.scale!=="4"){
+      tags.push(t.gpa(nf(st.gpa,2)));
+      tags.push(t.letter(gradeOf(toTen(st.avg,G.scale),G.conv)[1]));
+      tags.push(rankOf(toTen(st.avg,G.scale),t.ranks10));
+    }else tags.push(rankOf(st.avg,t.ranks4));
+  }
+  $("tags").innerHTML=tags.map(x=>`<b>${esc(x)}</b>`).join("");
+  $("bar").style.width=has?Math.min(100,st.avg/max*100)+"%":"0%";
+  $("v-w").textContent=has?nf(st.W,2).replace(/[.,]?0+$/,""):"–";
+  $("v-n").textContent=has?st.n:"–";
+  $("v-sum").textContent=has?nf(st.S,2):"–";
+  goal(st);
+}
+function goal(st){
+  const t=T[S.lang],max=SMAX[G.scale],gpaMode=G.gmode==="gpa"&&G.scale!=="4";
+  const tgt=parseFloat($("tgt").value),rem=parseFloat($("rem").value);
+  $("l-tgt").textContent=gpaMode?t.tgtGpa:t.tgtAvg;
+  const out=$("gres"),lv=$("levels");lv.innerHTML="";
+  if(!(rem>0)){out.className="res";out.textContent=t.noRem;return}
+  if(st.avg==null){out.className="res";out.textContent="–";}
+  const curSum=gpaMode?st.P:st.S,curW=st.W,top=gpaMode?4:max;
+  const need=v=>needed(v,curSum,curW,rem);
+  if(isFinite(tgt)){
+    const n=need(tgt);
+    if(n<=1e-9){out.className="res ok";out.innerHTML=`<b>✔</b>${esc(t.already)}`}
+    else if(n>top+1e-9){out.className="res no";out.textContent=t.impossible(nf(n,2),nf(top,gpaMode?1:0))}
+    else{
+      out.className="res";
+      let extra="";
+      if(gpaMode){const r=minScoreForPoints(n,G.conv);if(r)extra=`<br>${esc(t.approx(r[1]))}${G.scale!=="4"?" ("+(G.scale==="100"?r[0]*10:r[0])+"+)":""}`}
+      out.innerHTML=`${esc(t.needAvg())}<b>${nf(n,2)}</b>${esc(t.needSub(nf(rem,2).replace(/[.,]?0+$/,"")))}${extra}`;
+    }
+  }else{out.className="res";out.textContent="–"}
+  /* các mức xếp loại */
+  const levels=gpaMode||G.scale==="4"?t.ranks4:t.ranks10.map(r=>[r[0],r[1]*(G.scale==="100"?10:1)]);
+  lv.innerHTML=levels.filter(l=>l[1]>0).map(l=>{
+    const n=need(l[1]);
+    let v,cls="";
+    if(n<=1e-9){v=t.ok;cls="ok"}else if(n>top+1e-9){v=t.no;cls="no"}else v="≥ "+nf(n,2);
+    return `<div class="rw"><span>${esc(l[0])}<small>${esc(t.levelRow(nf(l[1],G.scale==="4"||gpaMode?1:0)))}</small></span><span class="v ${cls}">${esc(v)}</span></div>`;
+  }).join("");
+}
+function syncUI(){
+  const t=T[S.lang];
+  $("scale").value=G.scale;$("conv").value=G.conv;
+  $("w-conv").style.display=G.scale==="4"?"none":"";
+  const gm=$("gmode");
+  gm.style.display=G.scale==="4"?"none":"";
+  document.querySelectorAll("#gmode button").forEach(b=>b.classList.toggle("on",b.dataset.m===G.gmode));
+}
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="GradeUp";
+  const m={sub:"sub","l-scale":"scale","l-conv":"conv","h-name":"hName","h-score":"hScore","h-w":"hW",add:"add",preset:"preset",clear:"clear","l-avg":"lAvg","k-w":"kW","k-n":"kN","k-sum":"kSum","l-goal":"goal","gm-avg":"gAvg","gm-gpa":"gGpa","l-rem":"rem","l-levels":"levels","n-goal":"nGoal","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-dec":"dec","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  const so=$("scale").options;so[0].text=t.s10;so[1].text=t.s100;so[2].text=t.s4;
+  const co=$("conv").options;co[0].text=t.c8;co[1].text=t.c4;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  syncUI();renderRows();calc();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+if(!G.tgt)G.tgt=defaultTarget();
+$("tgt").value=G.tgt;$("rem").value=G.rem;
+$("lang").value=S.lang;$("theme").value=S.theme;$("dec").value=S.dec;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+
+/* ---------- sự kiện ---------- */
+$("rows").addEventListener("input",e=>{
+  const row=e.target.closest(".row");if(!row)return;
+  const r=G.rows[+row.dataset.i];
+  if(e.target.classList.contains("n"))r.n=e.target.value;
+  else if(e.target.classList.contains("s")){r.s=e.target.value;beep(440,.025)}
+  else if(e.target.classList.contains("w")){r.w=e.target.value;beep(440,.025)}
+  save();calc();
+});
+$("rows").addEventListener("click",e=>{
+  const d=e.target.closest(".del");if(!d)return;
+  G.rows.splice(+d.closest(".row").dataset.i,1);save();beep(450);renderRows();calc();
+});
+$("add").onclick=()=>{G.rows.push({n:"",s:"",w:"1"});save();beep(700);renderRows();calc();const ins=$("rows").querySelectorAll(".row");const l=ins[ins.length-1];if(l)l.querySelector(".n").focus()};
+$("preset").onclick=()=>{T[S.lang].presetRows.forEach(p=>G.rows.push({n:p[0],s:"",w:String(p[1])}));save();beep(640);renderRows();calc()};
+$("clear").onclick=()=>{G.rows=[];save();beep(500);renderRows();calc()};
+$("scale").onchange=e=>{
+  const old=G.scale,nw=e.target.value;
+  if((old==="10"&&nw==="100")||(old==="100"&&nw==="10")){
+    const k=nw==="100"?10:.1;
+    G.rows.forEach(r=>{const v=parseFloat(r.s);if(isFinite(v))r.s=String(Math.round(v*k*100)/100)});
+  }
+  G.scale=nw;G.tgt=defaultTarget();$("tgt").value=G.tgt;save();beep(520);syncUI();renderRows();calc()};
+$("conv").onchange=e=>{G.conv=e.target.value;save();beep(520);calc()};
+$("gmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.gmode=b.dataset.m;G.tgt=G.gmode==="gpa"?"3.2":defaultTarget();$("tgt").value=G.tgt;save();beep(600);syncUI();calc()};
+$("tgt").oninput=e=>{G.tgt=e.target.value;save();calc()};
+$("rem").oninput=e=>{G.rem=e.target.value;save();calc()};
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("dec").onchange=e=>{S.dec=e.target.value;save();beep(520);calc()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>GradeUp · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>

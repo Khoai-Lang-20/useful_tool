@@ -27,6 +27,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 🎞️ **HertzLab** | Đo tần số quét (Hz) thực tế, FPS, độ lệch khung và độ mượt của màn hình bằng requestAnimationFrame. | `hertzlab.html` |
 | 🏃 **PaceGo** | Đo tốc độ, pace, quãng đường bằng GPS khi chạy bộ, đi bộ, đạp xe, lái xe; có đồng hồ bấm giờ, tách km, vòng, lịch sử và xuất GPX. | `pacego.html` |
 | 💽 **DriveMask** | Chọn ổ cần ẩn để tính giá trị NoDrives (hex 8 ký tự, thập phân) theo bảng tính KLPC-QNOVA; có lệnh .reg, CMD, PowerShell và giải mã ngược. | `drivemask.html` |
+| 🎓 **GradeUp** | Tính điểm trung bình có hệ số hoặc GPA (hệ 10, 100, 4), quy đổi sang điểm chữ, và tính điểm cần đạt ở các môn còn lại để lên mục tiêu. | `gradeup.html` |
 
 ## 🌟 Tính năng chung
 
@@ -61,6 +62,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── hertzlab.html    Công cụ HertzLab
 ├── pacego.html      Công cụ PaceGo (cần HTTPS để dùng GPS)
 ├── drivemask.html   Công cụ DriveMask
+├── gradeup.html     Công cụ GradeUp
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
