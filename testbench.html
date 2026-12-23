@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>TestBench · Test phím, chuột, màn hình</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;--ok:#22a06b;--amber:#f5a524;--red:#e5484d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.76rem;padding:8px 2px;border-radius:10px;cursor:pointer}
+.seg button .e{display:block;font-size:1.3rem}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.tile small{display:block;color:var(--muted);font-size:.7rem;line-height:1.25;margin-bottom:2px}
+.tile b{font-size:1.05rem;font-variant-numeric:tabular-nums;word-break:break-word}
+.tile.bad b{color:var(--red)}
+.kbwrap{overflow-x:auto;padding-bottom:6px}
+.kb{position:relative;min-width:640px;aspect-ratio:22.5/6.25;width:100%}
+.k{position:absolute;padding:1.5px}
+.k i{display:grid;place-items:center;width:100%;height:100%;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-style:normal;font-size:clamp(8px,1.6vw,11px);font-weight:600;color:var(--muted);overflow:hidden;white-space:nowrap}
+.k.done i{background:rgba(34,160,107,.18);border-color:var(--ok);color:var(--ok)}
+.k.down i{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;transform:translateY(1px)}
+.k.stuck i{background:var(--amber);border-color:var(--amber);color:#111}
+.k.chat i{box-shadow:0 0 0 2px var(--red)}
+.last{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:.86rem;color:var(--muted)}
+.last b{color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace}
+input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:.9rem}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+.mouse{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.mb{border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;padding:10px 2px;font-size:.72rem;color:var(--muted)}
+.mb b{display:block;font-size:1.1rem;color:var(--text);font-variant-numeric:tabular-nums}
+.mb.done{border-color:var(--ok)}.mb.done b{color:var(--ok)}
+.mb.down{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}.mb.down b{color:#fff}
+.pad{position:relative;height:230px;border-radius:14px;border:2px dashed var(--line);background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.pad .tip{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:var(--muted);font-size:.86rem;pointer-events:none;padding:0 16px}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;background:var(--bg);color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(79,109,245,.3)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.hint{font-size:.8rem;color:var(--muted);line-height:1.55;margin:10px 0 0}
+.sw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.col{height:44px;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.info{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.info:last-child{border:0}.info span:first-child{color:var(--muted)}.info b{text-align:right}
+#overlay{position:fixed;inset:0;z-index:100;display:none;user-select:none;-webkit-user-select:none;touch-action:none}
+#overlay.on{display:block}
+#overlay canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ov-hint{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:10px 16px;border-radius:14px;font-size:.88rem;text-align:center;max-width:88vw;pointer-events:none;transition:opacity .5s}
+#ov-exit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:99px;padding:10px 20px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:opacity .5s}
+#ov-exit.low{top:auto;bottom:12%;transform:translateX(-50%)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}
+.set select{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:120px}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:1000px;padding:96px 24px 48px}
+h1{font-size:2.3rem}.card{padding:24px}.pad{height:340px}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+#p-set,#p-about{max-width:560px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">🔧</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="seg" id="tabs">
+      <button data-t="keys" class="on"><span class="e">⌨️</span><span id="t-keys"></span></button>
+      <button data-t="mouse"><span class="e">🖱️</span><span id="t-mouse"></span></button>
+      <button data-t="screen"><span class="e">🖥️</span><span id="t-screen"></span></button>
+      <button data-t="touch"><span class="e">👆</span><span id="t-touch"></span></button>
+    </div>
+
+    <!-- BÀN PHÍM -->
+    <div class="panel on" id="pn-keys">
+      <div class="stats">
+        <div class="tile"><small id="k-tested"></small><b id="v-tested">0</b></div>
+        <div class="tile"><small id="k-roll"></small><b id="v-roll">0</b></div>
+        <div class="tile" id="t-chat"><small id="k-chat"></small><b id="v-chat">0</b></div>
+      </div>
+      <div class="card">
+        <div class="kbwrap"><div class="kb" id="kb"></div></div>
+        <div class="last"><span>key: <b id="l-key">–</b></span><span>code: <b id="l-code">–</b></span><span>keyCode: <b id="l-kc">–</b></span></div>
+        <div class="row"><span id="l-block"></span><label class="sw"><input type="checkbox" id="block" checked><span></span></label></div>
+        <input type="text" id="typebox" style="margin-top:12px" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="btns"><button class="btn" id="k-reset"></button><button class="btn" id="copy1"></button></div>
+        <p class="hint" id="h-keys"></p>
+      </div>
+    </div>
+
+    <!-- CHUỘT -->
+    <div class="panel" id="pn-mouse">
+      <div class="card">
+        <div class="mouse" id="mbtns"></div>
+        <div class="pad" id="pad"><canvas id="mcv"></canvas><div class="tip" id="padtip"></div></div>
+        <div class="stats" style="margin:12px 0 0">
+          <div class="tile"><small id="k-wheel"></small><b id="v-wheel">↑0 ↓0</b></div>
+          <div class="tile" id="t-bounce"><small id="k-bounce"></small><b id="v-bounce">0</b></div>
+          <div class="tile"><small id="k-rate"></small><b id="v-rate">–</b></div>
+        </div>
+        <div class="btns"><button class="btn" id="m-reset"></button><button class="btn" id="copy2"></button></div>
+        <p class="hint" id="h-mouse"></p>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH -->
+    <div class="panel" id="pn-screen">
+      <div class="card">
+        <button class="btn pri" id="s-start"></button>
+        <div class="sw-grid" id="swatches"></div>
+        <p class="hint" id="h-screen"></p>
+      </div>
+      <div class="card" id="sinfo"></div>
+    </div>
+
+    <!-- CẢM ỨNG -->
+    <div class="panel" id="pn-touch">
+      <div class="stats">
+        <div class="tile"><small id="k-cover"></small><b id="v-cover">–</b></div>
+        <div class="tile"><small id="k-multi"></small><b id="v-multi">0</b></div>
+        <div class="tile"><small id="k-pts"></small><b id="v-pts">–</b></div>
+      </div>
+      <div class="card">
+        <button class="btn pri" id="t-start"></button>
+        <p class="hint" id="h-touch"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div id="overlay"><canvas id="ocv"></canvas><div id="ov-hint"></div><button id="ov-exit"></button></div>
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">🔧</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+const T={
+vi:{sub:"Thử nhanh bàn phím, chuột, điểm chết màn hình và cảm ứng ngay trên trình duyệt",keys:"Bàn phím",mouse:"Chuột",screen:"Màn hình",touch:"Cảm ứng",
+ kTested:"Phím đã thử",kRoll:"Nhấn cùng lúc (tối đa)",kChat:"Nghi nhảy phím",block:"Chặn phím tắt trình duyệt khi thử",typePh:"Gõ thử ở đây (dùng cho bàn phím ảo trên điện thoại)",reset:"↺ Làm lại",copy:"📋 Sao chép kết quả",copied:"Đã sao chép",
+ hKeys:"Nhấn từng phím: phím đã thử sẽ chuyển màu xanh, đang giữ thì màu tím. Giữ quá 5 giây chuyển màu cam (nghi kẹt phím). Viền đỏ là phím nhả rồi nhận lại quá nhanh (nghi nhảy phím). Một số phím như phím Windows, F11 hoặc tổ hợp Ctrl+W do hệ điều hành hoặc trình duyệt giữ, trang web không chặn được. Trên điện thoại, bàn phím ảo thường không báo mã từng phím.",
+ mBtn:["Trái","Giữa","Phải","Lùi","Tiến"],padtip:"Bấm, cuộn và di chuyển chuột trong khung này",wheel:"Cuộn (lên / xuống)",bounce:"Nghi double-click lỗi",rate:"Tần số gửi (ước tính)",
+ hMouse:"Bấm đủ trái, phải, giữa và hai nút cạnh (lùi/tiến). Nếu một lần bấm mà bộ đếm nhảy 2 lần trong chớp mắt, công tắc chuột có thể bị lỗi. Tần số đo được bị trình duyệt giới hạn nên chỉ mang tính tham khảo.",
+ sStart:"▶ Bắt đầu thử điểm chết",hScreen:"Màn hình sẽ tô lần lượt các màu đơn sắc toàn khung. Bấm, chạm hoặc nhấn phím mũi tên để đổi màu, Esc để thoát. Hãy tìm chấm khác màu (điểm chết, điểm sáng) và vùng sáng không đều. Lau sạch màn hình trước khi xem.",
+ ovScreen:"Chạm/bấm để đổi màu · Esc để thoát",
+ cover:"Vùng đã vuốt",multi:"Ngón chạm cùng lúc (tối đa)",pts:"Số ngón máy hỗ trợ",tStart:"▶ Thử cảm ứng toàn màn hình",hTouch:"Vuốt ngón tay phủ kín màn hình: ô đã nhận chạm sẽ đổi màu. Ô nào không đổi dù đã vuốt qua là vùng nghi liệt cảm ứng. Đặt nhiều ngón cùng lúc để thử đa điểm. Dùng chuột kéo cũng được.",
+ ovTouch:"Vuốt kín màn hình. Bấm nút giữa để thoát",done:"Đã phủ 100%! Cảm ứng hoạt động đều.",exit:"✕ Thoát",
+ sRes:"Độ phân giải",sPx:"Điểm ảnh thật (ước tính)",sDpr:"Tỉ lệ điểm ảnh",sDepth:"Độ sâu màu",sView:"Vùng hiển thị",
+ main:"Kiểm tra",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"TestBench giúp kiểm tra nhanh các lỗi vặt của máy tính và điện thoại: phím liệt, kẹt hoặc nhảy phím, nút chuột hỏng hay double-click lỗi, điểm chết màn hình và vùng liệt cảm ứng. Mọi thứ chạy trên trình duyệt, không cài đặt và không gửi dữ liệu đi đâu. Công cụ chỉ giúp phát hiện dấu hiệu, khi cần hãy đối chiếu trên máy khác hoặc mang đi sửa."},
+en:{sub:"Quickly test your keyboard, mouse, dead pixels and touchscreen in the browser",keys:"Keyboard",mouse:"Mouse",screen:"Screen",touch:"Touch",
+ kTested:"Keys tested",kRoll:"Held together (max)",kChat:"Suspected chatter",block:"Block browser shortcuts while testing",typePh:"Type here (for on-screen keyboards on phones)",reset:"↺ Reset",copy:"📋 Copy results",copied:"Copied",
+ hKeys:"Press each key: tested keys turn green, held keys purple. Held over 5 seconds turns orange (possibly stuck). A red outline means the key re-registered too fast after release (possible chatter). Some keys such as Windows, F11 or Ctrl+W belong to the OS or browser and a web page can't block them. Phone on-screen keyboards usually don't report individual key codes.",
+ mBtn:["Left","Middle","Right","Back","Forward"],padtip:"Click, scroll and move the mouse in this box",wheel:"Scroll (up / down)",bounce:"Suspected bad double-click",rate:"Report rate (estimate)",
+ hMouse:"Click left, right, middle and the two side buttons (back/forward). If one click counts twice in an instant, the mouse switch may be faulty. The rate is limited by the browser, so treat it as a guide.",
+ sStart:"▶ Start dead pixel test",hScreen:"The screen fills with solid colors one by one. Click, tap or use arrow keys to change color, Esc to exit. Look for odd dots (dead or stuck pixels) and uneven light. Wipe the screen first.",
+ ovScreen:"Tap/click for next color · Esc to exit",
+ cover:"Area swiped",multi:"Fingers at once (max)",pts:"Touch points supported",tStart:"▶ Full-screen touch test",hTouch:"Swipe to cover the whole screen: cells that register change color. A cell that stays blank after swiping over it may be a dead touch zone. Place several fingers to test multi-touch. Dragging a mouse works too.",
+ ovTouch:"Swipe to cover the screen. Tap the middle button to exit",done:"100% covered! Touch works evenly.",exit:"✕ Exit",
+ sRes:"Resolution",sPx:"Physical pixels (estimate)",sDpr:"Pixel ratio",sDepth:"Color depth",sView:"Viewport",
+ main:"Test",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",snd:"Sound",vol:"Volume",
+ atext:"TestBench helps you quickly check common computer and phone faults: dead, stuck or chattering keys, broken mouse buttons or faulty double-click, dead pixels and dead touch zones. Everything runs in your browser with nothing to install and no data sent anywhere. It only helps spot symptoms; confirm on another device or get it repaired if needed."},
+ja:{sub:"キーボード・マウス・ドット抜け・タッチをブラウザですぐテスト",keys:"キーボード",mouse:"マウス",screen:"画面",touch:"タッチ",
+ kTested:"テストしたキー",kRoll:"同時押し（最大）",kChat:"チャタリングの疑い",block:"テスト中はブラウザのショートカットを無効化",typePh:"ここに入力（スマホの画面キーボード用）",reset:"↺ リセット",copy:"📋 結果をコピー",copied:"コピーしました",
+ hKeys:"キーを1つずつ押してください。テスト済みは緑、押している間は紫。5秒以上押すとオレンジ（固着の疑い）。赤い枠は離してすぐ再入力（チャタリングの疑い）。WindowsキーやF11、Ctrl+WなどはOSやブラウザが優先し、ページからは止められません。スマホの画面キーボードはキーコードを返さないことが多いです。",
+ mBtn:["左","中","右","戻る","進む"],padtip:"この枠内でクリック・スクロール・移動",wheel:"スクロール（上／下）",bounce:"ダブルクリック異常の疑い",rate:"レポートレート（推定）",
+ hMouse:"左・右・中と側面の2ボタン（戻る／進む）を押してください。1回のクリックが瞬時に2回数えられる場合、スイッチの故障の可能性があります。レートはブラウザの制限を受けるため目安です。",
+ sStart:"▶ ドット抜けテストを開始",hScreen:"画面全体を単色で順に表示します。クリック、タップ、矢印キーで色を切り替え、Escで終了。異なる色の点（ドット抜け・常時点灯）や光むらを探してください。事前に画面を拭いてください。",
+ ovScreen:"タップ／クリックで次の色 · Escで終了",
+ cover:"なぞった範囲",multi:"同時タッチ数（最大）",pts:"対応タッチ数",tStart:"▶ 全画面タッチテスト",hTouch:"画面全体を指でなぞると反応したマスの色が変わります。なぞっても変わらないマスはタッチ不良の可能性があります。複数の指でマルチタッチも確認できます。マウスのドラッグでも可。",
+ ovTouch:"画面全体をなぞってください。中央のボタンで終了",done:"100%達成！タッチは正常です。",exit:"✕ 終了",
+ sRes:"解像度",sPx:"物理ピクセル（推定）",sDpr:"ピクセル比",sDepth:"色深度",sView:"表示領域",
+ main:"テスト",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",snd:"サウンド",vol:"音量",
+ atext:"TestBenchは、キーの反応しない・固着・チャタリング、マウスボタンの故障やダブルクリック異常、ドット抜け、タッチ不良などをすばやく確認します。すべてブラウザ内で動き、インストール不要でデータは送信しません。症状の確認用ですので、必要に応じて別の端末で確認するか修理に出してください。"},
+es:{sub:"Prueba rápido teclado, ratón, píxeles muertos y pantalla táctil en el navegador",keys:"Teclado",mouse:"Ratón",screen:"Pantalla",touch:"Táctil",
+ kTested:"Teclas probadas",kRoll:"A la vez (máx.)",kChat:"Posible rebote",block:"Bloquear atajos del navegador al probar",typePh:"Escribe aquí (para teclados en pantalla del móvil)",reset:"↺ Reiniciar",copy:"📋 Copiar resultados",copied:"Copiado",
+ hKeys:"Pulsa cada tecla: las probadas se ponen verdes y las mantenidas moradas. Más de 5 segundos pasa a naranja (posible tecla atascada). Borde rojo: se registró otra vez demasiado rápido (posible rebote). Teclas como Windows, F11 o Ctrl+W pertenecen al sistema o navegador y una web no puede bloquearlas. Los teclados en pantalla del móvil no suelen informar el código de cada tecla.",
+ mBtn:["Izq.","Central","Der.","Atrás","Adelante"],padtip:"Haz clic, desplaza y mueve el ratón en este recuadro",wheel:"Rueda (arriba / abajo)",bounce:"Posible doble clic erróneo",rate:"Frecuencia (estimada)",
+ hMouse:"Pulsa izquierdo, derecho, central y los dos laterales (atrás/adelante). Si un clic cuenta dos veces en un instante, el interruptor puede estar fallando. La frecuencia la limita el navegador, tómala como orientación.",
+ sStart:"▶ Probar píxeles muertos",hScreen:"La pantalla se llena de colores lisos uno tras otro. Haz clic, toca o usa las flechas para cambiar, Esc para salir. Busca puntos raros (píxeles muertos o fijos) y luz desigual. Limpia antes la pantalla.",
+ ovScreen:"Toca/clic para el siguiente color · Esc para salir",
+ cover:"Zona recorrida",multi:"Dedos a la vez (máx.)",pts:"Puntos táctiles",tStart:"▶ Prueba táctil a pantalla completa",hTouch:"Desliza hasta cubrir toda la pantalla: las celdas que responden cambian de color. Una celda que no cambia tras pasar puede ser una zona táctil muerta. Pon varios dedos para probar multitáctil. También sirve arrastrar el ratón.",
+ ovTouch:"Desliza por toda la pantalla. Toca el botón central para salir",done:"¡100 % cubierto! El táctil funciona bien.",exit:"✕ Salir",
+ sRes:"Resolución",sPx:"Píxeles físicos (estim.)",sDpr:"Relación de píxeles",sDepth:"Profundidad de color",sView:"Área visible",
+ main:"Probar",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",snd:"Sonido",vol:"Volumen",
+ atext:"TestBench te ayuda a revisar rápido fallos comunes del ordenador y el móvil: teclas muertas, atascadas o con rebote, botones de ratón rotos o doble clic erróneo, píxeles muertos y zonas táctiles muertas. Todo funciona en el navegador, sin instalar ni enviar datos. Solo ayuda a detectar síntomas; si hace falta, confirma en otro equipo o llévalo a reparar."}
+};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1800)}
+let tab="keys";
+const onMain=()=>$("p-main").classList.contains("on")&&!$("overlay").classList.contains("on");
+
+/* ================= BÀN PHÍM ================= */
+const KEYS=[];
+function add(code,label,x,y,w=1,h=1){KEYS.push({code,label,x,y,w,h})}
+function seq(list,x,y){list.forEach(([c,l],i)=>add(c,l,x+i,y))}
+add("Escape","Esc",0,0);
+seq([["F1","F1"],["F2","F2"],["F3","F3"],["F4","F4"]],2,0);
+seq([["F5","F5"],["F6","F6"],["F7","F7"],["F8","F8"]],6.5,0);
+seq([["F9","F9"],["F10","F10"],["F11","F11"],["F12","F12"]],11,0);
+seq([["PrintScreen","PrtSc"],["ScrollLock","ScrLk"],["Pause","Pause"]],15.25,0);
+seq([["Backquote","`"],...["1","2","3","4","5","6","7","8","9","0"].map(d=>["Digit"+d,d]),["Minus","-"],["Equal","="]],0,1.25);
+add("Backspace","⌫",13,1.25,2);
+seq([["Insert","Ins"],["Home","Home"],["PageUp","PgUp"]],15.25,1.25);
+seq([["NumLock","Num"],["NumpadDivide","/"],["NumpadMultiply","*"],["NumpadSubtract","-"]],18.5,1.25);
+add("Tab","Tab",0,2.25,1.5);
+seq("QWERTYUIOP".split("").map(c=>["Key"+c,c]).concat([["BracketLeft","["],["BracketRight","]"]]),1.5,2.25);
+add("Backslash","\\",13.5,2.25,1.5);
+seq([["Delete","Del"],["End","End"],["PageDown","PgDn"]],15.25,2.25);
+seq([["Numpad7","7"],["Numpad8","8"],["Numpad9","9"]],18.5,2.25);
+add("NumpadAdd","+",21.5,2.25,1,2);
+add("CapsLock","Caps",0,3.25,1.75);
+seq("ASDFGHJKL".split("").map(c=>["Key"+c,c]).concat([["Semicolon",";"],["Quote","'"]]),1.75,3.25);
+add("Enter","Enter",12.75,3.25,2.25);
+seq([["Numpad4","4"],["Numpad5","5"],["Numpad6","6"]],18.5,3.25);
+add("ShiftLeft","Shift",0,4.25,2.25);
+seq("ZXCVBNM".split("").map(c=>["Key"+c,c]).concat([["Comma",","],["Period","."],["Slash","/"]]),2.25,4.25);
+add("ShiftRight","Shift",12.25,4.25,2.75);
+add("ArrowUp","↑",16.25,4.25);
+seq([["Numpad1","1"],["Numpad2","2"],["Numpad3","3"]],18.5,4.25);
+add("NumpadEnter","⏎",21.5,4.25,1,2);
+add("ControlLeft","Ctrl",0,5.25,1.25);add("MetaLeft","Win",1.25,5.25,1.25);add("AltLeft","Alt",2.5,5.25,1.25);
+add("Space","Space",3.75,5.25,6.25);
+add("AltRight","Alt",10,5.25,1.25);add("MetaRight","Win",11.25,5.25,1.25);add("ContextMenu","Menu",12.5,5.25,1.25);add("ControlRight","Ctrl",13.75,5.25,1.25);
+seq([["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"]],15.25,5.25);
+add("Numpad0","0",18.5,5.25,2);add("NumpadDecimal",".",20.5,5.25);
+
+const keyEls={};
+$("kb").innerHTML=KEYS.map(k=>`<div class="k" data-c="${k.code}" style="left:${k.x/22.5*100}%;top:${k.y/6.25*100}%;width:${k.w/22.5*100}%;height:${k.h/6.25*100}%"><i>${esc(k.label)}</i></div>`).join("");
+document.querySelectorAll("#kb .k").forEach(e=>keyEls[e.dataset.c]=e);
+const K={tested:new Set(),held:new Map(),maxRoll:0,chatter:0,lastUp:{},other:new Set()};
+function kStats(){
+  $("v-tested").textContent=K.tested.size+" / "+KEYS.length+(K.other.size?" +"+K.other.size:"");
+  $("v-roll").textContent=K.maxRoll;$("v-chat").textContent=K.chatter;
+  $("t-chat").classList.toggle("bad",K.chatter>0);
+}
+function showKey(e,code){
+  $("l-key").textContent=e.key===" "?"Space":(e.key||"–");$("l-code").textContent=code;$("l-kc").textContent=e.keyCode||"–";
+}
+const keysActive=()=>onMain()&&tab==="keys";
+window.addEventListener("keydown",e=>{
+  if(!keysActive())return;
+  const typing=e.target===$("typebox");
+  if($("block").checked&&!typing)e.preventDefault();
+  const code=e.code||("key:"+e.key);
+  showKey(e,code);
+  const now=performance.now();
+  if(!e.repeat&&!K.held.has(code)){
+    if(K.lastUp[code]!==undefined&&now-K.lastUp[code]<30){K.chatter++;if(keyEls[code])keyEls[code].classList.add("chat")}
+    K.held.set(code,now);K.maxRoll=Math.max(K.maxRoll,K.held.size);beep(600,.02);
+  }
+  if(keyEls[code]){K.tested.add(code);keyEls[code].classList.add("down","done")}else K.other.add(code);
+  kStats();
+},true);
+window.addEventListener("keyup",e=>{
+  if(!keysActive())return;
+  if($("block").checked&&e.target!==$("typebox"))e.preventDefault();
+  const code=e.code||("key:"+e.key);
+  showKey(e,code);
+  K.lastUp[code]=performance.now();K.held.delete(code);
+  /* một số phím (vd PrtSc) chỉ báo lúc nhả */
+  if(keyEls[code]){K.tested.add(code);keyEls[code].classList.remove("down","stuck");keyEls[code].classList.add("done")}else K.other.add(code);
+  kStats();
+},true);
+function releaseAll(){K.held.clear();Object.values(keyEls).forEach(el=>el.classList.remove("down","stuck"))}
+window.addEventListener("blur",releaseAll);
+setInterval(()=>{const now=performance.now();K.held.forEach((t,c)=>{if(now-t>5000&&keyEls[c])keyEls[c].classList.add("stuck")})},500);
+function resetKeys(){
+  releaseAll();K.tested.clear();K.other.clear();K.maxRoll=0;K.chatter=0;K.lastUp={};
+  Object.values(keyEls).forEach(el=>el.classList.remove("done","chat"));
+  $("l-key").textContent=$("l-code").textContent=$("l-kc").textContent="–";$("typebox").value="";kStats();
+}
+
+/* ================= CHUỘT ================= */
+const M={count:[0,0,0,0,0],wheel:{u:0,d:0,l:0,r:0},bounce:0,lastDown:{},moves:[],rate:0,last:null};
+const pad=$("pad"),mcv=$("mcv"),mg=mcv.getContext("2d");
+function buildMouse(){
+  const t=T[S.lang];
+  $("mbtns").innerHTML=t.mBtn.map((n,i)=>`<div class="mb${M.count[i]?" done":""}" data-b="${i}">${esc(n)}<b>${M.count[i]}</b></div>`).join("");
+}
+function sizePad(){
+  const d=Math.min(window.devicePixelRatio||1,2),w=pad.clientWidth,h=pad.clientHeight;
+  if(!w)return;
+  mcv.width=Math.round(w*d);mcv.height=Math.round(h*d);mg.setTransform(d,0,0,d,0,0);
+}
+function mStats(){
+  const w=M.wheel;
+  $("v-wheel").textContent=`↑${w.u} ↓${w.d}`+(w.l||w.r?` ←${w.l} →${w.r}`:"");
+  $("v-bounce").textContent=M.bounce;$("t-bounce").classList.toggle("bad",M.bounce>0);
+  $("v-rate").textContent=M.rate?"≈ "+M.rate+" Hz":"–";
+}
+const pos=e=>{const r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function press(b,on){const el=document.querySelector(`#mbtns .mb[data-b="${b}"]`);if(el)el.classList.toggle("down",on)}
+pad.addEventListener("mousedown",e=>{
+  e.preventDefault();$("padtip").style.display="none";
+  const b=e.button;if(b<0||b>4)return;
+  const now=performance.now();
+  if(M.lastDown[b]!==undefined&&now-M.lastDown[b]<80)M.bounce++;
+  M.lastDown[b]=now;M.count[b]++;
+  const el=document.querySelector(`#mbtns .mb[data-b="${b}"]`);el.querySelector("b").textContent=M.count[b];el.classList.add("done");press(b,true);
+  const[x,y]=pos(e);mg.fillStyle=["#4f6df5","#22a06b","#e5484d","#f5a524","#7c5cf0"][b];mg.beginPath();mg.arc(x,y,7,0,7);mg.fill();
+  beep(500+b*90,.04);mStats();
+});
+window.addEventListener("mouseup",e=>{if(tab==="mouse"&&e.button>=0&&e.button<=4){press(e.button,false);if(e.button>2)e.preventDefault()}});
+["contextmenu","auxclick","dragstart"].forEach(n=>pad.addEventListener(n,e=>e.preventDefault()));
+pad.addEventListener("wheel",e=>{
+  e.preventDefault();$("padtip").style.display="none";
+  if(e.deltaY<0)M.wheel.u++;else if(e.deltaY>0)M.wheel.d++;
+  if(e.deltaX<0)M.wheel.l++;else if(e.deltaX>0)M.wheel.r++;
+  mStats();
+},{passive:false});
+pad.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch")return;
+  const list=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  const now=performance.now(),n=list.length||1;
+  for(let i=0;i<n;i++)M.moves.push(now);
+  while(M.moves.length&&now-M.moves[0]>1000)M.moves.shift();
+  if(M.moves.length>20){const span=now-M.moves[0];if(span>200){const hz=Math.round(M.moves.length/span*1000);M.rate=Math.max(M.rate,hz)}}
+  const[x,y]=pos(e);
+  if(M.last&&now-M.last[2]<120){mg.strokeStyle="rgba(124,92,240,.55)";mg.lineWidth=2;mg.beginPath();mg.moveTo(M.last[0],M.last[1]);mg.lineTo(x,y);mg.stroke()}
+  M.last=[x,y,now];$("padtip").style.display="none";mStats();
+});
+function resetMouse(){
+  M.count=[0,0,0,0,0];M.wheel={u:0,d:0,l:0,r:0};M.bounce=0;M.lastDown={};M.moves=[];M.rate=0;M.last=null;
+  mg.clearRect(0,0,mcv.width,mcv.height);$("padtip").style.display="";buildMouse();mStats();
+}
+
+/* ================= MÀN HÌNH & CẢM ỨNG (toàn màn hình) ================= */
+const COLORS=["#ff0000","#00ff00","#0000ff","#ffffff","#000000","#808080","#00ffff","#ff00ff","#ffff00","gradient","checker"];
+const ov=$("overlay"),ocv=$("ocv"),og=ocv.getContext("2d");
+let mode=null,ci=0,hideT=null,W=0,H=0;
+const C={cell:44,cols:0,rows:0,hit:null,n:0,ptr:new Map(),max:0,best:0};
+function sizeOv(){
+  const d=Math.min(window.devicePixelRatio||1,3);W=ov.clientWidth;H=ov.clientHeight;
+  ocv.width=Math.round(W*d);ocv.height=Math.round(H*d);og.setTransform(d,0,0,d,0,0);
+}
+function paintColor(){
+  const c=COLORS[ci];
+  if(c==="gradient"){const g=og.createLinearGradient(0,0,W,0);g.addColorStop(0,"#000");g.addColorStop(1,"#fff");og.fillStyle=g;og.fillRect(0,0,W,H)}
+  else if(c==="checker"){const s=24;for(let y=0;y<H;y+=s)for(let x=0;x<W;x+=s){og.fillStyle=((x/s+y/s)%2)?"#fff":"#000";og.fillRect(x,y,s,s)}}
+  else{og.fillStyle=c;og.fillRect(0,0,W,H)}
+}
+function initGrid(){
+  C.cols=Math.max(1,Math.round(W/C.cell));C.rows=Math.max(1,Math.round(H/C.cell));
+  C.hit=new Uint8Array(C.cols*C.rows);C.n=0;C.ptr.clear();paintGrid();
+}
+function cellRect(i){const cw=W/C.cols,ch=H/C.rows;return[(i%C.cols)*cw,Math.floor(i/C.cols)*ch,cw,ch]}
+function paintCell(i){
+  const[x,y,w,h]=cellRect(i);
+  og.fillStyle=C.hit[i]?"#22a06b":"#161b2e";og.fillRect(x,y,w,h);
+  og.strokeStyle="rgba(255,255,255,.18)";og.lineWidth=1;og.strokeRect(x+.5,y+.5,w-1,h-1);
+}
+function paintGrid(){for(let i=0;i<C.hit.length;i++)paintCell(i)}
+function hitAt(x,y){
+  const cx=Math.min(C.cols-1,Math.max(0,Math.floor(x/(W/C.cols)))),cy=Math.min(C.rows-1,Math.max(0,Math.floor(y/(H/C.rows))));
+  const i=cy*C.cols+cx;
+  if(!C.hit[i]){C.hit[i]=1;C.n++;paintCell(i);coverStats();if(C.n===C.hit.length){$("ov-hint").textContent=T[S.lang].done;$("ov-hint").style.opacity=1;fanfare()}}
+}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));
+function coverStats(){
+  const p=C.hit?Math.round(C.n/C.hit.length*100):0;
+  $("v-cover").textContent=C.hit?p+"%":"–";$("v-multi").textContent=C.max;
+}
+async function openOv(m){
+  mode=m;ov.classList.add("on");document.body.style.overflow="hidden";
+  try{if(ov.requestFullscreen)await ov.requestFullscreen()}catch(e){}
+  const t=T[S.lang];
+  $("ov-exit").textContent=t.exit;$("ov-exit").style.opacity=1;$("ov-exit").style.pointerEvents="auto";
+  $("ov-exit").classList.toggle("low",m==="screen");
+  $("ov-hint").textContent=m==="screen"?t.ovScreen:t.ovTouch;$("ov-hint").style.opacity=1;
+  setTimeout(()=>{
+    if(!mode)return;sizeOv();
+    if(mode==="screen"){paintColor()}else{C.max=0;initGrid();coverStats()}
+    fade();
+  },180);
+}
+function fade(){
+  clearTimeout(hideT);
+  hideT=setTimeout(()=>{
+    $("ov-hint").style.opacity=0;
+    if(mode==="screen"){$("ov-exit").style.opacity=0;$("ov-exit").style.pointerEvents="none"}
+  },2500);
+}
+function closeOv(){
+  if(!mode)return;
+  mode=null;clearTimeout(hideT);ov.classList.remove("on");document.body.style.overflow="";
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&mode)closeOv()});
+window.addEventListener("resize",()=>{
+  if(mode==="screen"){sizeOv();paintColor()}
+  else if(mode==="touch"){sizeOv();initGrid();coverStats()}
+  if(tab==="mouse")sizePad();
+  sInfo();
+});
+function nextColor(step){
+  ci+=step;
+  if(ci>=COLORS.length){ci=0;closeOv();return}
+  if(ci<0)ci=0;
+  paintColor();beep(600,.03);
+}
+ocv.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(mode==="screen"){nextColor(1);return}
+  try{ocv.setPointerCapture(e.pointerId)}catch(x){}
+  C.ptr.set(e.pointerId,[e.clientX,e.clientY]);C.max=Math.max(C.max,C.ptr.size);hitAt(e.clientX,e.clientY);coverStats();
+});
+ocv.addEventListener("pointermove",e=>{
+  if(mode!=="touch"||!C.ptr.has(e.pointerId))return;
+  const[px,py]=C.ptr.get(e.pointerId),x=e.clientX,y=e.clientY;
+  /* nội suy giữa hai điểm để vuốt nhanh không bỏ sót ô */
+  const n=Math.max(1,Math.ceil(Math.hypot(x-px,y-py)/(C.cell/3)));
+  for(let i=1;i<=n;i++)hitAt(px+(x-px)*i/n,py+(y-py)*i/n);
+  C.ptr.set(e.pointerId,[x,y]);
+});
+["pointerup","pointercancel"].forEach(n=>ocv.addEventListener(n,e=>C.ptr.delete(e.pointerId)));
+ov.addEventListener("contextmenu",e=>e.preventDefault());
+$("ov-exit").onclick=closeOv;
+window.addEventListener("keydown",e=>{
+  if(!mode)return;
+  e.preventDefault();
+  if(e.key==="Escape")closeOv();
+  else if(mode==="screen"){if(e.key==="ArrowLeft"||e.key==="ArrowUp")nextColor(-1);else if(!e.repeat)nextColor(1)}
+},true);
+$("swatches").innerHTML=COLORS.slice(0,8).map((c,i)=>`<button class="col" data-i="${i}" style="background:${c}" aria-label="${c}"></button>`).join("");
+$("swatches").onclick=e=>{const b=e.target.closest(".col");if(!b)return;ci=+b.dataset.i;beep(640);openOv("screen")};
+$("s-start").onclick=()=>{ci=0;beep(700);openOv("screen")};
+$("t-start").onclick=()=>{beep(700);openOv("touch")};
+
+function sInfo(){
+  const t=T[S.lang],d=window.devicePixelRatio||1;
+  const rows=[[t.sRes,`${screen.width} × ${screen.height}`],[t.sPx,`${Math.round(screen.width*d)} × ${Math.round(screen.height*d)}`],[t.sDpr,(Math.round(d*100)/100)+"x"],[t.sDepth,screen.colorDepth+" bit"],[t.sView,`${window.innerWidth} × ${window.innerHeight}`]];
+  $("sinfo").innerHTML=rows.map(r=>`<div class="info"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("");
+}
+
+/* ================= chung ================= */
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);beep(880,.07);toast("✔ "+T[S.lang].copied)}catch(e){toast("✖")}
+}
+$("copy1").onclick=()=>copyText(`Keyboard: ${K.tested.size}/${KEYS.length} keys tested · max rollover ${K.maxRoll} · chatter ${K.chatter} · not tested: ${KEYS.filter(k=>!K.tested.has(k.code)).map(k=>k.code).join(", ")||"none"}`);
+$("copy2").onclick=()=>copyText(`Mouse: left ${M.count[0]}, middle ${M.count[1]}, right ${M.count[2]}, back ${M.count[3]}, forward ${M.count[4]} · scroll up ${M.wheel.u} down ${M.wheel.d} · double-click faults ${M.bounce} · rate ${M.rate||"?"} Hz`);
+$("k-reset").onclick=()=>{resetKeys();beep(500)};
+$("m-reset").onclick=()=>{resetMouse();beep(500)};
+function setTab(x){
+  tab=x;releaseAll();
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===x));
+  ["keys","mouse","screen","touch"].forEach(k=>$("pn-"+k).classList.toggle("on",k===x));
+  if(x==="mouse")sizePad();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;beep(640);setTab(b.dataset.t)};
+$("block").onchange=e=>{beep(780);e.target.blur()};
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="TestBench";
+  const m={sub:"sub","t-keys":"keys","t-mouse":"mouse","t-screen":"screen","t-touch":"touch","k-tested":"kTested","k-roll":"kRoll","k-chat":"kChat","l-block":"block","k-reset":"reset","m-reset":"reset",copy1:"copy",copy2:"copy","h-keys":"hKeys",padtip:"padtip","k-wheel":"wheel","k-bounce":"bounce","k-rate":"rate","h-mouse":"hMouse","s-start":"sStart","h-screen":"hScreen","k-cover":"cover","k-multi":"multi","k-pts":"pts","t-start":"tStart","h-touch":"hTouch","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("typebox").placeholder=t.typePh;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  $("v-pts").textContent=navigator.maxTouchPoints||0;
+  buildMouse();kStats();mStats();coverStats();sInfo();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+if(matchMedia("(pointer: coarse)").matches)setTab("touch");
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  releaseAll();
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);b.blur();
+  if(b.dataset.p==="main"&&tab==="mouse")sizePad();
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>TestBench · Made in Vietnam 🇻🇳</small>`;
+})();
+
+/* chống thu phóng */
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>

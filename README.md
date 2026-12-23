@@ -28,6 +28,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 🏃 **PaceGo** | Đo tốc độ, pace, quãng đường bằng GPS khi chạy bộ, đi bộ, đạp xe, lái xe; có đồng hồ bấm giờ, tách km, vòng, lịch sử và xuất GPX. | `pacego.html` |
 | 💽 **DriveMask** | Chọn ổ cần ẩn để tính giá trị NoDrives (hex 8 ký tự, thập phân) theo bảng tính KLPC-QNOVA; có lệnh .reg, CMD, PowerShell và giải mã ngược. | `drivemask.html` |
 | 🎓 **GradeUp** | Tính điểm trung bình có hệ số hoặc GPA (hệ 10, 100, 4), quy đổi sang điểm chữ, và tính điểm cần đạt ở các môn còn lại để lên mục tiêu. | `gradeup.html` |
+| 🔧 **TestBench** | Thử bàn phím (kẹt, nhảy phím), chuột (trái/phải/giữa, cuộn, double-click lỗi), điểm chết màn hình và cảm ứng. | `testbench.html` |
 
 ## 🌟 Tính năng chung
 
@@ -63,6 +64,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── pacego.html      Công cụ PaceGo (cần HTTPS để dùng GPS)
 ├── drivemask.html   Công cụ DriveMask
 ├── gradeup.html     Công cụ GradeUp
+├── testbench.html   Công cụ TestBench
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
