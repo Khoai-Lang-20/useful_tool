@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>TapCount · Bộ đếm có mục tiêu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--a:#4f6df5;--line:#e3e7f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--a:#7b93ff;--line:#262d45}}
+:root[data-theme=dark]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--a:#7b93ff;--line:#262d45}
+*{box-sizing:border-box}html,body{touch-action:pan-x pan-y}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+.wrap{max-width:480px;margin:auto;padding:20px 16px 96px;text-align:center}
+a{color:var(--a);text-decoration:none}h1{margin:8px 0 14px}
+button,input,select{font:inherit;font-size:16px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.chips button{white-space:nowrap}
+.chips .on{background:var(--a);color:#fff;border-color:var(--a)}
+#ring{width:min(100%,300px);aspect-ratio:1;border-radius:50%;margin:8px auto;border:0;padding:18px;display:block;background:conic-gradient(var(--c) var(--p),var(--line) 0)}
+#ring div{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;justify-content:center}
+#num{font-size:4.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+#ring small{color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;text-align:left}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+label input[type=text],label input[type=number]{width:55%}
+.page{display:none}.page.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:150px;border:0}nav .on{color:var(--a);font-weight:700}
+</style></head><body>
+<div class="wrap">
+<a href="index.html">← Menu</a><h1>🔢 TapCount</h1>
+<section class="page on" id="p-main">
+  <div class="chips" id="chips"></div>
+  <button id="ring"><div><span id="num">0</span><b id="pct"></b><small id="left"></small></div></button>
+  <div class="row"><button id="minus"></button><button id="undo"></button><button id="reset"></button></div>
+  <div class="card">
+    <label><span data-t="name"></span><input id="name" type="text" maxlength="30"></label>
+    <label><span data-t="goal"></span><input id="goal" type="number" min="0"></label>
+    <label><span data-t="step"></span><input id="step" type="number" min="1"></label>
+    <label><span data-t="daily"></span><input id="daily" type="checkbox"></label>
+    <div class="row"><button id="add"></button><button id="del"></button><button id="copy"></button></div>
+  </div>
+</section>
+<section class="page" id="p-set"><div class="card">
+  <label><span data-t="lang"></span><select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></label>
+  <label><span data-t="theme"></span><select id="theme"><option value="auto">Auto</option><option value="light">☀️</option><option value="dark">🌙</option></select></label>
+  <label><span data-t="snd"></span><input id="snd" type="checkbox"></label>
+  <label><span data-t="vib"></span><input id="vib" type="checkbox"></label>
+</div></section>
+<section class="page" id="p-about"><div class="card"><p data-t="about"></p><div id="owner" style="text-align:center"></div></div></section>
+</div>
+<nav><button data-p="main" class="on">🔢 <span data-t="main"></span></button><button data-p="set">⚙️ <span data-t="set"></span></button><button data-p="about">ℹ️ <span data-t="info"></span></button></nav>
+<script src="info.js"></script>
+<script>
+const T={
+vi:{main:"Đếm",set:"Cài đặt",info:"Giới thiệu",name:"Tên bộ đếm",goal:"Mục tiêu",step:"Mỗi lần cộng",daily:"Tự đặt lại mỗi ngày",undo:"↶ Hoàn tác",reset:"↺ Đặt lại",sure:"Bấm lần nữa",add:"＋ Mới",del:"🗑 Xóa",copy:"📋 Sao chép",left:"Còn",done:"Hoàn thành! 🎉",tap:"Chạm vòng tròn để đếm",lang:"Ngôn ngữ",theme:"Giao diện",snd:"Âm thanh",vib:"Rung",about:"Bộ đếm có mục tiêu và phần trăm hoàn thành. Chạm vòng tròn để cộng. Trên máy tính: phím Cách hoặc ↑ để cộng, ↓ để trừ, Ctrl+Z để hoàn tác. Dữ liệu lưu trên máy bạn.",first:"Bộ đếm"},
+en:{main:"Count",set:"Settings",info:"About",name:"Counter name",goal:"Goal",step:"Step",daily:"Reset every day",undo:"↶ Undo",reset:"↺ Reset",sure:"Tap again",add:"＋ New",del:"🗑 Delete",copy:"📋 Copy",left:"Left",done:"Done! 🎉",tap:"Tap the circle to count",lang:"Language",theme:"Theme",snd:"Sound",vib:"Vibration",about:"A counter with goals and percent complete. Tap the circle to add. On a computer: Space or ↑ adds, ↓ subtracts, Ctrl+Z undoes. Data stays on your device.",first:"Counter"},
+ja:{main:"カウント",set:"設定",info:"情報",name:"名前",goal:"目標",step:"増分",daily:"毎日リセット",undo:"↶ 元に戻す",reset:"↺ リセット",sure:"もう一度",add:"＋ 追加",del:"🗑 削除",copy:"📋 コピー",left:"残り",done:"達成！🎉",tap:"円をタップして数える",lang:"言語",theme:"テーマ",snd:"サウンド",vib:"振動",about:"目標と達成率付きのカウンターです。円をタップで加算。PCではスペースか↑で加算、↓で減算、Ctrl+Zで元に戻します。データは端末内に保存されます。",first:"カウンター"},
+es:{main:"Contar",set:"Ajustes",info:"Acerca de",name:"Nombre",goal:"Meta",step:"Paso",daily:"Reiniciar cada día",undo:"↶ Deshacer",reset:"↺ Reiniciar",sure:"Toca otra vez",add:"＋ Nuevo",del:"🗑 Borrar",copy:"📋 Copiar",left:"Faltan",done:"¡Hecho! 🎉",tap:"Toca el círculo para contar",lang:"Idioma",theme:"Tema",snd:"Sonido",vib:"Vibración",about:"Contador con meta y porcentaje. Toca el círculo para sumar. En ordenador: Espacio o ↑ suma, ↓ resta, Ctrl+Z deshace. Los datos quedan en tu dispositivo.",first:"Contador"}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={lang:"vi",theme:"auto",snd:true,vol:50,tc:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+const D=S.tc=Object.assign({list:null,cur:0,vib:true},S.tc);
+const fresh=()=>({name:T[S.lang].first+" "+((D.list||[]).length+1),n:0,goal:100,step:1,daily:false,day:new Date().toDateString(),undo:[]});
+if(!D.list||!D.list.length)D.list=[fresh()];
+const C=()=>D.list[D.cur]||D.list[D.cur=0];
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+let ac;
+function beep(f,d=.06){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=S.vol/400;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function render(){
+  const t=T[S.lang],today=new Date().toDateString();
+  D.list.forEach(c=>{if(c.daily&&c.day!==today){c.n=0;c.undo=[]}c.day=today});
+  const c=C(),p=c.goal>0?c.n/c.goal*100:0,full=c.goal>0&&c.n>=c.goal;
+  $("chips").innerHTML=D.list.map((x,i)=>`<button data-i="${i}" class="${i===D.cur?"on":""}">${esc(x.name)} · ${x.n}</button>`).join("");
+  $("num").textContent=c.n;
+  $("pct").textContent=c.goal>0?Math.round(p*10)/10+"%":"";
+  $("left").textContent=full?t.done:c.goal>0?`${t.left} ${c.goal-c.n} / ${c.goal}`:t.tap;
+  $("ring").style.setProperty("--p",Math.min(100,p)+"%");
+  $("ring").style.setProperty("--c",full?"#22a06b":p>=66?"#4f6df5":p>=33?"#f5a524":"#e5484d");
+  $("minus").textContent="− "+c.step;$("undo").disabled=!c.undo.length;
+  for(const k of ["name","goal","step"])if(document.activeElement!==$(k))$(k).value=c[k];
+  $("daily").checked=c.daily;
+  save();
+}
+function change(d){
+  const c=C(),before=c.n,n=Math.max(0,c.n+d);if(n===before)return;
+  c.undo.push(before);c.undo=c.undo.slice(-50);c.n=n;
+  const hit=c.goal>0&&before<c.goal&&n>=c.goal;
+  if(hit)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*110));else beep(d>0?700:420);
+  if(D.vib&&navigator.vibrate)navigator.vibrate(hit?[80,60,80,60,160]:25);
+  render();
+}
+function undo(){const c=C();if(c.undo.length){c.n=c.undo.pop();beep(500);render()}}
+function armed(btn,fn){if(btn.dataset.arm){delete btn.dataset.arm;fn();label()}else{btn.dataset.arm=1;btn.textContent=T[S.lang].sure;setTimeout(()=>{delete btn.dataset.arm;label()},2500)}}
+function label(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  for(const k of ["undo","reset","add","del","copy"])$(k).textContent=t[k];
+}
+function theme(){S.theme==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",S.theme)}
+$("ring").onclick=()=>change(+C().step||1);
+$("minus").onclick=()=>change(-(+C().step||1));
+$("undo").onclick=undo;
+$("reset").onclick=()=>armed($("reset"),()=>{const c=C();if(c.n){c.undo.push(c.n);c.n=0}render()});
+$("add").onclick=()=>{D.list.push(fresh());D.cur=D.list.length-1;render()};
+$("del").onclick=()=>armed($("del"),()=>{D.list.splice(D.cur,1);D.cur=0;if(!D.list.length)D.list=[fresh()];render()});
+$("copy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(D.list.map(c=>`${c.name}: ${c.n}${c.goal>0?` / ${c.goal} (${Math.round(c.n/c.goal*100)}%)`:""}`).join("\n")).then(()=>beep(880))};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){D.cur=+b.dataset.i;render()}};
+$("name").onchange=e=>{C().name=e.target.value.trim()||C().name;render()};
+$("goal").onchange=e=>{C().goal=Math.max(0,Math.floor(+e.target.value)||0);render()};
+$("step").onchange=e=>{C().step=Math.max(1,Math.floor(+e.target.value)||1);render()};
+$("daily").onchange=e=>{C().daily=e.target.checked;render()};
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vib").checked=D.vib;
+$("lang").onchange=e=>{S.lang=e.target.value;label();render()};
+$("theme").onchange=e=>{S.theme=e.target.value;theme();save()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save()};
+$("vib").onchange=e=>{D.vib=e.target.checked;save()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));b.blur();
+});
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key)){e.preventDefault();return}
+  if(!$("p-main").classList.contains("on")||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.code==="Space"||e.key==="ArrowUp"){e.preventDefault();if(!e.repeat)change(+C().step||1)}
+  else if(e.key==="ArrowDown"){e.preventDefault();change(-(+C().step||1))}
+  else if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();undo()}
+});
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+const o=window.OWNER;
+if(o)$("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}${o.github?`<br><a href="${esc(o.github)}">GitHub</a>`:""}<br><small>TapCount · Made in Vietnam 🇻🇳</small>`;
+theme();label();render();
+</script></body></html>

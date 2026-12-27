@@ -30,6 +30,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 | 🎓 **GradeUp** | Tính điểm trung bình có hệ số hoặc GPA (hệ 10, 100, 4), quy đổi sang điểm chữ, và tính điểm cần đạt ở các môn còn lại để lên mục tiêu. | `gradeup.html` |
 | 🔧 **TestBench** | Thử bàn phím (kẹt, nhảy phím), chuột (trái/phải/giữa, cuộn, double-click lỗi), điểm chết màn hình và cảm ứng. | `testbench.html` |
 | ⌨️ **KeyFinder** | Tra cứu nhanh phím tắt Windows, macOS, Linux, trình duyệt, Excel, Word, VS Code; yêu thích và thêm phím tắt riêng. | `keyfinder.html` |
+| 🔢 **TapCount** | Bộ đếm có mục tiêu, % hoàn thành, hoàn tác, nhiều bộ đếm. | `tapcount.html` |
 
 ## 🌟 Tính năng chung
 
@@ -67,6 +68,7 @@ Bộ công cụ nhỏ chạy ngay trên trình duyệt, không cần cài đặt
 ├── gradeup.html     Công cụ GradeUp
 ├── testbench.html   Công cụ TestBench
 ├── keyfinder.html   Công cụ KeyFinder
+├── tapcount.html    Công cụ TapCount
 ├── prices.js        Bảng giá xăng, điện Việt Nam (sửa khi giá đổi)
 ├── info.js          Thông tin chủ sở hữu (hiện ở tab Giới thiệu)
 ├── README.md
