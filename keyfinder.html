@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>KeyFinder · Tra cứu phím tắt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2233;--muted:#6b7488;--accent:#4f6df5;--accent2:#7c5cf0;--line:#e3e7f1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2f;--text:#eef1fb;--muted:#98a1ba;--accent:#7b93ff;--accent2:#a68bff;--line:#262d45}
+*{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 96px}
+.back{display:inline-block;margin:4px 0 8px;color:var(--muted);text-decoration:none;font-size:.9rem}.back:hover{color:var(--accent)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.8rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 #title{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:1.4rem;box-shadow:0 4px 14px rgba(40,60,120,.12)}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 24px rgba(40,60,120,.08);margin-bottom:14px}
+input[type=text],input[type=search],select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0 8px}
+.sbox{position:relative}
+.sbox input{padding-left:42px;padding-right:44px;font-size:17px;border-radius:16px;box-shadow:0 6px 20px rgba(40,60,120,.1)}
+.sbox .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+.sbox button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:8px -16px 0;padding:2px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.86rem;padding:8px 13px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:600}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:.82rem;color:var(--muted)}
+.cap{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.82rem;padding:6px 12px;border-radius:99px;cursor:pointer}
+.cap.on{background:#e5484d;border-color:#e5484d;color:#fff;font-weight:600}
+h2{font-size:.92rem;margin:16px 0 8px;color:var(--muted);font-weight:600}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:7px}
+.it .d{flex:1;min-width:0;font-size:.92rem;line-height:1.4}
+.it .d small{display:block;color:var(--muted);font-size:.72rem}
+.it .keys{display:flex;flex-direction:column;gap:4px;align-items:flex-end;cursor:pointer;max-width:56%}
+.combo{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;align-items:center;font-size:.72rem;color:var(--muted)}
+kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.76rem;font-weight:700;color:var(--text);background:var(--bg);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:3px 7px;white-space:nowrap}
+.star,.rm{border:0;background:transparent;cursor:pointer;font-size:1.1rem;color:var(--muted);padding:4px;flex:0 0 auto}
+.star.on{color:#f5a524}
+.none{color:var(--muted);text-align:center;padding:26px 10px;font-size:.92rem}
+details summary{cursor:pointer;font-weight:600;font-size:.92rem}
+.frm{display:grid;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:first-child{padding-top:0}.set:last-child{border:0;padding-bottom:0}.set select{width:auto;min-width:120px}
+.sw{position:relative;width:48px;height:28px;flex:0 0 48px;margin:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1;padding:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{padding:0;width:140px}
+.owner:empty{display:none}
+.owner{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.7;text-align:center}
+.owner a{color:var(--accent);text-decoration:none}.owner a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b2233;color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{flex:1;max-width:150px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;padding:8px;border-radius:12px;cursor:pointer}
+nav button .ic{display:block;font-size:1.3rem}
+nav button.on{color:var(--accent);background:var(--bg);font-weight:600}
+.page{display:none}.page.on{display:block}
+@media (min-width:900px){
+.wrap{max-width:860px;padding:96px 24px 48px}
+h1{font-size:2.3rem}
+.search{top:64px}
+.chips{flex-wrap:wrap;overflow:visible;margin:8px 0 0;padding:2px 0 4px}
+.toast{bottom:32px}
+nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:12px}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:none;padding:10px 20px;font-size:.95rem}
+nav button .ic{display:inline;font-size:1.1rem}
+#p-set,#p-about{max-width:560px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Menu</a>
+  <h1><span class="logo">⌨️</span><span id="title"></span></h1>
+  <p class="sub" id="sub"></p>
+
+  <section class="page on" id="p-main">
+    <div class="search">
+      <div class="sbox"><span class="mag">🔍</span><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="qx" aria-label="clear">✕</button></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="meta"><span id="count"></span><button class="cap" id="cap"></button></div>
+    <div id="list"></div>
+    <div class="card" style="margin-top:14px">
+      <details><summary id="l-add"></summary>
+        <div class="frm">
+          <input id="nk" type="text" maxlength="40" autocomplete="off">
+          <input id="nd" type="text" maxlength="90" autocomplete="off">
+          <button class="btn" id="nsave"></button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="page" id="p-set">
+    <div class="card">
+      <div class="set"><span id="s-lang"></span>
+        <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select></div>
+      <div class="set"><span id="s-theme"></span>
+        <select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></div>
+      <div class="set"><span id="s-snd"></span><label class="sw"><input type="checkbox" id="snd"><span></span></label></div>
+      <div class="set"><span id="s-vol"></span><input type="range" id="vol" min="0" max="100"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <div class="card">
+      <p id="a-text" style="margin-top:0;line-height:1.55"></p>
+      <div class="owner" id="owner"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <button data-p="main" class="on"><span class="ic">⌨️</span><span id="n-main"></span></button>
+  <button data-p="set"><span class="ic">⚙️</span><span id="n-set"></span></button>
+  <button data-p="about"><span class="ic">ℹ️</span><span id="n-about"></span></button>
+</nav>
+
+<script src="info.js"></script>
+<script>
+/* ===== DỮ LIỆU: mỗi dòng "phím | tiếng Việt | English". Nhiều cách bấm cách nhau bằng " / ".
+   Thêm phím tắt mới: chèn một dòng vào đúng nhóm. ===== */
+const DATA={
+"win:general":`Ctrl+C|Sao chép|Copy
+Ctrl+X|Cắt|Cut
+Ctrl+V|Dán|Paste
+Ctrl+Z|Hoàn tác|Undo
+Ctrl+Y|Làm lại (hủy hoàn tác)|Redo
+Ctrl+A|Chọn tất cả|Select all
+Ctrl+S|Lưu|Save
+Ctrl+P|In|Print
+Ctrl+F|Tìm kiếm trong trang/tài liệu|Find
+Ctrl+Shift+V|Dán chữ thuần, bỏ định dạng (nhiều ứng dụng)|Paste as plain text (many apps)`,
+"win:system":`Win+E|Mở File Explorer (quản lý tệp)|Open File Explorer
+Win+D|Hiện màn hình nền / trở lại|Show or hide desktop
+Win+L|Khóa máy|Lock the PC
+Win+I|Mở Cài đặt|Open Settings
+Win+R|Mở hộp thoại Run|Open Run dialog
+Win+S|Tìm kiếm|Search
+Win+V|Lịch sử clipboard (bộ nhớ tạm)|Clipboard history
+Win+.|Bảng emoji và ký hiệu|Emoji and symbol panel
+Win+H|Gõ bằng giọng nói|Voice typing
+Win+A|Cài đặt nhanh (Windows 11)|Quick settings (Windows 11)
+Win+N|Thông báo và lịch (Windows 11)|Notifications and calendar (Windows 11)
+Win+X|Menu nâng cao (nút Start)|Quick link menu
+Win+P|Chọn chế độ màn hình phụ / máy chiếu|Projection / second screen mode
+Win+K|Kết nối thiết bị không dây (cast)|Cast to wireless display
+Win+U|Cài đặt trợ năng|Accessibility settings
+Ctrl+Shift+Esc|Mở Task Manager|Open Task Manager
+Ctrl+Alt+Delete|Màn hình bảo mật (khóa, đổi mật khẩu, Task Manager)|Security screen
+Win+Ctrl+Shift+B|Khởi động lại trình điều khiển đồ họa|Restart graphics driver
+Win++ / Win+-|Phóng to / thu nhỏ bằng Kính lúp|Magnifier zoom in / out
+Win+Esc|Tắt Kính lúp|Close Magnifier`,
+"win:window":`Alt+Tab|Chuyển giữa các cửa sổ|Switch windows
+Alt+F4|Đóng ứng dụng / cửa sổ|Close app or window
+Win+Tab|Chế độ xem tác vụ|Task view
+Win+← / Win+→|Ghép cửa sổ sang trái / phải|Snap window left / right
+Win+↑|Phóng to cửa sổ|Maximize window
+Win+↓|Thu nhỏ cửa sổ|Minimize window
+Win+M|Thu nhỏ tất cả|Minimize all
+Win+Shift+M|Khôi phục cửa sổ đã thu nhỏ|Restore minimized windows
+Win+Ctrl+D|Tạo desktop ảo mới|New virtual desktop
+Win+Ctrl+← / Win+Ctrl+→|Chuyển desktop ảo|Switch virtual desktop
+Win+Ctrl+F4|Đóng desktop ảo đang dùng|Close current virtual desktop
+Win+1|Mở ứng dụng thứ nhất trên thanh tác vụ (đổi số cho ứng dụng khác)|Open 1st taskbar app (use other numbers)`,
+"win:files":`F2|Đổi tên tệp / thư mục|Rename
+F5|Làm mới|Refresh
+Ctrl+Shift+N|Tạo thư mục mới|New folder
+Shift+Delete|Xóa vĩnh viễn (không vào Thùng rác)|Delete permanently
+Alt+Enter|Xem thuộc tính|Properties
+Alt+↑|Lên thư mục cha|Go up one folder
+Alt+D / Ctrl+L|Chọn thanh địa chỉ|Focus address bar`,
+"win:screenshot":`Win+Shift+S|Chụp một vùng màn hình|Capture part of the screen
+Win+PrtSc|Chụp toàn màn hình và lưu vào Pictures\\Screenshots|Full screenshot saved to Pictures\\Screenshots
+PrtSc|Chụp màn hình vào clipboard (có thể mở công cụ Snipping)|Screenshot to clipboard (may open Snipping Tool)
+Alt+PrtSc|Chụp cửa sổ đang dùng|Capture active window
+Win+G|Mở Game Bar|Open Game Bar
+Win+Alt+R|Quay video màn hình (Game Bar)|Record screen (Game Bar)`,
+"mac:general":`⌘+C|Sao chép|Copy
+⌘+X|Cắt|Cut
+⌘+V|Dán|Paste
+⌘+Z|Hoàn tác|Undo
+⇧+⌘+Z|Làm lại|Redo
+⌘+A|Chọn tất cả|Select all
+⌘+S|Lưu|Save
+⌘+P|In|Print
+⌘+F|Tìm kiếm|Find
+⌥+⇧+⌘+V|Dán và khớp định dạng (dán chữ thuần)|Paste and match style`,
+"mac:system":`⌘+Space|Mở Spotlight (tìm kiếm)|Open Spotlight
+⌥+⌘+Esc|Buộc thoát ứng dụng bị treo|Force quit
+⌃+⌘+Q|Khóa màn hình|Lock screen
+⇧+⌘+Q|Đăng xuất|Log out
+⌘+,|Mở cài đặt của ứng dụng|App settings
+⌃+⌘+Space|Bảng emoji và ký hiệu|Emoji and symbols
+⌃+↑|Mission Control (xem mọi cửa sổ)|Mission Control`,
+"mac:window":`⌘+Tab|Chuyển ứng dụng|Switch apps
+⌘+\`|Chuyển cửa sổ trong cùng ứng dụng|Switch windows of same app
+⌘+W|Đóng cửa sổ / tab|Close window or tab
+⌘+Q|Thoát ứng dụng|Quit app
+⌘+M|Thu nhỏ cửa sổ|Minimize window
+⌘+H|Ẩn ứng dụng|Hide app
+⌥+⌘+H|Ẩn các ứng dụng khác|Hide other apps
+⌃+⌘+F|Bật / tắt toàn màn hình|Toggle full screen
+⌃+← / ⌃+→|Chuyển không gian làm việc|Switch spaces`,
+"mac:files":`⇧+⌘+N|Tạo thư mục mới (Finder)|New folder (Finder)
+Return|Đổi tên tệp (Finder)|Rename (Finder)
+Space|Xem nhanh tệp (Quick Look)|Quick Look
+⌘+I|Xem thông tin tệp|Get info
+⌘+D|Nhân bản tệp|Duplicate
+⌘+Delete|Chuyển vào Thùng rác|Move to Trash
+⇧+⌘+Delete|Dọn Thùng rác|Empty Trash
+⌥+⌘+V|Di chuyển tệp đã sao chép (cắt-dán)|Move copied files (cut and paste)
+⇧+⌘+.|Hiện / ẩn tệp ẩn|Show or hide hidden files
+⇧+⌘+G|Đi đến thư mục|Go to folder
+⌘+↑|Lên thư mục cha|Parent folder`,
+"mac:screenshot":`⇧+⌘+3|Chụp toàn màn hình|Capture whole screen
+⇧+⌘+4|Chụp một vùng|Capture a selection
+⇧+⌘+5|Công cụ chụp và quay màn hình|Screenshot and recording tool`,
+"linux:system":`Super|Mở tổng quan hoạt động (GNOME)|Activities overview (GNOME)
+Super+A|Hiện danh sách ứng dụng|Show applications
+Super+L|Khóa màn hình|Lock screen
+Super+D|Hiện màn hình nền (Ubuntu)|Show desktop (Ubuntu)
+Super+V|Danh sách thông báo|Notification list
+Alt+F2|Chạy lệnh|Run a command
+Ctrl+Alt+T|Mở Terminal (Ubuntu)|Open Terminal (Ubuntu)`,
+"linux:window":`Alt+Tab|Chuyển cửa sổ / ứng dụng|Switch windows or apps
+Super+Tab|Chuyển ứng dụng|Switch applications
+Alt+F4|Đóng cửa sổ|Close window
+Super+↑|Phóng to cửa sổ|Maximize window
+Super+↓|Khôi phục cửa sổ|Restore window
+Super+← / Super+→|Ghép cửa sổ trái / phải|Tile window left / right
+Super+H|Thu nhỏ cửa sổ|Minimize window
+Super+PgUp / Super+PgDn|Chuyển không gian làm việc|Switch workspace
+Super+Shift+PgUp / Super+Shift+PgDn|Chuyển cửa sổ sang không gian làm việc khác|Move window to another workspace`,
+"linux:files":`Ctrl+H|Hiện / ẩn tệp ẩn|Show or hide hidden files
+F2|Đổi tên|Rename
+Ctrl+Shift+N|Tạo thư mục mới|New folder`,
+"linux:screenshot":`PrtSc|Mở công cụ chụp màn hình (GNOME 42+)|Open screenshot tool (GNOME 42+)
+Shift+PrtSc|Chụp toàn màn hình|Capture whole screen
+Alt+PrtSc|Chụp cửa sổ đang dùng|Capture active window`,
+"linux:terminal":`Ctrl+Shift+C|Sao chép trong Terminal|Copy in terminal
+Ctrl+Shift+V|Dán trong Terminal|Paste in terminal
+Ctrl+C|Dừng lệnh đang chạy|Interrupt running command
+Ctrl+Z|Tạm dừng tiến trình (chạy nền bằng bg)|Suspend process (resume with bg)
+Ctrl+D|Kết thúc nhập / thoát shell|End input / exit shell
+Ctrl+L|Xóa màn hình|Clear screen
+Ctrl+R|Tìm lệnh đã gõ|Search command history
+Ctrl+A / Ctrl+E|Về đầu / cuối dòng lệnh|Start / end of line
+Ctrl+U / Ctrl+K|Xóa đến đầu / cuối dòng|Delete to start / end of line
+Ctrl+W|Xóa một từ phía trước|Delete previous word
+Tab|Tự hoàn thành tên lệnh / tệp|Autocomplete`,
+"web:tabs":`Ctrl+T / ⌘+T|Mở tab mới|New tab
+Ctrl+W / ⌘+W|Đóng tab|Close tab
+Ctrl+Shift+T / ⇧+⌘+T|Mở lại tab vừa đóng|Reopen closed tab
+Ctrl+Tab|Sang tab kế tiếp|Next tab
+Ctrl+Shift+Tab|Về tab trước|Previous tab
+Ctrl+1 / ⌘+1|Tới tab thứ nhất (đổi số 1–8)|Go to 1st tab (use 1–8)
+Ctrl+9 / ⌘+9|Tới tab cuối|Go to last tab
+Ctrl+N / ⌘+N|Cửa sổ mới|New window
+Ctrl+Shift+N / ⇧+⌘+N|Cửa sổ ẩn danh (Chrome, Edge)|Incognito window (Chrome, Edge)
+Ctrl+Shift+P / ⇧+⌘+P|Cửa sổ riêng tư (Firefox)|Private window (Firefox)`,
+"web:page":`Ctrl+L / ⌘+L|Chọn thanh địa chỉ|Focus address bar
+Ctrl+R / F5 / ⌘+R|Tải lại trang|Reload page
+Ctrl+Shift+R / ⇧+⌘+R|Tải lại bỏ bộ nhớ đệm|Hard reload
+Alt+← / ⌘+[|Quay lại trang trước|Back
+Alt+→ / ⌘+]|Tiến tới|Forward
+Ctrl+F / ⌘+F|Tìm chữ trong trang|Find in page
+Ctrl+D / ⌘+D|Đánh dấu trang|Bookmark page
+Ctrl+Shift+B / ⇧+⌘+B|Hiện / ẩn thanh dấu trang|Toggle bookmarks bar
+Ctrl+H / ⌘+Y|Lịch sử duyệt web|History
+Ctrl+J / ⇧+⌘+J|Mục tải xuống (Chrome, Edge)|Downloads (Chrome, Edge)
+Ctrl+Shift+Delete / ⇧+⌘+Delete|Xóa dữ liệu duyệt web|Clear browsing data
+F12 / Ctrl+Shift+I / ⌥+⌘+I|Công cụ nhà phát triển|Developer tools
+Ctrl+U / ⌥+⌘+U|Xem mã nguồn trang|View page source
+Ctrl++ / Ctrl+- / Ctrl+0|Phóng to / thu nhỏ / về mặc định|Zoom in / out / reset
+F11 / ⌃+⌘+F|Toàn màn hình|Full screen
+Space / Shift+Space|Cuộn xuống / lên một trang|Scroll down / up a page`,
+"office:excel":`Ctrl+↓|Nhảy đến cuối vùng dữ liệu (dùng mũi tên khác cho hướng khác)|Jump to edge of data (any arrow)
+Ctrl+Shift+↓|Chọn đến cuối vùng dữ liệu|Select to edge of data
+F2|Sửa ô đang chọn|Edit cell
+F4|Lặp thao tác / đổi tham chiếu tuyệt đối khi sửa công thức|Repeat action / toggle absolute reference
+Alt+=|Tính tổng tự động (AutoSum)|AutoSum
+Ctrl+;|Nhập ngày hôm nay|Insert today's date
+Ctrl+Shift+;|Nhập giờ hiện tại|Insert current time
+Ctrl+1|Mở định dạng ô|Format cells
+Ctrl+Shift+L|Bật / tắt bộ lọc|Toggle filter
+Ctrl+T|Tạo bảng|Create table
+Alt+Enter|Xuống dòng trong ô|New line inside cell
+Ctrl+D|Sao chép ô phía trên xuống|Fill down
+Ctrl+R|Sao chép ô bên trái sang phải|Fill right
+Ctrl+Space|Chọn cả cột|Select column
+Shift+Space|Chọn cả hàng|Select row
+Ctrl+-|Xóa ô / hàng / cột|Delete cells, rows or columns
+Ctrl+Shift++|Chèn ô / hàng / cột|Insert cells, rows or columns
+Ctrl+PgUp / Ctrl+PgDn|Chuyển trang tính|Previous / next sheet`,
+"office:word":`Ctrl+B|In đậm|Bold
+Ctrl+I|In nghiêng|Italic
+Ctrl+U|Gạch chân|Underline
+Ctrl+E|Canh giữa|Center
+Ctrl+L|Canh trái|Align left
+Ctrl+R|Canh phải|Align right
+Ctrl+J|Canh đều hai bên|Justify
+Ctrl+H|Tìm và thay thế|Find and replace
+Ctrl+K|Chèn liên kết|Insert link
+Ctrl+Enter|Ngắt trang|Page break
+F7|Kiểm tra chính tả|Spelling check
+F12|Lưu thành|Save as`,
+"code:editor":`Ctrl+Shift+P / ⇧+⌘+P|Bảng lệnh|Command palette
+Ctrl+P / ⌘+P|Mở nhanh tệp|Quick open file
+Ctrl+\` / ⌃+\`|Mở / đóng Terminal tích hợp|Toggle integrated terminal
+Ctrl+B / ⌘+B|Ẩn / hiện thanh bên|Toggle sidebar
+Ctrl+/ / ⌘+/|Bật / tắt chú thích dòng|Toggle line comment
+Alt+↑ / Alt+↓ / ⌥+↑ / ⌥+↓|Di chuyển dòng lên / xuống|Move line up / down
+Shift+Alt+↓ / ⇧+⌥+↓|Nhân đôi dòng xuống dưới (Windows, macOS)|Copy line down (Windows, macOS)
+Ctrl+D / ⌘+D|Chọn thêm từ giống nhau kế tiếp|Select next occurrence
+Ctrl+Shift+K / ⇧+⌘+K|Xóa dòng|Delete line
+Shift+Alt+F / ⇧+⌥+F|Định dạng lại mã (Windows, macOS)|Format document (Windows, macOS)
+F2|Đổi tên biến / hàm|Rename symbol
+F12|Đi đến định nghĩa|Go to definition
+Ctrl+Shift+F / ⇧+⌘+F|Tìm trong toàn bộ dự án|Search across files`
+};
+
+const T={
+vi:{sub:"Gõ từ khóa (có dấu hoặc không) hoặc tổ hợp phím để tìm ngay",ph:"Tìm: chụp màn hình, tab, ctrl shift t…",all:"Tất cả",fav:"⭐ Yêu thích",mine:"Của tôi",web:"🌐 Trình duyệt",
+ cats:{general:"Cơ bản",system:"Hệ thống",window:"Cửa sổ",files:"Tệp & thư mục",screenshot:"Chụp màn hình",terminal:"Terminal",tabs:"Tab & cửa sổ",page:"Trang web",excel:"Excel",word:"Word",editor:"VS Code",mine:"Phím tắt của tôi"},
+ count:n=>`${n} phím tắt`,cap:"⌨️ Bấm phím để tra",capOn:"● Đang nghe… (Esc để tắt)",none:"Không tìm thấy. Thử từ khóa khác.",copied:"Đã sao chép",
+ add:"＋ Thêm phím tắt của riêng bạn",nk:"Phím, ví dụ Ctrl+Alt+M",nd:"Công dụng",save:"Lưu",need:"Nhập cả phím và công dụng",saved:"Đã lưu",
+ main:"Tra cứu",set:"Cài đặt",about:"Giới thiệu",lang:"Ngôn ngữ",theme:"Giao diện",auto:"Tự động",light:"Sáng",dark:"Tối",snd:"Âm thanh",vol:"Âm lượng",
+ atext:"KeyFinder gom các phím tắt hay dùng của Windows, macOS, Linux (GNOME/Ubuntu), trình duyệt, Excel, Word và VS Code. Gõ từ khóa hoặc tổ hợp phím để lọc ngay, bấm vào phím để sao chép, đánh dấu ⭐ phím hay dùng và thêm phím tắt của riêng bạn (lưu trên máy). Trong trình duyệt, cách bấm sau dấu / thường là của macOS. Phím tắt có thể khác tùy phiên bản, bàn phím, ngôn ngữ gõ hoặc khi bạn đã đổi cài đặt."},
+en:{sub:"Type a keyword or a key combination to find it instantly",ph:"Search: screenshot, tab, ctrl shift t…",all:"All",fav:"⭐ Favorites",mine:"Mine",web:"🌐 Browser",
+ cats:{general:"Basics",system:"System",window:"Windows",files:"Files & folders",screenshot:"Screenshots",terminal:"Terminal",tabs:"Tabs & windows",page:"Web page",excel:"Excel",word:"Word",editor:"VS Code",mine:"My shortcuts"},
+ count:n=>`${n} shortcuts`,cap:"⌨️ Press keys to look up",capOn:"● Listening… (Esc to stop)",none:"Nothing found. Try another keyword.",copied:"Copied",
+ add:"＋ Add your own shortcut",nk:"Keys, e.g. Ctrl+Alt+M",nd:"What it does",save:"Save",need:"Enter both the keys and what they do",saved:"Saved",
+ main:"Search",set:"Settings",about:"About",lang:"Language",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",snd:"Sound",vol:"Volume",
+ atext:"KeyFinder collects common shortcuts for Windows, macOS, Linux (GNOME/Ubuntu), web browsers, Excel, Word and VS Code. Type a keyword or key combination to filter instantly, tap the keys to copy, star the ones you use and add your own (stored on your device). In browser entries, the variant after / is usually for macOS. Shortcuts can differ by version, keyboard, input method or your own settings."},
+ja:{sub:"キーワードかキーの組み合わせですぐ検索（説明は英語）",ph:"検索：screenshot、tab、ctrl shift t…",all:"すべて",fav:"⭐ お気に入り",mine:"自分用",web:"🌐 ブラウザ",
+ cats:{general:"基本",system:"システム",window:"ウィンドウ",files:"ファイル",screenshot:"スクリーンショット",terminal:"ターミナル",tabs:"タブ",page:"ページ",excel:"Excel",word:"Word",editor:"VS Code",mine:"自分のショートカット"},
+ count:n=>`${n}件`,cap:"⌨️ キーを押して検索",capOn:"● 入力待ち…（Escで終了）",none:"見つかりません。別の言葉を試してください。",copied:"コピーしました",
+ add:"＋ 自分のショートカットを追加",nk:"キー（例：Ctrl+Alt+M）",nd:"機能",save:"保存",need:"キーと機能の両方を入力してください",saved:"保存しました",
+ main:"検索",set:"設定",about:"情報",lang:"言語",theme:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",snd:"サウンド",vol:"音量",
+ atext:"KeyFinderは、Windows、macOS、Linux（GNOME/Ubuntu）、ブラウザ、Excel、Word、VS Codeのよく使うショートカットをまとめています（説明は英語）。キーワードやキーで絞り込み、キーをタップしてコピー、⭐で保存、自分用の追加もできます（端末内に保存）。ブラウザの項目で / の後はおおむねmacOS用です。バージョンや設定により異なる場合があります。"},
+es:{sub:"Escribe una palabra o combinación de teclas y encuéntrala al instante (descripciones en inglés)",ph:"Buscar: screenshot, tab, ctrl shift t…",all:"Todo",fav:"⭐ Favoritos",mine:"Míos",web:"🌐 Navegador",
+ cats:{general:"Básicos",system:"Sistema",window:"Ventanas",files:"Archivos",screenshot:"Capturas",terminal:"Terminal",tabs:"Pestañas",page:"Página web",excel:"Excel",word:"Word",editor:"VS Code",mine:"Mis atajos"},
+ count:n=>`${n} atajos`,cap:"⌨️ Pulsa teclas para buscar",capOn:"● Escuchando… (Esc para salir)",none:"Sin resultados. Prueba otra palabra.",copied:"Copiado",
+ add:"＋ Añade tu propio atajo",nk:"Teclas, p. ej. Ctrl+Alt+M",nd:"Qué hace",save:"Guardar",need:"Introduce las teclas y su función",saved:"Guardado",
+ main:"Buscar",set:"Ajustes",about:"Acerca de",lang:"Idioma",theme:"Tema",auto:"Auto",light:"Claro",dark:"Oscuro",snd:"Sonido",vol:"Volumen",
+ atext:"KeyFinder reúne atajos habituales de Windows, macOS, Linux (GNOME/Ubuntu), navegadores, Excel, Word y VS Code (descripciones en inglés). Filtra al instante por palabra o teclas, toca las teclas para copiar, marca con ⭐ y añade los tuyos (se guardan en tu dispositivo). En el navegador, la variante tras / suele ser de macOS. Los atajos pueden variar según versión, teclado o ajustes."}
+};
+const PF={win:"Windows",mac:"macOS",linux:"Linux",web:"Browser",office:"Office",code:"VS Code"};
+
+/* ---------- chuẩn hóa tìm kiếm ---------- */
+const noAccent=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const ALIAS={"⌘":"cmd",command:"cmd","⌥":"alt",option:"alt",opt:"alt","⌃":"ctrl",control:"ctrl","⇧":"shift",super:"win",windows:"win",meta:"win",
+  escape:"esc",del:"delete",return:"enter",prtsc:"prtsc",printscreen:"prtsc",print:"prtsc",pageup:"pgup",pagedown:"pgdn",up:"↑",down:"↓",left:"←",right:"→",spacebar:"space",cach:"space"};
+const MODS=new Set(["ctrl","shift","alt","cmd","win"]);
+const canon=k=>ALIAS[k]||k;
+/* "Ctrl+Shift++" -> ["ctrl","shift","+"] */
+function tokensOf(combo){
+  const out=[];let buf="";
+  for(let i=0;i<combo.length;i++){
+    const c=combo[i];
+    if(c==="+"&&buf){out.push(buf);buf=""}else buf+=c;
+  }
+  if(buf)out.push(buf);
+  return out.map(x=>canon(x.trim().toLowerCase()));
+}
+function queryKeys(q){
+  /* trả về danh sách phím nếu câu tìm là một tổ hợp (có ít nhất một phím bổ trợ) */
+  const raw=q.trim().toLowerCase();if(!raw)return null;
+  const parts=(raw.includes("+")?tokensOf(raw.replace(/\s*\+\s*(?=\S)/g,"+")):raw.split(/\s+/).map(canon));
+  if(!parts.some(p=>MODS.has(p)))return null;
+  if(!parts.every(p=>MODS.has(p)||p.length===1||/^(f\d{1,2}|tab|esc|delete|enter|space|prtsc|pgup|pgdn|home|end|backspace)$/.test(p)))return null;
+  return parts;
+}
+
+const ALL=[];
+for(const g in DATA){
+  const[p,c]=g.split(":");
+  DATA[g].split("\n").forEach(line=>{
+    const[keys,vi,en]=line.split("|");
+    ALL.push({id:p+":"+c+":"+keys,p,c,keys,vi,en});
+  });
+}
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ua=navigator.userAgent;
+const myOS=/Android|iPhone|iPad/i.test(ua)?"all":/Mac/i.test(ua)?"mac":/Win/i.test(ua)?"win":/Linux/i.test(ua)?"linux":"all";
+
+let S={lang:"vi",theme:"auto",snd:true,vol:50,kf:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("gbconv")||"{}"))}catch(e){}
+if(!T[S.lang])S.lang="en";
+S.kf=Object.assign({filter:myOS,fav:[],custom:[]},S.kf||{});
+const F=S.kf;
+const save=()=>{try{localStorage.setItem("gbconv",JSON.stringify(S))}catch(e){}};
+
+let ctx=null;
+function beep(f=660,d=.08){
+  if(!S.snd||S.vol<=0)return;
+  try{
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=f;g.gain.value=S.vol/100*.25;
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+let toastT=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1500)}
+
+const items=()=>ALL.concat(F.custom.map(x=>({id:x.id,p:"mine",c:"mine",keys:x.keys,vi:x.d,en:x.d,mine:true})));
+const desc=it=>S.lang==="vi"?it.vi:it.en;
+function search(){
+  const q=$("q").value,keys=queryKeys(q),t=T[S.lang];
+  let list=items();
+  if(F.filter==="fav")list=list.filter(i=>F.fav.includes(i.id));
+  else if(F.filter!=="all")list=list.filter(i=>i.p===F.filter);
+  if(keys){
+    const scored=[];
+    list.forEach(i=>{
+      let best=0;
+      i.keys.split(" / ").forEach(v=>{
+        const tk=tokensOf(v);
+        if(keys.every(k=>tk.includes(k)))best=Math.max(best,tk.length===keys.length?2:1);
+      });
+      if(best)scored.push([best,i]);
+    });
+    return scored.sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  }
+  const words=noAccent(q).split(/\s+/).filter(Boolean);
+  if(!words.length)return list;
+  return list.filter(i=>{
+    const hay=" "+noAccent([i.vi,i.en,i.keys,tokensOf(i.keys.replace(/ \/ /g,"+")).join(" "),PF[i.p]||"",t.cats[i.c],T.vi.cats[i.c],T.en.cats[i.c]].join(" ")).replace(/[()\/,.\-]+/g," ");
+    return words.every(w=>hay.includes(" "+w)||(w.length>3&&hay.includes(w)));
+  });
+}
+function kbds(keys){
+  return keys.split(" / ").map(v=>{
+    const parts=[];let buf="";
+    for(const c of v){if(c==="+"&&buf){parts.push(buf);buf=""}else buf+=c}
+    if(buf)parts.push(buf);
+    return `<span class="combo">${parts.map(p=>`<kbd>${esc(p)}</kbd>`).join("+")}</span>`;
+  }).join("");
+}
+function render(){
+  const t=T[S.lang],list=search(),isKeys=!!queryKeys($("q").value);
+  $("count").textContent=t.count(list.length);
+  $("qx").style.display=$("q").value?"":"none";
+  if(!list.length){$("list").innerHTML=`<div class="none">${esc(t.none)}</div>`;return}
+  let html="",last="";
+  list.forEach(i=>{
+    const head=(i.p==="mine"?"":(i.p==="web"?t.web.replace("🌐 ",""):PF[i.p])+" · ")+t.cats[i.c];
+    if(!isKeys&&head!==last){html+=`<h2>${esc(head)}</h2>`;last=head}
+    const fav=F.fav.includes(i.id);
+    html+=`<div class="it" data-id="${esc(i.id)}"><div class="d">${esc(desc(i))}${isKeys?`<small>${esc(head)}</small>`:""}</div>
+      <div class="keys" data-k="${esc(i.keys)}">${kbds(i.keys)}</div>
+      <button class="star${fav?" on":""}" aria-label="star">${fav?"★":"☆"}</button>${i.mine?`<button class="rm" aria-label="delete">✕</button>`:""}</div>`;
+  });
+  $("list").innerHTML=html;
+}
+function buildChips(){
+  const t=T[S.lang];
+  const list=[["all",t.all],["fav",t.fav],["win","🪟 Windows"],["mac","🍎 macOS"],["linux","🐧 Linux"],["web",t.web],["office","📊 Office"],["code","💻 VS Code"]];
+  if(F.custom.length)list.push(["mine","✏️ "+t.mine]);
+  else if(F.filter==="mine")F.filter="all";
+  $("chips").innerHTML=list.map(([k,l])=>`<button class="chip${F.filter===k?" on":""}" data-f="${k}">${esc(l)}</button>`).join("");
+}
+
+/* ---------- bấm phím để tra ---------- */
+let capture=false;
+function setCapture(on){
+  capture=on;$("cap").classList.toggle("on",on);$("cap").textContent=on?T[S.lang].capOn:T[S.lang].cap;
+  if(on){$("q").blur();$("cap").blur()}
+}
+function keyName(e){
+  const c=e.code||"";
+  if(/^Key[A-Z]$/.test(c))return c.slice(3);
+  if(/^Digit\d$/.test(c))return c.slice(5);
+  const map={Backquote:"`",Minus:"-",Equal:"+",Period:".",Comma:",",Slash:"/",Semicolon:";",BracketLeft:"[",BracketRight:"]",Space:"Space",ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→",PageUp:"PgUp",PageDown:"PgDn",PrintScreen:"PrtSc",Escape:"Esc",Enter:"Enter",Tab:"Tab",Delete:"Delete",Backspace:"Backspace",Home:"Home",End:"End"};
+  if(map[c])return map[c];
+  if(/^F\d{1,2}$/.test(e.key))return e.key;
+  return e.key.length===1?e.key.toUpperCase():"";
+}
+window.addEventListener("keydown",e=>{
+  if(!$("p-main").classList.contains("on"))return;
+  if(capture){
+    e.preventDefault();
+    if(e.key==="Escape"&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey){setCapture(false);return}
+    if(["Control","Shift","Alt","Meta"].includes(e.key))return;
+    const mods=[];
+    if(e.ctrlKey)mods.push("Ctrl");if(e.altKey)mods.push("Alt");if(e.shiftKey)mods.push("Shift");
+    if(e.metaKey)mods.push(myOS==="mac"?"Cmd":"Win");
+    const name=keyName(e);if(!name)return;
+    $("q").value=mods.concat(name).join("+");F.filter="all";buildChips();render();beep(700,.04);
+    return;
+  }
+  const tag=e.target.tagName;
+  if(e.key==="/"&&tag!=="INPUT"&&tag!=="TEXTAREA"){e.preventDefault();$("q").focus()}
+  if(e.key==="Escape"&&e.target===$("q")){$("q").value="";render()}
+},true);
+
+/* ---------- sự kiện ---------- */
+$("q").oninput=()=>render();
+$("q").onfocus=()=>{if(capture)setCapture(false)};
+$("qx").onclick=()=>{$("q").value="";render();$("q").focus();beep(500)};
+$("cap").onclick=()=>{const on=!capture;if(!on)$("q").value="";setCapture(on);render();beep(on?700:500)};
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;F.filter=b.dataset.f;save();beep(640);buildChips();render()};
+$("list").onclick=async e=>{
+  const row=e.target.closest(".it");if(!row)return;
+  const id=row.dataset.id;
+  if(e.target.closest(".star")){const i=F.fav.indexOf(id);i<0?F.fav.push(id):F.fav.splice(i,1);save();beep(i<0?880:500);render();return}
+  if(e.target.closest(".rm")){F.custom=F.custom.filter(x=>x.id!==id);F.fav=F.fav.filter(x=>x!==id);save();beep(400);buildChips();render();return}
+  const k=e.target.closest(".keys");if(!k)return;
+  try{await navigator.clipboard.writeText(k.dataset.k);beep(880,.07);toast("✔ "+T[S.lang].copied+": "+k.dataset.k)}catch(x){toast("✖")}
+};
+$("nsave").onclick=()=>{
+  const keys=$("nk").value.trim().replace(/\s*\+\s*/g,"+"),d=$("nd").value.trim();
+  if(!keys||!d){toast(T[S.lang].need);beep(200,.15);return}
+  F.custom.push({id:"mine:"+Date.now().toString(36),keys,d});save();$("nk").value=$("nd").value="";
+  F.filter="mine";$("q").value="";buildChips();render();beep(780);toast("✔ "+T[S.lang].saved);
+};
+
+function applyLang(){
+  const t=T[S.lang];document.documentElement.lang=S.lang;
+  $("title").textContent="KeyFinder";
+  const m={sub:"sub","l-add":"add",nsave:"save","n-main":"main","n-set":"set","n-about":"about","s-lang":"lang","s-theme":"theme","s-snd":"snd","s-vol":"vol","a-text":"atext"};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $("q").placeholder=t.ph;$("nk").placeholder=t.nk;$("nd").placeholder=t.nd;
+  const o=$("theme").options;o[0].text=t.auto;o[1].text=t.light;o[2].text=t.dark;
+  setCapture(false);buildChips();render();
+}
+function applyTheme(){
+  if(S.theme==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",S.theme);
+}
+$("lang").value=S.lang;$("theme").value=S.theme;$("snd").checked=S.snd;$("vol").value=S.vol;
+applyTheme();applyLang();
+if(matchMedia("(pointer: fine)").matches)$("q").focus();
+
+$("lang").onchange=e=>{S.lang=e.target.value;save();beep();applyLang()};
+$("theme").onchange=e=>{S.theme=e.target.value;save();beep();applyTheme()};
+$("snd").onchange=e=>{S.snd=e.target.checked;save();beep(880)};
+$("vol").oninput=e=>{S.vol=+e.target.value;save()};
+$("vol").onchange=()=>beep(880);
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  setCapture(false);
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  beep(600);
+});
+
+(function(){
+  const o=window.OWNER;if(!o)return;
+  const links=[o.email&&`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
+    o.github&&`<a href="${esc(o.github)}" target="_blank" rel="noopener">GitHub</a>`,
+    o.website&&`<a href="${esc(o.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  $("owner").innerHTML=`© ${esc(o.year)} <b>${esc(o.name)}</b>${o.role?" · "+esc(o.role):""}`+(links?`<br>${links}`:"")+`<br><small>KeyFinder · Made in Vietnam 🇻🇳</small>`;
+})();
+
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("touchmove",e=>{if(e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>e.preventDefault());
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
+</script>
+</body>
+</html>
